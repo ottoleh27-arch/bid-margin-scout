@@ -40,13 +40,13 @@ function readCookie(req, name) {
 
 function createApp({ stripe, extractRows, sendMail, env }) {
   const cfg = {
-    secret: env.SESSION_SECRET,
+    secret: String(env.SESSION_SECRET || '').trim(),
     priceId: env.STRIPE_PRICE_ID,
     baseUrl: String(env.BASE_URL || '').replace(/\/$/, ''),
     scanLimit: Number(env.SCANS_PER_MONTH || 150),
     secure: env.NODE_ENV === 'production'
   };
-  if (!cfg.secret || cfg.secret.length < 16) throw new Error('SESSION_SECRET must be set (16+ characters).');
+  if (cfg.secret.length < 16) throw new Error('SESSION_SECRET is ' + cfg.secret.length + ' characters long but must be at least 16. Set it to a long random value in your host\'s environment settings.');
 
   const app = express();
   app.disable('x-powered-by');
