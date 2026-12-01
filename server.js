@@ -1,0 +1,29 @@
+'use strict';
+const { createApp } = require('./app');
+const { makeExtractor } = require('./extract');
+
+const env = process.env;
+const stripe = env.STRIPE_SECRET_KEY ? require('stripe')(env.STRIPE_SECRET_KEY) : null;
+const extractRows = makeExtractor({ apiKey: env.ANTHROPIC_API_KEY, model: env.ANTHROPIC_MODEL });
+
+if (!env.SESSION_SECRET) { console.error('Missing SESSION_SECRET. Copy .env.example and set it.'); process.exit(1); }
+if (!stripe) console.warn('STRIPE_SECRET_KEY not set: billing is disabled, the free tool still works.');
+if (!env.ANTHROPIC_API_KEY) console.warn('ANTHROPIC_API_KEY not set: screenshot reading will fail.');
+
+async function sendMail(to, link) {
+  if (!env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not set');
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      from: env.MAIL_FROM || 'Bid Margin Scout <onboarding@resend.dev>',
+      to: [to],
+      subject: 'Your Bid Margin Scout sign-in link',
+      text: 'Open this link within 15 minutes to sign in:\n\n' + link + '\n\nIf you did not ask for this, ignore this email.'
+    })
+  });
+  if (!r.ok) throw new Error('Mail provider returned ' + r.status);
+}
+
+const port = env.PORT || 3000;
+createApp({ stripe, extractRows, sendMail, env }).listen(port, () => console.log('Bid Margin Scout on port ' + port));

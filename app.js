@@ -1,0 +1,210 @@
+'use strict';
+const crypto = require('crypto');
+const path = require('path');
+const express = require('express');
+
+const COOKIE = 'bms_session';
+const SESSION_DAYS = 35;
+const ACTIVE = new Set(['active', 'trialing']);
+const IMG_RE = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/;
+
+function sign(payload, secret) {
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+  return body + '.' + sig;
+}
+
+function verify(token, secret) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const expected = crypto.createHmac('sha256', secret).update(parts[0]).digest('base64url');
+  const a = Buffer.from(parts[1]);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(parts[0], 'base64url').toString());
+    if (!p.cid || !p.exp || p.exp < Date.now()) return null;
+    return p;
+  } catch (e) { return null; }
+}
+
+function readCookie(req, name) {
+  const h = req.headers.cookie || '';
+  for (const part of h.split(';')) {
+    const i = part.indexOf('=');
+    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+function createApp({ stripe, extractRows, sendMail, env }) {
+  const cfg = {
+    secret: env.SESSION_SECRET,
+    priceId: env.STRIPE_PRICE_ID,
+    baseUrl: String(env.BASE_URL || '').replace(/\/$/, ''),
+    scanLimit: Number(env.SCANS_PER_MONTH || 150),
+    secure: env.NODE_ENV === 'production'
+  };
+  if (!cfg.secret || cfg.secret.length < 16) throw new Error('SESSION_SECRET must be set (16+ characters).');
+
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '7mb' }));
+
+  const activeCache = new Map();   // customerId -> { ok, t }
+  const scanCounts = new Map();    // customerId:YYYY-MM -> count
+  const recent = new Map();        // customerId -> [timestamps]
+
+  async function isActive(cid) {
+    const hit = activeCache.get(cid);
+    if (hit && Date.now() - hit.t < 60000) return hit.ok;
+    const subs = await stripe.subscriptions.list({ customer: cid, status: 'all', limit: 10 });
+    const ok = subs.data.some(s => ACTIVE.has(s.status));
+    activeCache.set(cid, { ok, t: Date.now() });
+    return ok;
+  }
+
+  function setSession(res, cid) {
+    const exp = Date.now() + SESSION_DAYS * 86400000;
+    const parts = [COOKIE + '=' + encodeURIComponent(sign({ cid, exp, t: 's' }, cfg.secret)),
+      'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=' + SESSION_DAYS * 86400];
+    if (cfg.secure) parts.push('Secure');
+    res.setHeader('Set-Cookie', parts.join('; '));
+  }
+
+  function session(req) { const p = verify(readCookie(req, COOKIE), cfg.secret); return p && p.t === 's' ? p : null; }
+
+  function needStripe(req, res, next) {
+    if (!stripe || !cfg.priceId || !cfg.baseUrl) return res.status(503).json({ error: 'Billing is not set up yet.' });
+    next();
+  }
+
+  const wrap = fn => (req, res) => fn(req, res).catch(err => {
+    console.error(err.message);
+    res.status(500).json({ error: 'Something went wrong. Try again.' });
+  });
+
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+  app.get('/api/me', wrap(async (req, res) => {
+    const s = session(req);
+    if (!s || !stripe) return res.json({ pro: false, billing: Boolean(stripe && cfg.priceId) });
+    const pro = await isActive(s.cid);
+    if (pro) setSession(res, s.cid);
+    const used = scanCounts.get(s.cid + ':' + new Date().toISOString().slice(0, 7)) || 0;
+    res.json({ pro, billing: true, scansLeft: pro ? Math.max(0, cfg.scanLimit - used) : 0 });
+  }));
+
+  app.post('/api/checkout', needStripe, wrap(async (req, res) => {
+    const out = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      line_items: [{ price: cfg.priceId, quantity: 1 }],
+      allow_promotion_codes: true,
+      success_url: cfg.baseUrl + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
+      cancel_url: cfg.baseUrl + '/?canceled=1'
+    });
+    res.json({ url: out.url });
+  }));
+
+  app.get('/api/claim', needStripe, wrap(async (req, res) => {
+    const id = String(req.query.session_id || '');
+    if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return res.redirect('/?claim=invalid');
+    const cs = await stripe.checkout.sessions.retrieve(id);
+    const cid = typeof cs.customer === 'string' ? cs.customer : cs.customer && cs.customer.id;
+    if (cs.mode !== 'subscription' || cs.status !== 'complete' || !cid) return res.redirect('/?claim=invalid');
+    activeCache.delete(cid);
+    if (!(await isActive(cid))) return res.redirect('/?claim=pending');
+    setSession(res, cid);
+    res.redirect('/app?welcome=1');
+  }));
+
+  app.post('/api/portal', needStripe, wrap(async (req, res) => {
+    const s = session(req);
+    if (!s) return res.status(401).json({ error: 'No active session.' });
+    const out = await stripe.billingPortal.sessions.create({ customer: s.cid, return_url: cfg.baseUrl });
+    res.json({ url: out.url });
+  }));
+
+  app.post('/api/logout', (req, res) => {
+    res.setHeader('Set-Cookie', COOKIE + '=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+    res.json({ ok: true });
+  });
+
+  app.post('/api/scan', needStripe, wrap(async (req, res) => {
+    const s = session(req);
+    if (!s || !(await isActive(s.cid))) return res.status(402).json({ error: 'Screenshot reading is a Pro feature.' });
+
+    const m = IMG_RE.exec(String((req.body && req.body.image) || ''));
+    if (!m) return res.status(400).json({ error: 'Send a PNG, JPEG, WebP or GIF image.' });
+    if (m[2].length > 6 * 1024 * 1024) return res.status(413).json({ error: 'Image is too large.' });
+
+    const now = Date.now();
+    const times = (recent.get(s.cid) || []).filter(t => now - t < 60000);
+    if (times.length >= 10) return res.status(429).json({ error: 'Too many scans. Wait a minute.' });
+    const key = s.cid + ':' + new Date().toISOString().slice(0, 7);
+    const used = scanCounts.get(key) || 0;
+    if (used >= cfg.scanLimit) return res.status(429).json({ error: 'You have used this month\'s scans.' });
+
+    let rows;
+    try { rows = await extractRows(m[2], m[1]); }
+    catch (e) { console.error(e.message); return res.status(502).json({ error: 'Could not read the image. Try a clearer screenshot.' }); }
+
+    times.push(now); recent.set(s.cid, times);
+    scanCounts.set(key, used + 1);
+    res.json({ rows, scansLeft: cfg.scanLimit - used - 1 });
+  }));
+
+  // Sign-in by email link, for subscribers on a new device or after clearing cookies.
+  const restoreHits = new Map(); // ip -> [timestamps]
+  app.post('/api/restore', needStripe, wrap(async (req, res) => {
+    const reply = { ok: true, message: 'If that email has an active subscription, a sign-in link is on its way. It works for 15 minutes.' };
+    const raw = String((req.body && req.body.email) || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw) || raw.length > 200) return res.json(reply);
+    const now = Date.now();
+    const hits = (restoreHits.get(req.ip) || []).filter(t => now - t < 15 * 60000);
+    if (hits.length >= 5) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
+    hits.push(now); restoreHits.set(req.ip, hits);
+    for (const email of new Set([raw, raw.toLowerCase()])) {
+      const found = await stripe.customers.list({ email, limit: 5 });
+      for (const c of found.data) {
+        if (await isActive(c.id)) {
+          const token = sign({ cid: c.id, exp: now + 15 * 60000, t: 'l' }, cfg.secret);
+          try { await sendMail(email, cfg.baseUrl + '/api/login?token=' + encodeURIComponent(token)); }
+          catch (e) { console.error('sign-in email failed: ' + e.message); }
+          return res.json(reply);
+        }
+      }
+    }
+    res.json(reply);
+  }));
+
+  app.get('/api/login', needStripe, wrap(async (req, res) => {
+    const p = verify(String(req.query.token || ''), cfg.secret);
+    if (!p || p.t !== 'l' || !(await isActive(p.cid))) return res.redirect('/?claim=invalid');
+    setSession(res, p.cid);
+    res.redirect('/app');
+  }));
+
+  // Pages. The tool itself is only served to active subscribers.
+  const PUB = path.join(__dirname, 'public');
+  const PRIV = path.join(__dirname, 'private');
+  async function subscriber(req) {
+    const s = session(req);
+    return Boolean(s && stripe && await isActive(s.cid));
+  }
+  app.get('/', wrap(async (req, res) => {
+    if (await subscriber(req)) return res.redirect('/app');
+    res.sendFile(path.join(PUB, 'index.html'));
+  }));
+  app.get('/app', wrap(async (req, res) => {
+    if (!(await subscriber(req))) return res.redirect('/');
+    res.setHeader('Cache-Control', 'no-store');
+    res.sendFile(path.join(PRIV, 'app.html'));
+  }));
+  app.use(express.static(PUB, { index: false }));
+  return app;
+}
+
+module.exports = { createApp, sign, verify };

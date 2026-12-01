@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bid Margin Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* See DESIGN.md. One grotesk for everything, mono for figures, sharp corners, form-blue accent.
+   The one bold moment is the verdict stamp. The result ledger sticks beside the inputs. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --field:#f1f3f6; --ink:#0d1726; --muted:#53627a; --line:#d9dee6;
+  --accent:#1a3fd1; --accent-ink:#ffffff;
+  --good:#17803d; --good-bg:#e0f3e6; --warn:#92580a; --warn-bg:#fbeed2; --bad:#b3261e; --bad-bg:#fbe2df; --info:#2f5372; --info-bg:#e3edf5;
+  --display:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+  --band:#0d1726; --band-ink:#f4f6fa;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0f1a; --surface:#131c2a; --field:#0e1622; --ink:#e7edf7; --muted:#93a3bc; --line:#26354a;
+    --accent:#7d9bff; --accent-ink:#0b1430;
+    --good:#5ed08a; --good-bg:#10301e; --warn:#e8b04a; --warn-bg:#33270c; --bad:#ff8f84; --bad-bg:#3a1713; --info:#8cc3de; --info-bg:#122e3b;
+    color-scheme:dark; --band:#111b2e; --band-ink:#f2f5fa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1a; --surface:#131c2a; --field:#0e1622; --ink:#e7edf7; --muted:#93a3bc; --line:#26354a;
+  --accent:#7d9bff; --accent-ink:#0b1430;
+  --good:#5ed08a; --good-bg:#10301e; --warn:#e8b04a; --warn-bg:#33270c; --bad:#ff8f84; --bad-bg:#3a1713; --info:#8cc3de; --info-bg:#122e3b;
+  color-scheme:dark; --band:#111b2e; --band-ink:#f2f5fa;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 96px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;letter-spacing:-0.02em;line-height:1}
+.brand span{color:var(--accent)}
+.topright{display:flex;align-items:center;gap:8px}
+h1{font-weight:600;font-size:clamp(32px,5.4vw,46px);line-height:1.04;margin:0 0 8px;letter-spacing:-0.035em;text-wrap:balance}
+.lede{margin:0 0 24px;color:var(--muted);max-width:56ch;font-size:17px}
+h2{font-weight:600;font-size:19px;letter-spacing:-0.015em;margin:0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.no{font-weight:600;font-size:14px;font-family:var(--mono);width:26px;height:26px;border-radius:3px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.good,.pill.ok{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.info{background:var(--info-bg);color:var(--info)}
+
+/* controls */
+label{font-size:14px;font-weight:600}
+textarea,input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:13px;line-height:1.55;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.drop:focus-visible,.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.filebtn{font:inherit;font-weight:600;font-size:14px;border-radius:3px;padding:10px 14px;cursor:pointer;border:1px solid var(--ink);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{border-color:var(--line);color:var(--muted)}
+button:hover,.filebtn:hover{filter:brightness(.96)}
+.filebtn{position:relative;display:inline-block}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field small{color:var(--muted);font-size:12px}
+.check{flex-direction:row;align-items:center;gap:8px;padding-top:24px}
+.check input{width:18px;height:18px}
+.rangewrap{display:flex;align-items:center;gap:10px}
+.rangewrap input[type=range]{flex:1;accent-color:var(--accent)}
+.rangewrap input[type=number]{width:84px}
+
+/* drop zone */
+.drop{border:2px dashed var(--accent);border-radius:4px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;background:var(--field)}
+.drop.over{background:var(--info-bg)}
+.drop svg{width:40px;height:40px;color:var(--accent)}
+.drop strong{font-weight:600;font-size:22px;letter-spacing:-0.02em;line-height:1.15}
+.drop span.sub{color:var(--muted);font-size:14px}
+.proline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+details{border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+details>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";font-family:var(--mono);font-size:18px}
+details[open]>summary::after{content:"−"}
+details>.inner{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sum{font-weight:400;color:var(--muted);font-size:13px}
+.banner{background:var(--info-bg);color:var(--info);border-radius:4px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner button{padding:6px 10px;font-size:13px}
+
+/* line items */
+.tablewrap{border:1px solid var(--line);border-radius:4px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:700px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:8px;background:var(--field);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .in{padding:7px 8px;font-family:var(--mono);font-size:13px}
+td.item .in{font-family:var(--body);font-size:14px;min-width:210px}
+td.idx{font-family:var(--mono);color:var(--muted);font-size:12px;width:30px}
+td.qty{width:84px} td.unit{width:76px} td.money{width:108px}
+td.gross{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.del{padding:2px 9px;font-size:18px;line-height:1.2;color:var(--muted);border-color:var(--line)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+
+/* result ledger */
+.sheet{padding:0;gap:0;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sheet-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.stampbox{min-height:104px;display:flex;align-items:center;justify-content:center}
+.stamp{font-weight:700;font-size:28px;letter-spacing:.07em;text-transform:uppercase;line-height:1;padding:8px 16px;border:3px solid currentColor;border-radius:3px;outline:2px solid currentColor;outline-offset:3px;transform:rotate(-4deg);text-align:center}
+.stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)} .stamp.bad{color:var(--bad)}
+.stamp.none{color:var(--muted);font-size:22px;border-style:dashed;outline:0;font-weight:800}
+@media (prefers-reduced-motion: no-preference){
+  .stamp.hit{animation:thump .28s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes thump{from{transform:rotate(-4deg) scale(1.5);opacity:.2}to{transform:rotate(-4deg) scale(1);opacity:1}}
+}
+.big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.big .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.big .v{font-weight:600;font-size:46px;letter-spacing:-0.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big .m{font-weight:600;font-size:26px;letter-spacing:-0.02em;line-height:1;text-align:right}
+.ledger{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.ledger div{display:flex;gap:8px;padding:3px 0}
+.ledger div span:first-child{flex:none}
+.ledger div i{flex:1;border-bottom:1px dotted var(--muted);transform:translateY(-5px);min-width:10px}
+.ledger .total{border-top:2px solid var(--ink);margin-top:4px;padding-top:7px;font-weight:500}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.flags li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.flags .pill{margin-top:1px;min-width:62px;text-align:center}
+.sub-note{font-size:13px;color:var(--muted);margin:0}
+
+@media (prefers-reduced-motion: no-preference){
+  button,.filebtn{transition:transform .12s ease,filter .12s ease}
+  button:hover,.filebtn:hover{transform:translateY(-1px)}
+  button:active,.filebtn:active{transform:translateY(0) scale(.98)}
+}
+/* mobile bar */
+.bar{display:none}
+footer{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
+#copybox{display:none;font-size:13px}
+
+@media (max-width:900px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .aside{position:static}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 16px;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:18px}
+  .bar a{color:var(--bg);font-family:var(--body);font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
+}
+@media (max-width:720px){
+  .check{padding-top:0}
+  table{min-width:0}
+  .tablewrap{border:0;border-radius:0;overflow:visible}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:4px;position:relative;background:var(--surface)}
+  td{padding:0;border:0;width:auto !important}
+  td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  td.idx{display:none}
+  td.item{grid-column:1/-1;padding-right:40px}
+  td.item .in{min-width:0}
+  td.gross{grid-column:1/-1;text-align:left}
+  td.x{position:absolute;top:8px;right:8px}
+  td.x::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <div class="topbar">
+    <div class="brand">Bid Margin <span>Scout</span></div>
+    <div class="topright">
+      <span class="pill good">Pro active</span>
+      <button id="portalBtn" type="button" class="ghost">Manage billing</button>
+    </div>
+  </div>
+
+  <h1>Bid profit calculator</h1>
+  <p class="lede">Drop a screenshot of the bid, enter your supplier's prices, and see what you keep.</p>
+
+  <div class="work">
+    <div class="col">
+
+      <section class="card" aria-labelledby="h1s">
+        <div class="card-head"><span class="no">1</span><h2 id="h1s">Add the bid</h2></div>
+        <div class="banner" id="exampleBanner"><span>A sample bid is loaded so you can see how this works.</span><button type="button" id="clearBtn">Start with my own bid</button></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add a screenshot of the bid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+          <strong>Drop a screenshot of the bid</strong>
+          <span class="sub">or paste it with Ctrl+V, or tap to choose a picture</span>
+        </div>
+        <input type="file" id="imgIn" accept="image/*" hidden>
+        <p class="hint" id="scanMsg" role="status">Take a screenshot of the bid's item table and drop it here. You can also type or paste the items below.</p>
+
+        <details id="textDetails">
+          <summary>Type or paste the items instead</summary>
+          <div class="inner">
+            <label for="paste">Line items</label>
+            <textarea id="paste" rows="7" spellcheck="false" placeholder="0001 Copy paper, 8.5x11, case of 10 reams   400 CS"></textarea>
+            <p class="hint">One item per line, ending with the quantity and unit (400 CS, 120 EA, 6 MO). Pasting from a spreadsheet works too, with description, quantity, unit, your cost and your price in columns.</p>
+            <div class="btnrow">
+              <button class="primary" id="parseBtn" type="button">Read line items</button>
+              <button id="exampleBtn" type="button">Load sample bid</button>
+              <label class="filebtn" for="fileIn">Open .txt or .csv<input type="file" id="fileIn" accept=".txt,.csv,.tsv,text/plain,text/csv"></label>
+            </div>
+            <p class="hint" id="skipNote" role="status"></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h2s">
+        <div class="card-head"><span class="no">2</span><h2 id="h2s">Set up the bid</h2></div>
+        <div class="grid">
+          <div class="field"><label for="buyer">Who is buying</label>
+            <select id="buyer"><option value="federal">Federal agency</option><option value="local">State, county, city or school</option></select></div>
+          <div class="field"><label for="type">Contract type</label>
+            <select id="type">
+              <option value="supplies">Supplies</option>
+              <option value="services">Services</option>
+              <option value="construction-general">General construction</option>
+              <option value="construction-specialty">Specialty trade construction</option>
+            </select></div>
+          <div class="field check"><input type="checkbox" id="setAside"><label for="setAside">Small-business set-aside</label></div>
+          <div class="field"><label for="subPct">Share you would subcontract (%)</label>
+            <input type="number" id="subPct" min="0" max="100" step="1" value="100"><small>Construction: share of work excluding materials.</small></div>
+        </div>
+        <div class="field"><label for="margin">Target margin</label>
+          <div class="rangewrap"><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-label="Target margin slider"><input type="number" id="margin" min="0" max="90" step="0.5" value="15"><span>%</span></div>
+          <small>Used to price any item where Your price is left blank.</small></div>
+      </section>
+
+      <section class="card" aria-labelledby="h3s">
+        <div class="card-head"><span class="no">3</span><h2 id="h3s">Enter your costs</h2></div>
+        <p class="hint">Cost is what your supplier charges per unit. Check each row and remove anything that is not a real line item.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Unit</th><th>Your cost</th><th>Your price</th><th style="text-align:right">Gross profit</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="emptyRows" style="display:none">No items yet. Drop a screenshot or paste the list above, or add a row.</div>
+        </div>
+        <div class="btnrow"><button id="addRow" type="button">Add a row</button></div>
+      </section>
+
+      <details>
+        <summary><span>Costs and payment timing</span><span class="sum" id="assumeSum"></span></summary>
+        <div class="inner">
+          <div class="grid">
+            <div class="field"><label for="ship">Freight and handling (% of cost)</label>
+              <input type="number" id="ship" min="0" step="0.5" value="3"></div>
+            <div class="field"><label for="supDays">Supplier payment terms (days)</label>
+              <input type="number" id="supDays" min="0" step="1" value="30"><small>Net 30 means you pay them 30 days after delivery.</small></div>
+            <div class="field"><label for="govDays">Buyer pays you after (days)</label>
+              <input type="number" id="govDays" min="0" step="1" value="45"></div>
+            <div class="field"><label for="apr">Cost of borrowing (% a year)</label>
+              <input type="number" id="apr" min="0" step="0.5" value="10"><small>Charged on cash you front while waiting.</small></div>
+            <div class="field"><label for="bond">Bond premium (% of bid)</label>
+              <input type="number" id="bond" min="0" step="0.1" value="0"><small>Ask a surety for a quote on construction.</small></div>
+            <div class="field"><label for="fixed">Fixed costs for this bid ($)</label>
+              <input type="number" id="fixed" min="0" step="10" value="150"><small>Insurance, admin time, filing.</small></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="aside" id="result" aria-label="Bid result">
+      <section class="card sheet">
+        <div class="sheet-head"><h2>Bid sheet</h2><span class="hint" id="priced"></span></div>
+        <div class="sheet-body">
+          <div class="stampbox"><div class="stamp none" id="stamp">Enter costs</div></div>
+          <div class="big"><div><div class="k">Your profit</div><div class="v" id="bigProfit">—</div></div><div><div class="k" style="text-align:right">Margin</div><div class="m" id="bigMargin">—</div></div></div>
+          <div class="ledger" id="ledger"></div>
+          <p class="sub-note" id="cashNote"></p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Rule checks</h2>
+        <ul class="flags" id="flags"></ul>
+      </section>
+      <div class="btnrow"><button id="copyBtn" type="button">Copy bid summary</button><span id="copyMsg" class="hint" role="status"></span></div>
+      <textarea id="copybox" rows="8" readonly aria-label="Bid summary text"></textarea>
+    </aside>
+  </div>
+
+  <footer>
+    <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
+  </footer>
+</div>
+<div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result">See bid sheet</a></div>
+
+<script>
+// ==CORE START==
+const UNITS='EA|EACH|BX|BOX|CS|CASE|PK|PKG|PACK|RM|REAM|GAL|LB|LBS|FT|HR|HRS|MO|MONTH|YR|LOT|SET|PR|PAIR|DZ|BT|CT|SF|SY|LF|JB|UNIT|UNITS|TON|CY';
+function num(v){ if(v===null||v===undefined||v==='') return null; const n=parseFloat(String(v).replace(/[$,\s]/g,'')); return Number.isFinite(n)?n:null; }
+function round2(n){ return Math.round(n*100)/100; }
+function clamp(n,a,b){ return Math.min(b,Math.max(a,n)); }
+
+function parseLines(text){
+  const rows=[], skipped=[];
+  const re=new RegExp('(\\d[\\d,]*(?:\\.\\d+)?)\\s*('+UNITS+')\\b','gi');
+  for(const raw of String(text).split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    if(/[|\t]/.test(line)){
+      const p=line.split(/[|\t]/).map(s=>s.trim());
+      const q=num(p[1]);
+      if(p[0] && q!==null){ rows.push({desc:p[0],qty:q,unit:(p[2]||'EA').toUpperCase(),cost:num(p[3]),bid:num(p[4])}); continue; }
+    }
+    let m,last=null; re.lastIndex=0;
+    while((m=re.exec(line))) last=m;
+    if(!last){ skipped.push(line); continue; }
+    let desc=(line.slice(0,last.index)+' '+line.slice(last.index+last[0].length)).trim();
+    desc=desc.replace(/^(?:item\s*|clin\s*)?\d{1,5}[.)\-:]?\s+/i,'').replace(/[\s,;:\-]+$/,'').replace(/\s{2,}/g,' ');
+    if(!desc) desc='Line item';
+    rows.push({desc:desc,qty:num(last[1]),unit:last[2].toUpperCase(),cost:null,bid:null});
+  }
+  return {rows:rows,skipped:skipped};
+}
+
+function compute(rows,p){
+  let rev=0,cost=0,priced=0,missing=0; const lines=[];
+  for(const r of rows){
+    const q=num(r.qty), c=num(r.cost);
+    if(c===null||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    const sugg=round2(c/(1-clamp(p.margin,0,90)/100));
+    const b=num(r.bid);
+    const price=b!==null?b:sugg;
+    lines.push({ok:true,sugg:sugg,price:price,rev:q*price,cost:q*c});
+    rev+=q*price; cost+=q*c; priced++;
+  }
+  const ship=cost*p.ship/100;
+  const gap=Math.max(0,p.govDays-p.supDays);
+  const float=cost*(p.apr/100)*gap/365;
+  const bond=rev*p.bond/100;
+  const fixed=priced>0?p.fixed:0;
+  const profit=rev-cost-ship-float-bond-fixed;
+  const margin=rev>0?profit/rev:null;
+  const cashFronted=priced>0?(gap>0?cost+ship:0)+fixed:0;
+  return {lines:lines,rev:rev,cost:cost,ship:ship,float:float,bond:bond,fixed:fixed,profit:profit,margin:margin,cash:cashFronted,priced:priced,missing:missing};
+}
+
+function verdict(margin){
+  if(margin===null) return null;
+  if(margin>=0.10) return {level:'good',text:'Worth bidding'};
+  if(margin>=0.05) return {level:'warn',text:'Thin margin'};
+  return {level:'bad',text:'Reprice or skip'};
+}
+
+function checks(p,rev){
+  const out={sub:null,bond:null};
+  const sp=Number(p.subPct)||0;
+  if(p.buyer==='local'){
+    out.sub={level:'info',text:'State, county and city rules vary. Read the solicitation for any limit on subcontracting or any required self-performance.'};
+    if(p.type.indexOf('construction')===0) out.bond={level:'info',text:'Many states require bid, performance and payment bonds on public construction. Check the threshold in the solicitation.'};
+    return out;
+  }
+  if(p.type==='supplies'){
+    out.sub=p.setAside
+      ? {level:'warn',text:'On a small-business set-aside for supplies, a reseller generally must supply products made by a small manufacturer (nonmanufacturer rule). Confirm your suppliers qualify, or ask for a waiver.'}
+      : {level:'ok',text:'No federal subcontracting cap applies when the contract is not a set-aside. Still read the clauses for other limits.'};
+  } else {
+    const limit=p.type==='services'?50:(p.type==='construction-general'?15:25);
+    const what=p.type==='services'?'the amount the government pays you':'the amount the government pays you, excluding materials';
+    if(!p.setAside){
+      out.sub={level:'ok',text:'No federal subcontracting cap applies when the contract is not a set-aside. Still read the clauses for other limits.'};
+    } else if(sp>limit){
+      out.sub={level:'bad',text:'Over the limit. On a set-aside you can pay firms that are not similarly situated at most '+limit+'% of '+what+'. Lower the subcontracted share or the bid is at risk.'};
+    } else if(sp>limit*0.8){
+      out.sub={level:'warn',text:'Close to the '+limit+'% cap on subcontracting. Leave room for change orders.'};
+    } else {
+      out.sub={level:'ok',text:'Within the '+limit+'% cap on subcontracting for a set-aside.'};
+    }
+  }
+  if(p.type.indexOf('construction')===0 && rev>0){
+    if(rev>150000) out.bond={level:'warn',text:'Over $150,000, construction needs a bid guarantee plus performance and payment bonds. Get a surety quote before you bid.'};
+    else if(rev>35000) out.bond={level:'warn',text:'Between $35,000 and $150,000, construction needs an alternative to a payment bond, such as a letter of credit.'};
+  }
+  return out;
+}
+// ==CORE END==
+
+const $=function(id){ return document.getElementById(id); };
+const usd0=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pctText(m){ return m===null?'—':(m*100).toFixed(1)+'%'; }
+
+const EXAMPLE_TEXT=[
+ '0001 Copy paper, 8.5x11, 20 lb, white, 10 reams per case   400 CS',
+ '0002 Nitrile exam gloves, medium, 100 per box   250 BX',
+ '0003 Hand sanitizer, 1 gallon refill   120 EA',
+ '0004 Trash liners, 40x46, 1.5 mil, case of 100   150 CS',
+ '0005 Dry erase markers, assorted, 12 pack   300 PK',
+ 'Page 2 of 4',
+ 'Delivery to all district campuses within 14 days of order'
+].join('\n');
+const EXAMPLE_COSTS=[34.20,8.90,14.75,17.40,5.60];
+
+let rows=[];
+let lastLevel='';
+
+function params(){
+  return {
+    margin:clamp(num($('margin').value)===null?15:num($('margin').value),0,90),
+    ship:num($('ship').value)||0, supDays:num($('supDays').value)||0, govDays:num($('govDays').value)||0,
+    apr:num($('apr').value)||0, bond:num($('bond').value)||0, fixed:num($('fixed').value)||0,
+    buyer:$('buyer').value, type:$('type').value, setAside:$('setAside').checked, subPct:num($('subPct').value)||0
+  };
+}
+
+function renderTable(){
+  const tb=$('rows'); tb.innerHTML='';
+  rows.forEach(function(r,i){
+    const tr=document.createElement('tr'); tr.dataset.i=i;
+    tr.innerHTML=
+      '<td class="idx">'+(i+1)+'</td>'+
+      '<td class="item" data-label="Item"><input type="text" class="in" id="d'+i+'" data-k="desc" value="'+esc(r.desc)+'" aria-label="Item, row '+(i+1)+'"></td>'+
+      '<td class="qty" data-label="Qty"><input type="number" class="in" id="q'+i+'" data-k="qty" min="0" step="any" value="'+esc(r.qty)+'" aria-label="Quantity, row '+(i+1)+'"></td>'+
+      '<td class="unit" data-label="Unit"><input type="text" class="in" id="u'+i+'" data-k="unit" value="'+esc(r.unit)+'" aria-label="Unit, row '+(i+1)+'"></td>'+
+      '<td class="money" data-label="Your cost / unit"><input type="number" class="in" id="c'+i+'" data-k="cost" min="0" step="any" value="'+esc(r.cost)+'" placeholder="0.00" aria-label="Your cost per unit, row '+(i+1)+'"></td>'+
+      '<td class="money" data-label="Your price / unit"><input type="number" class="in" id="b'+i+'" data-k="bid" min="0" step="any" value="'+esc(r.bid)+'" placeholder="auto" aria-label="Your price per unit, row '+(i+1)+'"></td>'+
+      '<td class="gross" data-label="Gross profit">—</td>'+
+      '<td class="x"><button type="button" class="del" data-del="'+i+'" aria-label="Remove row '+(i+1)+'">×</button></td>';
+    tb.appendChild(tr);
+  });
+  $('emptyRows').style.display=rows.length?'none':'block';
+}
+
+function update(){
+  const p=params();
+  const res=compute(rows,p);
+  const trs=$('rows').querySelectorAll('tr');
+  res.lines.forEach(function(L,i){
+    const tr=trs[i]; if(!tr) return;
+    tr.querySelector('[data-k="bid"]').placeholder=L.sugg!==null?L.sugg.toFixed(2):'auto';
+    tr.querySelector('.gross').textContent=L.ok?usd2.format(L.rev-L.cost):'—';
+  });
+  $('assumeSum').textContent='Freight '+p.ship+'% · supplier '+p.supDays+' days · buyer '+p.govDays+' days';
+
+  const has=res.priced>0, v=verdict(res.margin);
+  const st=$('stamp');
+  const level=v?v.level:'none';
+  st.className='stamp '+level+(level!==lastLevel&&v?' hit':'');
+  st.textContent=v?v.text:'Enter costs';
+  lastLevel=level;
+  $('priced').textContent=has?res.priced+' of '+rows.length+' priced':'';
+  $('bigProfit').textContent=has?usd0.format(res.profit):'—';
+  $('bigMargin').textContent=pctText(res.margin);
+  const money=function(n,neg){ return (neg?'− ':'')+usd0.format(Math.abs(n)); };
+  $('ledger').innerHTML=has
+    ? [['Bid total',money(res.rev),''],['Goods',money(res.cost,true),''],['Freight and handling',money(res.ship,true),''],
+       ['Financing while you wait',money(res.float,true),''],['Bond premium',money(res.bond,true),''],['Fixed costs',money(res.fixed,true),'']]
+        .map(function(r){ return '<div><span>'+r[0]+'</span><i></i><span>'+r[1]+'</span></div>'; }).join('')+
+      '<div class="total"><span>Profit</span><i></i><span>'+usd0.format(res.profit)+'</span></div>'
+    : '<div><span class="hint" style="font-family:var(--body)">Add your supplier cost to at least one item and the sheet fills in.</span></div>';
+  const gap=Math.max(0,p.govDays-p.supDays);
+  $('cashNote').textContent=has?(res.cash>p.fixed?'You front about '+usd0.format(res.cash)+' for roughly '+gap+' days before the buyer pays.':'Your supplier terms cover the wait, so you front almost no cash.'):'';
+  $('barText').textContent=has?'Profit '+usd0.format(res.profit)+' · '+pctText(res.margin):'Enter your costs';
+
+  const ck=checks(p,res.rev), items=[];
+  const label={ok:'OK',warn:'Check',bad:'Problem',info:'Note'};
+  [ck.sub,ck.bond].forEach(function(c){ if(c) items.push(c); });
+  if(res.missing>0) items.push({level:'info',text:res.missing+' item'+(res.missing===1?' has':'s have')+' no cost or quantity yet and '+(res.missing===1?'is':'are')+' left out.'});
+  if(has && gap>0) items.push({level:'info',text:'You pay your supplier '+gap+' days before the buyer pays you. Longer supplier terms cut the cash you front.'});
+  $('flags').innerHTML=items.map(function(c){ return '<li><span class="pill '+c.level+'">'+label[c.level]+'</span><span>'+esc(c.text)+'</span></li>'; }).join('');
+  return res;
+}
+
+function setRowsFromText(text,withExampleCosts){
+  const out=parseLines(text);
+  rows=out.rows;
+  if(withExampleCosts) rows.forEach(function(r,i){ if(EXAMPLE_COSTS[i]!==undefined) r.cost=EXAMPLE_COSTS[i]; });
+  $('skipNote').textContent=out.skipped.length
+    ? out.skipped.length+' line'+(out.skipped.length===1?'':'s')+' skipped because no quantity and unit were found: '+out.skipped.slice(0,3).map(function(s){ return '"'+(s.length>40?s.slice(0,40)+'…':s)+'"'; }).join(', ')+(out.skipped.length>3?', and more.':'.')
+    : (rows.length?'All lines were read.':'No line items found. End each line with a quantity and unit, such as 400 CS.');
+  renderTable(); update();
+}
+function clearAll(){
+  rows=[]; $('paste').value=''; $('skipNote').textContent=''; $('exampleBanner').style.display='none';
+  renderTable(); update(); $('drop').focus();
+}
+
+function csvSplit(line){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(q){ if(c==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ out.push(cur); cur=''; }
+    else cur+=c;
+  }
+  out.push(cur); return out;
+}
+
+function summaryText(){
+  const p=params(), res=compute(rows,p), v=verdict(res.margin);
+  const L=['BID SUMMARY'];
+  rows.forEach(function(r,i){ const l=res.lines[i]; if(l&&l.ok) L.push((i+1)+'. '+r.desc+' | '+r.qty+' '+r.unit+' | cost '+usd2.format(num(r.cost))+' | price '+usd2.format(l.price)); });
+  L.push('Bid total: '+usd0.format(res.rev));
+  L.push('All-in cost: '+usd0.format(res.cost+res.ship+res.float+res.bond+res.fixed));
+  L.push('Profit: '+usd0.format(res.profit)+' ('+pctText(res.margin)+')'+(v?' - '+v.text:''));
+  L.push('Cash fronted: '+usd0.format(res.cash));
+  return L.join('\n');
+}
+
+$('parseBtn').addEventListener('click',function(){ $('exampleBanner').style.display='none'; setRowsFromText($('paste').value,false); });
+$('exampleBtn').addEventListener('click',function(){ $('exampleBanner').style.display='flex'; $('paste').value=EXAMPLE_TEXT; setRowsFromText(EXAMPLE_TEXT,true); });
+$('clearBtn').addEventListener('click',clearAll);
+$('addRow').addEventListener('click',function(){ rows.push({desc:'',qty:1,unit:'EA',cost:null,bid:null}); renderTable(); update(); const el=$('d'+(rows.length-1)); if(el) el.focus(); });
+$('rows').addEventListener('input',function(e){
+  const el=e.target, k=el.dataset.k; if(!k) return;
+  const r=rows[+el.closest('tr').dataset.i]; if(!r) return;
+  if(k==='desc') r.desc=el.value; else if(k==='unit') r.unit=el.value.toUpperCase(); else r[k]=num(el.value);
+  update();
+});
+$('rows').addEventListener('click',function(e){
+  const b=e.target.closest('[data-del]'); if(!b) return;
+  rows.splice(+b.dataset.del,1); renderTable(); update();
+});
+['margin','ship','supDays','govDays','apr','bond','fixed','subPct'].forEach(function(id){ $(id).addEventListener('input',update); });
+['buyer','type','setAside'].forEach(function(id){ $(id).addEventListener('change',update); });
+$('marginRange').addEventListener('input',function(){ $('margin').value=$('marginRange').value; update(); });
+$('margin').addEventListener('input',function(){ const n=num($('margin').value); if(n!==null) $('marginRange').value=Math.min(50,n); });
+$('fileIn').addEventListener('change',function(e){
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    let t=String(rd.result||'');
+    if(/\.csv$/i.test(f.name)) t=t.split(/\r?\n/).map(function(l){ return l.trim()?csvSplit(l).map(function(s){ return s.trim(); }).join(' | '):''; }).join('\n');
+    $('paste').value=t; $('exampleBanner').style.display='none'; setRowsFromText(t,false);
+  };
+  rd.readAsText(f);
+});
+$('copyBtn').addEventListener('click',function(){
+  const t=summaryText(), box=$('copybox');
+  function fallback(){ box.value=t; box.style.display='block'; box.select(); $('copyMsg').textContent='Copy was blocked. Select the text below and copy it.'; }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ box.style.display='none'; $('copyMsg').textContent='Copied.'; },fallback);
+    } else fallback();
+  }catch(err){ fallback(); }
+});
+
+// ===== Screenshot reader and billing =====
+async function api(path,opts){
+  const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opts||{}));
+  let data={}; try{ data=await r.json(); }catch(e){}
+  return {ok:r.ok,status:r.status,data:data};
+}
+function scanMsg(t){ $('scanMsg').textContent=t; }
+async function openPortal(){
+  const r=await api('/api/portal',{method:'POST',body:'{}'});
+  if(r.ok&&r.data.url) window.location.href=r.data.url; else scanMsg(r.data.error||'Billing page is not available right now.');
+}
+function fileToJpegDataUrl(file){
+  return new Promise(function(resolve,reject){
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      const max=1800, s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg',0.88));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('That file is not an image.')); };
+    img.src=url;
+  });
+}
+async function handleImage(file){
+  if(!file||!/^image\//.test(file.type)){ scanMsg('Choose an image file.'); return; }
+  scanMsg('Reading your screenshot…');
+  try{
+    const dataUrl=await fileToJpegDataUrl(file);
+    const r=await api('/api/scan',{method:'POST',body:JSON.stringify({image:dataUrl})});
+    if(r.status===402){ window.location.href='/'; return; }
+    if(!r.ok){ scanMsg(r.data.error||'Could not read that image.'); return; }
+    const found=r.data.rows||[];
+    if(!found.length){ scanMsg('No line items found. Try a closer, sharper screenshot of the item table.'); return; }
+    const replace=$('exampleBanner').style.display!=='none'||rows.length===0;
+    rows=replace?found:rows.concat(found);
+    $('exampleBanner').style.display='none';
+    $('paste').value=found.map(function(f){ return f.desc+'   '+f.qty+' '+f.unit; }).join('\n');
+    $('skipNote').textContent='';
+    renderTable(); update();
+    scanMsg('Added '+found.length+' item'+(found.length===1?'':'s')+'. Now enter your cost for each one.'+(typeof r.data.scansLeft==='number'?' Scans left this month: '+r.data.scansLeft+'.':''));
+    const first=$('c0'); if(first) first.focus();
+  }catch(err){ scanMsg(err.message||'Could not read that image.'); }
+}
+$('portalBtn').addEventListener('click',openPortal);
+$('drop').addEventListener('click',function(){ $('imgIn').click(); });
+$('drop').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('imgIn').click(); } });
+$('imgIn').addEventListener('change',function(e){ const f=e.target.files&&e.target.files[0]; e.target.value=''; handleImage(f); });
+['dragenter','dragover'].forEach(function(t){ $('drop').addEventListener(t,function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
+['dragleave','drop'].forEach(function(t){ $('drop').addEventListener(t,function(e){ e.preventDefault(); $('drop').classList.remove('over'); }); });
+$('drop').addEventListener('drop',function(e){ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; handleImage(f); });
+document.addEventListener('paste',function(e){
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(const it of items){ if(it.type&&it.type.indexOf('image/')===0){ e.preventDefault(); handleImage(it.getAsFile()); return; } }
+});
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('welcome')) scanMsg('Welcome. Your subscription is active. Drop a screenshot to start.');
+  if(q.toString()) history.replaceState(null,'',location.pathname);
+})();
+
+$('paste').value=EXAMPLE_TEXT;
+setRowsFromText(EXAMPLE_TEXT,true);
+</script>
+</body>
+</html>
