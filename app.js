@@ -77,7 +77,10 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   function session(req) { const p = verify(readCookie(req, COOKIE), cfg.secret); return p && p.t === 's' ? p : null; }
 
   function needStripe(req, res, next) {
-    if (!stripe || !cfg.priceId || !cfg.baseUrl) return res.status(503).json({ error: 'Billing is not set up yet.' });
+    if (!stripe || !cfg.priceId || !cfg.baseUrl) {
+      const missing = [!stripe && 'STRIPE_SECRET_KEY', !cfg.priceId && 'STRIPE_PRICE_ID', !cfg.baseUrl && 'BASE_URL'].filter(Boolean);
+      return res.status(503).json({ error: 'Billing is not set up. Missing in Render: ' + missing.join(', ') + '.' });
+    }
     next();
   }
 
@@ -86,7 +89,18 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.status(500).json({ error: 'Something went wrong. Try again.' });
   });
 
-  app.get('/api/health', (req, res) => res.json({ ok: true }));
+  // Safe to expose: reports only whether settings are present, never their values.
+  app.get('/api/health', (req, res) => {
+    const key = String(env.STRIPE_SECRET_KEY || '');
+    res.json({
+      ok: true,
+      stripeKey: key.startsWith('sk_test_') ? 'test' : key.startsWith('sk_live_') ? 'live' : key ? 'wrong-type' : 'missing',
+      priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : 'wrong-type',
+      baseUrl: cfg.baseUrl || 'missing',
+      anthropicKey: env.ANTHROPIC_API_KEY ? 'set' : 'missing',
+      emailSignIn: env.RESEND_API_KEY ? 'set' : 'missing'
+    });
+  });
 
   app.get('/api/me', wrap(async (req, res) => {
     const s = session(req);
@@ -98,13 +112,19 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   }));
 
   app.post('/api/checkout', needStripe, wrap(async (req, res) => {
-    const out = await stripe.checkout.sessions.create({
-      mode: 'subscription',
-      line_items: [{ price: cfg.priceId, quantity: 1 }],
-      allow_promotion_codes: true,
-      success_url: cfg.baseUrl + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
-      cancel_url: cfg.baseUrl + '/?canceled=1'
-    });
+    let out;
+    try {
+      out = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        line_items: [{ price: cfg.priceId, quantity: 1 }],
+        allow_promotion_codes: true,
+        success_url: cfg.baseUrl + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
+        cancel_url: cfg.baseUrl + '/?canceled=1'
+      });
+    } catch (e) {
+      console.error('Stripe checkout failed: ' + e.message);
+      return res.status(502).json({ error: 'Stripe says: ' + String(e.message).slice(0, 200) });
+    }
     res.json({ url: out.url });
   }));
 

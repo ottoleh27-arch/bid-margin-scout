@@ -135,3 +135,10 @@ test('sign-in requests are rate limited', async () => {
   for (let i = 0; i < 7; i++) last = await post(base, '/api/restore', { email: 'sub@example.com' });
   assert.equal(last.status, 429); server.close();
 });
+
+test('health reports setting status without exposing values', async () => {
+  const { base, server } = await boot('active');
+  const h = await (await fetch(base + '/api/health')).json();
+  assert.equal(h.ok, true); assert.equal(h.priceId, 'ok'); assert.equal(h.stripeKey, 'missing');
+  assert.ok(!JSON.stringify(h).includes('price_1')); server.close();
+});
