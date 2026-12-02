@@ -52,7 +52,7 @@ function cleanBase(v) {
 function createApp({ stripe, extractRows, sendMail, env }) {
   const cfg = {
     secret: String(env.SESSION_SECRET || '').trim(),
-    priceId: env.STRIPE_PRICE_ID,
+    priceId: String(env.STRIPE_PRICE_ID || '').trim().replace(/^["']+|["']+$/g, ''),
     baseUrl: cleanBase(env.BASE_URL) || cleanBase(env.RENDER_EXTERNAL_URL),
     scanLimit: Number(env.SCANS_PER_MONTH || 150),
     secure: env.NODE_ENV === 'production'
@@ -109,7 +109,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.json({
       ok: true,
       stripeKey: key.startsWith('sk_test_') ? 'test' : key.startsWith('sk_live_') ? 'live' : key ? 'wrong-type' : 'missing',
-      priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : 'wrong-type',
+      priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : /^prod_/.test(cfg.priceId) ? 'product-id (auto-resolving)' : 'wrong-type',
       baseUrl: cfg.baseUrl || 'not set (using the address visitors use)',
       anthropicKey: env.ANTHROPIC_API_KEY ? 'set' : 'missing',
       emailSignIn: env.RESEND_API_KEY ? 'set' : 'missing'
@@ -125,12 +125,24 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.json({ pro, billing: true, scansLeft: pro ? Math.max(0, cfg.scanLimit - used) : 0 });
   }));
 
+  // If a product id (prod_...) was pasted instead of a price id, use that product's monthly price.
+  let resolvedPrice = null;
+  async function priceFor() {
+    if (!/^prod_/.test(cfg.priceId)) return cfg.priceId;
+    if (resolvedPrice) return resolvedPrice;
+    const list = await stripe.prices.list({ product: cfg.priceId, active: true, type: 'recurring', limit: 10 });
+    const p = list.data.find(x => x.recurring && x.recurring.interval === 'month') || list.data[0];
+    if (!p) throw new Error('No active monthly price found on product ' + cfg.priceId);
+    resolvedPrice = p.id;
+    return resolvedPrice;
+  }
+
   app.post('/api/checkout', needStripe, wrap(async (req, res) => {
     let out;
     try {
       out = await stripe.checkout.sessions.create({
         mode: 'subscription',
-        line_items: [{ price: cfg.priceId, quantity: 1 }],
+        line_items: [{ price: await priceFor(), quantity: 1 }],
         allow_promotion_codes: true,
         success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
         cancel_url: baseFor(req) + '/?canceled=1'

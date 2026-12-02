@@ -183,3 +183,17 @@ test('checkout still works when BASE_URL is missing or garbled', async () => {
     server.close();
   }
 });
+
+test('a product id in STRIPE_PRICE_ID is swapped for the product monthly price', async () => {
+  let seen;
+  const stripe = fakeStripe('active');
+  stripe.prices = { list: async q => { assert.equal(q.product, 'prod_X'); return { data: [{ id: 'price_year', recurring: { interval: 'year' } }, { id: 'price_month', recurring: { interval: 'month' } }] }; } };
+  stripe.checkout.sessions.create = async a => { seen = a; return { url: 'https://checkout.example/c' }; };
+  const server = createApp({ stripe, extractRows: async () => [], sendMail: async () => {}, env: { ...env, STRIPE_PRICE_ID: ' "prod_X" ' } }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const r = await post(base, '/api/checkout');
+  assert.equal(r.status, 200);
+  assert.equal(seen.line_items[0].price, 'price_month');
+  server.close();
+});
