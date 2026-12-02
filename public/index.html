@@ -395,15 +395,18 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
 </div>
 <script>
 const $=function(id){ return document.getElementById(id); };
+function toast(t){ const el=$('buyMsg'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },6000); }
 async function post(path,body){
   const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   let d={}; try{ d=await r.json(); }catch(e){}
   return {ok:r.ok,data:d};
 }
-$('buyBtn').addEventListener('click',async function(){
-  $('buyMsg').textContent='Opening secure checkout…';
-  const r=await post('/api/checkout');
-  if(r.ok&&r.data.url) window.location.href=r.data.url; else $('buyMsg').textContent=r.data.error||'Checkout is not available right now.';
+document.querySelectorAll('[data-buy]').forEach(function(b){
+  b.addEventListener('click',async function(){
+    toast('Opening secure checkout…');
+    const r=await post('/api/checkout');
+    if(r.ok&&r.data.url) window.location.href=r.data.url; else toast(r.data.error||'Checkout is not available right now.');
+  });
 });
 $('restoreForm').addEventListener('submit',async function(e){
   e.preventDefault(); $('restoreMsg').textContent='Sending…';
@@ -411,10 +414,15 @@ $('restoreForm').addEventListener('submit',async function(e){
   $('restoreMsg').textContent=r.data.message||r.data.error||'Try again in a minute.';
 });
 (function(){
+  const el=$('momentStamp');
+  if('IntersectionObserver' in window&&el){
+    const io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ el.classList.add('hit'); io.disconnect(); } }); },{threshold:.6});
+    io.observe(el);
+  }
   const q=new URLSearchParams(location.search);
-  if(q.get('canceled')) $('buyMsg').textContent='Checkout canceled. You have not been charged.';
-  else if(q.get('claim')==='pending') $('buyMsg').textContent='Your payment is still processing. Refresh in a minute.';
-  else if(q.get('claim')) $('buyMsg').textContent='That link did not work. Subscribe below, or request a new sign-in link.';
+  if(q.get('canceled')) toast('Checkout canceled. You have not been charged.');
+  else if(q.get('claim')==='pending') toast('Your payment is still processing. Refresh in a minute.');
+  else if(q.get('claim')) toast('That link did not work. Subscribe below, or request a new sign-in link.');
   if(q.toString()) history.replaceState(null,'',location.pathname);
 })();
 </script>

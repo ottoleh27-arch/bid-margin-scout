@@ -142,3 +142,15 @@ test('health reports setting status without exposing values', async () => {
   assert.equal(h.ok, true); assert.equal(h.priceId, 'ok'); assert.equal(h.stripeKey, 'missing');
   assert.ok(!JSON.stringify(h).includes('price_1')); server.close();
 });
+
+test('every element id a page script looks up exists on that page', () => {
+  const fs = require('fs');
+  for (const file of ['public/index.html', 'private/app.html']) {
+    const html = fs.readFileSync(require('path').join(__dirname, '..', file), 'utf8');
+    const script = html.split('<script>')[1] || '';
+    const wanted = new Set([...script.matchAll(/\$\('([A-Za-z0-9_-]+)'\)/g)].map(m => m[1]));
+    const have = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+    const missing = [...wanted].filter(id => !have.has(id));
+    assert.deepEqual(missing, [], file + ' script looks for missing ids: ' + missing.join(', '));
+  }
+});
