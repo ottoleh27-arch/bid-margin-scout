@@ -3,7 +3,7 @@ const { createApp } = require('./app');
 const { makeExtractor } = require('./extract');
 
 const env = process.env;
-const stripe = env.STRIPE_SECRET_KEY ? require('stripe')(env.STRIPE_SECRET_KEY) : null;
+const stripe = env.STRIPE_SECRET_KEY ? require('stripe')(String(env.STRIPE_SECRET_KEY).trim(), { apiVersion: env.STRIPE_API_VERSION || '2025-03-31.basil' }) : null;
 const extractRows = makeExtractor({ apiKey: env.ANTHROPIC_API_KEY, model: env.ANTHROPIC_MODEL });
 
 if (!env.SESSION_SECRET) { console.error('Missing SESSION_SECRET. Copy .env.example and set it.'); process.exit(1); }
