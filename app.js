@@ -88,7 +88,11 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   function session(req) { const p = verify(readCookie(req, COOKIE), cfg.secret); return p && p.t === 's' ? p : null; }
 
   // Our own address: the cleaned BASE_URL, or else the address this request came in on.
-  function baseFor(req) { return cfg.baseUrl || (req.protocol + '://' + req.get('host')); }
+  const PLACEHOLDER_HOST = /^https?:\/\/([^/]*\.)?(placeholder\.com|example\.(com|org|net)|yourdomain\.com|your-app\.onrender\.com|localhost)(:\d+)?$/i;
+  function baseFor(req) {
+    if (cfg.baseUrl && !PLACEHOLDER_HOST.test(cfg.baseUrl)) return cfg.baseUrl;
+    return req.protocol + '://' + req.get('host');
+  }
 
   function needStripe(req, res, next) {
     if (!stripe || !cfg.priceId) {

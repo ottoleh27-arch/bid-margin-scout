@@ -197,3 +197,15 @@ test('a product id in STRIPE_PRICE_ID is swapped for the product monthly price',
   assert.equal(seen.line_items[0].price, 'price_month');
   server.close();
 });
+
+test('a placeholder BASE_URL is ignored in favour of the real request address', async () => {
+  let seen;
+  const stripe = fakeStripe('active');
+  stripe.checkout.sessions.create = async a => { seen = a; return { url: 'https://checkout.example/c' }; };
+  const server = createApp({ stripe, extractRows: async () => [], sendMail: async () => {}, env: { ...env, BASE_URL: 'https://placeholder.com' } }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  await post(base, '/api/checkout');
+  assert.ok(seen.success_url.startsWith(base + '/api/claim'), seen.success_url);
+  server.close();
+});
