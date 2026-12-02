@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { createApp, sign } = require('../app');
+const { createApp, sign, cleanBase } = require('../app');
 const { parseModelJson } = require('../extract');
 
 const env = { SESSION_SECRET: 'x'.repeat(32), STRIPE_PRICE_ID: 'price_1', BASE_URL: 'http://localhost', SCANS_PER_MONTH: '2' };
@@ -153,5 +153,33 @@ test('every element id a page script looks up exists on that page', () => {
     // Row inputs such as c0 are created by the page at run time, so skip those.
     const missing = [...wanted].filter(id => !have.has(id) && !/^[a-z]\d+$/.test(id));
     assert.deepEqual(missing, [], file + ' script looks for missing ids: ' + missing.join(', '));
+  }
+});
+
+test('BASE_URL is cleaned up from common typing mistakes', () => {
+  const ok = 'https://bid-margin-scout.onrender.com';
+  assert.equal(cleanBase(ok), ok);
+  assert.equal(cleanBase(ok + '/'), ok);
+  assert.equal(cleanBase('  ' + ok + '  '), ok);
+  assert.equal(cleanBase('"' + ok + '"'), ok);
+  assert.equal(cleanBase('==> Available at your primary URL ' + ok), ok);
+  assert.equal(cleanBase('bid-margin-scout.onrender.com'), ok);
+  assert.equal(cleanBase('https://placeholder.com'), 'https://placeholder.com');
+  assert.equal(cleanBase(''), '');
+  assert.equal(cleanBase('not a url'), '');
+});
+
+test('checkout still works when BASE_URL is missing or garbled', async () => {
+  for (const bad of ['', 'not a url', 'Available at your primary URL http://x.test/']) {
+    let seen;
+    const stripe = fakeStripe('active');
+    stripe.checkout.sessions.create = async a => { seen = a; return { url: 'https://checkout.example/c' }; };
+    const server = createApp({ stripe, extractRows: async () => [], sendMail: async () => {}, env: { ...env, BASE_URL: bad } }).listen(0);
+    await new Promise(r => server.once('listening', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const r = await post(base, '/api/checkout');
+    assert.equal(r.status, 200, 'BASE_URL=' + JSON.stringify(bad));
+    assert.match(seen.success_url, /^https?:\/\/[^ ]+\/api\/claim\?session_id=\{CHECKOUT_SESSION_ID\}$/);
+    server.close();
   }
 });

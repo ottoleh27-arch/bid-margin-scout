@@ -38,11 +38,22 @@ function readCookie(req, name) {
   return null;
 }
 
+// Turns whatever was typed into BASE_URL into a clean https address, or ''.
+// Handles a pasted sentence, quotes, spaces, a missing https:// and trailing slashes.
+function cleanBase(v) {
+  const raw = String(v || '');
+  const m = raw.match(/https?:\/\/[^\s"'<>]+/i);
+  if (m) return m[0].replace(/\/+$/, '');
+  const bare = raw.trim().replace(/^["']+|["']+$/g, '').replace(/\/+$/, '');
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/i.test(bare)) return 'https://' + bare;
+  return '';
+}
+
 function createApp({ stripe, extractRows, sendMail, env }) {
   const cfg = {
     secret: String(env.SESSION_SECRET || '').trim(),
     priceId: env.STRIPE_PRICE_ID,
-    baseUrl: String(env.BASE_URL || '').replace(/\/$/, ''),
+    baseUrl: cleanBase(env.BASE_URL) || cleanBase(env.RENDER_EXTERNAL_URL),
     scanLimit: Number(env.SCANS_PER_MONTH || 150),
     secure: env.NODE_ENV === 'production'
   };
@@ -76,9 +87,12 @@ function createApp({ stripe, extractRows, sendMail, env }) {
 
   function session(req) { const p = verify(readCookie(req, COOKIE), cfg.secret); return p && p.t === 's' ? p : null; }
 
+  // Our own address: the cleaned BASE_URL, or else the address this request came in on.
+  function baseFor(req) { return cfg.baseUrl || (req.protocol + '://' + req.get('host')); }
+
   function needStripe(req, res, next) {
-    if (!stripe || !cfg.priceId || !cfg.baseUrl) {
-      const missing = [!stripe && 'STRIPE_SECRET_KEY', !cfg.priceId && 'STRIPE_PRICE_ID', !cfg.baseUrl && 'BASE_URL'].filter(Boolean);
+    if (!stripe || !cfg.priceId) {
+      const missing = [!stripe && 'STRIPE_SECRET_KEY', !cfg.priceId && 'STRIPE_PRICE_ID'].filter(Boolean);
       return res.status(503).json({ error: 'Billing is not set up. Missing in Render: ' + missing.join(', ') + '.' });
     }
     next();
@@ -96,7 +110,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
       ok: true,
       stripeKey: key.startsWith('sk_test_') ? 'test' : key.startsWith('sk_live_') ? 'live' : key ? 'wrong-type' : 'missing',
       priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : 'wrong-type',
-      baseUrl: cfg.baseUrl || 'missing',
+      baseUrl: cfg.baseUrl || 'not set (using the address visitors use)',
       anthropicKey: env.ANTHROPIC_API_KEY ? 'set' : 'missing',
       emailSignIn: env.RESEND_API_KEY ? 'set' : 'missing'
     });
@@ -118,12 +132,12 @@ function createApp({ stripe, extractRows, sendMail, env }) {
         mode: 'subscription',
         line_items: [{ price: cfg.priceId, quantity: 1 }],
         allow_promotion_codes: true,
-        success_url: cfg.baseUrl + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
-        cancel_url: cfg.baseUrl + '/?canceled=1'
+        success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
+        cancel_url: baseFor(req) + '/?canceled=1'
       });
     } catch (e) {
-      console.error('Stripe checkout failed: ' + e.message);
-      return res.status(502).json({ error: 'Stripe says: ' + String(e.message).slice(0, 200) });
+      console.error('Stripe checkout failed: ' + e.message + (e.param ? ' (field: ' + e.param + ')' : '') + ' base=' + baseFor(req));
+      return res.status(502).json({ error: 'Stripe says: ' + String(e.message).slice(0, 160) + (e.param ? ' (field: ' + e.param + ')' : '') });
     }
     res.json({ url: out.url });
   }));
@@ -143,7 +157,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   app.post('/api/portal', needStripe, wrap(async (req, res) => {
     const s = session(req);
     if (!s) return res.status(401).json({ error: 'No active session.' });
-    const out = await stripe.billingPortal.sessions.create({ customer: s.cid, return_url: cfg.baseUrl });
+    const out = await stripe.billingPortal.sessions.create({ customer: s.cid, return_url: baseFor(req) });
     res.json({ url: out.url });
   }));
 
@@ -227,4 +241,4 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   return app;
 }
 
-module.exports = { createApp, sign, verify };
+module.exports = { createApp, sign, verify, cleanBase };
