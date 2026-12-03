@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bid Margin Scout</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2309090b'/%3E%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -276,6 +278,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
     <div class="topright">
       <span class="pill good">Pro active</span>
       <button id="portalBtn" type="button" class="ghost">Manage billing</button>
+      <button id="signOutBtn" type="button" class="ghost">Sign out</button>
     </div>
   </div>
 
@@ -426,6 +429,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   </div>
 
   <footer>
+    <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
     <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
   </footer>
 </div>
@@ -467,7 +471,7 @@ function verdict(margin){
 }
 
 // ---- shared helpers ----
-function gv(p,k,d){ const n=num(p[k]); return n===null?d:n; }
+function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
 function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,extra){
@@ -492,7 +496,7 @@ function computeSupplies(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
     const q=num(r.qty), c=num(r.cost);
-    if(c===null||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const sugg=round2(c/(1-m));
     const b=num(r.bid), price=b!==null?b:sugg;
     lines.push({ok:true,sugg:sugg,rev:q*price,cost:q*c,total:q*price-q*c});
@@ -515,7 +519,7 @@ function computeLabor(rows,p){
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
-    if(n===null||hr===null||w===null||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
     const sugg=round2(perHr/(1-m));
@@ -550,7 +554,7 @@ function computeConstruction(rows,p){
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
     const q=num(r.qty), c=num(r.cost);
-    if(q===null||c===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
     by[cat]+=q*c; priced++;
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});
@@ -1343,6 +1347,7 @@ async function handleImage(file){
   }catch(err){ scanMsg(err.message||'Could not read that image.'); }
 }
 $('portalBtn').addEventListener('click',openPortal);
+$('signOutBtn').addEventListener('click',async function(){ if(!confirmLeave()) return; await api('/api/logout',{method:'POST',body:'{}'}); window.location.href='/'; });
 $('drop').addEventListener('click',function(){ $('imgIn').click(); });
 $('drop').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('imgIn').click(); } });
 $('imgIn').addEventListener('change',function(e){ const f=e.target.files&&e.target.files[0]; e.target.value=''; handleImage(f); });

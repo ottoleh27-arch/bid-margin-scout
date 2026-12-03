@@ -40,3 +40,8 @@ The whole tool is behind a $20/month Stripe subscription. Visitors only see the 
 - Scan counters and rate limits live in memory and reset when the server restarts.
 - Before charging real customers, add your own Terms and Privacy pages and review Stripe's and
   Anthropic's usage terms.
+
+## Optional settings
+- `CONTACT_EMAIL`: shown on the Terms and Privacy pages.
+- `SCANS_PER_DAY_ALL`: daily cap on screenshot scans across all users (default 1500).
+- `STRIPE_API_VERSION`: defaults to `2025-03-31.basil`.

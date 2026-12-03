@@ -55,6 +55,8 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     priceId: String(env.STRIPE_PRICE_ID || '').trim().replace(/^["']+|["']+$/g, ''),
     baseUrl: cleanBase(env.BASE_URL) || cleanBase(env.RENDER_EXTERNAL_URL),
     scanLimit: Number(env.SCANS_PER_MONTH || 150),
+    dailyCap: Number(env.SCANS_PER_DAY_ALL || 1500),
+    mailOn: Boolean(env.RESEND_API_KEY),
     secure: env.NODE_ENV === 'production'
   };
   if (cfg.secret.length < 16) throw new Error('SESSION_SECRET is ' + cfg.secret.length + ' characters long but must be at least 16. Set it to a long random value in your host\'s environment settings.');
@@ -62,17 +64,37 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    if (cfg.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+    next();
+  });
   app.use(express.json({ limit: '7mb' }));
 
   const activeCache = new Map();   // customerId -> { ok, t }
   const scanCounts = new Map();    // customerId:YYYY-MM -> count
   const recent = new Map();        // customerId -> [timestamps]
 
+  // Keep in-memory tables from growing without bound.
+  function prune(map, max) { if (map.size > max) map.clear(); }
+  let dayKey = '', dayScans = 0;
+
   async function isActive(cid) {
     const hit = activeCache.get(cid);
     if (hit && Date.now() - hit.t < 60000) return hit.ok;
-    const subs = await stripe.subscriptions.list({ customer: cid, status: 'all', limit: 10 });
+    let subs;
+    try { subs = await stripe.subscriptions.list({ customer: cid, status: 'all', limit: 10 }); }
+    catch (e) {
+      // If Stripe is briefly unreachable, keep a paying customer in for up to a day.
+      if (hit && hit.ok && Date.now() - hit.t < 86400000) return true;
+      throw e;
+    }
     const ok = subs.data.some(s => ACTIVE.has(s.status));
+    prune(activeCache, 5000);
     activeCache.set(cid, { ok, t: Date.now() });
     return ok;
   }
@@ -178,7 +200,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   }));
 
   app.post('/api/logout', (req, res) => {
-    res.setHeader('Set-Cookie', COOKIE + '=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+    res.setHeader('Set-Cookie', COOKIE + '=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax' + (cfg.secure ? '; Secure' : ''));
     res.json({ ok: true });
   });
 
@@ -196,32 +218,36 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     const key = s.cid + ':' + new Date().toISOString().slice(0, 7);
     const used = scanCounts.get(key) || 0;
     if (used >= cfg.scanLimit) return res.status(429).json({ error: 'You have used this month\'s scans.' });
+    const today = new Date().toISOString().slice(0, 10);
+    if (dayKey !== today) { dayKey = today; dayScans = 0; }
+    if (dayScans >= cfg.dailyCap) return res.status(429).json({ error: 'Screenshot reading is very busy today. Try again tomorrow, or type the items in.' });
 
     let rows;
     try { rows = await extractRows(m[2], m[1]); }
     catch (e) { console.error(e.message); return res.status(502).json({ error: 'Could not read the image. Try a clearer screenshot.' }); }
 
-    times.push(now); recent.set(s.cid, times);
-    scanCounts.set(key, used + 1);
+    times.push(now); prune(recent, 5000); recent.set(s.cid, times);
+    prune(scanCounts, 5000); scanCounts.set(key, used + 1); dayScans++;
     res.json({ rows, scansLeft: cfg.scanLimit - used - 1 });
   }));
 
   // Sign-in by email link, for subscribers on a new device or after clearing cookies.
   const restoreHits = new Map(); // ip -> [timestamps]
   app.post('/api/restore', needStripe, wrap(async (req, res) => {
+    if (!cfg.mailOn) return res.status(503).json({ error: 'Email sign-in is not set up yet. Open the site on the device where you subscribed, or contact support.' });
     const reply = { ok: true, message: 'If that email has an active subscription, a sign-in link is on its way. It works for 15 minutes.' };
     const raw = String((req.body && req.body.email) || '').trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw) || raw.length > 200) return res.json(reply);
     const now = Date.now();
     const hits = (restoreHits.get(req.ip) || []).filter(t => now - t < 15 * 60000);
     if (hits.length >= 5) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
-    hits.push(now); restoreHits.set(req.ip, hits);
+    hits.push(now); prune(restoreHits, 5000); restoreHits.set(req.ip, hits);
     for (const email of new Set([raw, raw.toLowerCase()])) {
       const found = await stripe.customers.list({ email, limit: 5 });
       for (const c of found.data) {
         if (await isActive(c.id)) {
           const token = sign({ cid: c.id, exp: now + 15 * 60000, t: 'l' }, cfg.secret);
-          try { await sendMail(email, cfg.baseUrl + '/api/login?token=' + encodeURIComponent(token)); }
+          try { await sendMail(email, baseFor(req) + '/api/login?token=' + encodeURIComponent(token)); }
           catch (e) { console.error('sign-in email failed: ' + e.message); }
           return res.json(reply);
         }
@@ -253,7 +279,18 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(PRIV, 'app.html'));
   }));
-  app.use(express.static(PUB, { index: false }));
+  const fs = require('fs');
+  function legal(file) {
+    return (req, res) => {
+      const contact = String(env.CONTACT_EMAIL || '').trim();
+      const html = fs.readFileSync(path.join(__dirname, 'legal', file), 'utf8')
+        .replace(/@@CONTACT@@/g, contact ? 'email us at <a href="mailto:' + contact.replace(/[^A-Za-z0-9@._+-]/g, '') + '">' + contact.replace(/[^A-Za-z0-9@._+-]/g, '') + '</a>' : 'use the contact details on your Stripe receipt');
+      res.type('html').send(html);
+    };
+  }
+  app.get('/terms', legal('terms.html'));
+  app.get('/privacy', legal('privacy.html'));
+  app.use(express.static(PUB, { index: false, extensions: [] }));
   return app;
 }
 

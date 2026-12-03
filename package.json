@@ -2,7 +2,7 @@
   "name": "bid-margin-scout",
   "version": "1.0.0",
   "private": true,
-  "description": "Paste or screenshot a bid, see your real margin. $5/month Pro for screenshot reading.",
+  "description": "Paste or screenshot a bid, see your real margin. $20/month subscription.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

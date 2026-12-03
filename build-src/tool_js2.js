@@ -418,6 +418,7 @@ async function handleImage(file){
   }catch(err){ scanMsg(err.message||'Could not read that image.'); }
 }
 $('portalBtn').addEventListener('click',openPortal);
+$('signOutBtn').addEventListener('click',async function(){ if(!confirmLeave()) return; await api('/api/logout',{method:'POST',body:'{}'}); window.location.href='/'; });
 $('drop').addEventListener('click',function(){ $('imgIn').click(); });
 $('drop').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('imgIn').click(); } });
 $('imgIn').addEventListener('change',function(e){ const f=e.target.files&&e.target.files[0]; e.target.value=''; handleImage(f); });

@@ -16,9 +16,15 @@ function parseModelJson(text) {
   t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   const start = t.indexOf('[');
   const end = t.lastIndexOf(']');
-  if (start === -1 || end === -1 || end < start) return [];
+  if (start === -1) return [];
   let arr;
-  try { arr = JSON.parse(t.slice(start, end + 1)); } catch (e) { return []; }
+  try { arr = JSON.parse(t.slice(start, end + 1)); }
+  catch (e) {
+    // Output cut off mid-list: keep the complete objects that did arrive.
+    const lastObj = t.lastIndexOf('}');
+    if (lastObj < start) return [];
+    try { arr = JSON.parse(t.slice(start, lastObj + 1) + ']'); } catch (e2) { return []; }
+  }
   if (!Array.isArray(arr)) return [];
   const rows = [];
   for (const it of arr.slice(0, 200)) {
@@ -44,7 +50,7 @@ function makeExtractor({ apiKey, model, fetchImpl }) {
       },
       body: JSON.stringify({
         model: model || 'claude-sonnet-5-5',
-        max_tokens: 3000,
+        max_tokens: 4000,
         messages: [{
           role: 'user',
           content: [

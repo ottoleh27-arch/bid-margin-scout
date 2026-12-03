@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { createApp, sign, cleanBase } = require('../app');
 const { parseModelJson } = require('../extract');
 
-const env = { SESSION_SECRET: 'x'.repeat(32), STRIPE_PRICE_ID: 'price_1', BASE_URL: 'http://localhost', SCANS_PER_MONTH: '2' };
+const env = { SESSION_SECRET: 'x'.repeat(32), STRIPE_PRICE_ID: 'price_1', BASE_URL: 'http://localhost', SCANS_PER_MONTH: '2', RESEND_API_KEY: 'test' };
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 
 function fakeStripe(status) {
@@ -264,4 +264,55 @@ test('construction bond checks and wage determination flag', () => {
   assert.equal(C.checkRules('construction', p, { rev: 20000, subPct: 0 }, []).bond, null);
   assert.equal(C.wageFlags('labor', { wdMin: 17 }, [{ wage: 16 }, { wage: 20 }]).level, 'bad');
   assert.equal(C.wageFlags('labor', { wdMin: null }, [{ wage: 16 }]), null);
+});
+
+test('security headers are set and legal pages are served', async () => {
+  const server = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail: async () => {}, env }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const r = await fetch(base + '/terms');
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /Terms of Service/);
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  const p = await fetch(base + '/privacy');
+  assert.match(await p.text(), /Privacy Policy/);
+  assert.equal((await fetch(base + '/terms.html')).status, 404);
+  server.close();
+});
+
+test('email sign-in says so plainly when email is not set up', async () => {
+  const e2 = { ...env }; delete e2.RESEND_API_KEY;
+  const server = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail: async () => {}, env: e2 }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const r = await post('http://127.0.0.1:' + server.address().port, '/api/restore', { email: 'a@b.co' });
+  assert.equal(r.status, 503);
+  server.close();
+});
+
+test('sign-in link uses the real site address, not a placeholder BASE_URL', async () => {
+  let sent;
+  const stripe = fakeStripe('active');
+  stripe.customers = { list: async () => ({ data: [{ id: 'cus_1' }] }) };
+  const server = createApp({ stripe, extractRows: async () => [], sendMail: async (to, link) => { sent = link; }, env: { ...env, BASE_URL: 'https://placeholder.com' } }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  await post(base, '/api/restore', { email: 'a@b.co' });
+  assert.ok(sent && sent.startsWith(base + '/api/login?token='), sent);
+  server.close();
+});
+
+test('truncated model output keeps the complete rows', () => {
+  const { parseModelJson } = require('../extract');
+  const rows = parseModelJson('[{"desc":"Paper","qty":4,"unit":"CS"},{"desc":"Gloves","qty":2,"unit":"BX"},{"desc":"Cut o');
+  assert.equal(rows.length, 2);
+});
+
+test('negative and missing numbers never produce NaN results', () => {
+  const C = loadCore();
+  for (const model of ['supplies', 'labor', 'construction', 'freight']) {
+    const N = C.computeBid(model, [{ qty: -3, cost: -5, people: -1, hrs: 0, wage: -2, trips: 0, miles: 0, cat: 'Materials' }, {}], { ...baseP, margin: 95 });
+    for (const k of ['rev', 'cost', 'profit', 'cash']) assert.ok(Number.isFinite(N[k]), model + ' ' + k);
+  }
 });

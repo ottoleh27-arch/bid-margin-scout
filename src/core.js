@@ -33,7 +33,7 @@ function verdict(margin){
 }
 
 // ---- shared helpers ----
-function gv(p,k,d){ const n=num(p[k]); return n===null?d:n; }
+function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
 function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,extra){
@@ -58,7 +58,7 @@ function computeSupplies(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
     const q=num(r.qty), c=num(r.cost);
-    if(c===null||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const sugg=round2(c/(1-m));
     const b=num(r.bid), price=b!==null?b:sugg;
     lines.push({ok:true,sugg:sugg,rev:q*price,cost:q*c,total:q*price-q*c});
@@ -81,7 +81,7 @@ function computeLabor(rows,p){
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
-    if(n===null||hr===null||w===null||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
     const sugg=round2(perHr/(1-m));
@@ -116,7 +116,7 @@ function computeConstruction(rows,p){
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
     const q=num(r.qty), c=num(r.cost);
-    if(q===null||c===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
+    if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
     by[cat]+=q*c; priced++;
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});

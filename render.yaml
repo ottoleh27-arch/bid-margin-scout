@@ -21,3 +21,5 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: CONTACT_EMAIL
+        sync: false

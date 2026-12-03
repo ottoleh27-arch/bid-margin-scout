@@ -64,6 +64,7 @@ h=h[:s]+stub+h[e:]
 b="$('portalBtn').addEventListener('click',openPortal);"
 assert b in h
 h=h.replace(b,"$('portalBtn').addEventListener('click',function(){ scanMsg('Preview: in the live app this opens the Stripe billing page, where you can cancel or update your card.'); });")
+h=h.replace('id="signOutBtn"','id="signOutBtn" hidden')
 h=h.replace('<div class="wrap">','<div class="wrap" id="tool" hidden>',1)
 h=h.replace('<div class="bar" id="bar">','<div class="bar" id="bar" style="display:none">',1)
 h=h.replace('<!--PREVIEW-->','<div class="banner" style="margin-top:12px"><span>Preview: you are inside the paid tool. Screenshot reading is simulated, so a dropped image loads four sample items.</span></div>')
