@@ -44,3 +44,8 @@ one grotesk, mono figures, sharp corners, one blue, and a single loud moment (th
 ## Avoid
 - Decorative gradients, glow, tilted cards, carousels, stock photos of people shaking hands,
   captions under visuals, invented testimonials or customer counts.
+
+## Update: black and white
+- Palette is neutral: ink #09090b, ground #fafafa, white surfaces, hairlines #e4e4e7. Primary buttons are solid black.
+  Color is used only for meaning: verdict stamp and rule-check pills (green, amber, red).
+- Tool views: Calculator, Saved bids, Compare. Bids are saved in the browser (localStorage), with JSON export and import.
