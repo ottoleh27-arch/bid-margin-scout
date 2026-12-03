@@ -1,0 +1,93 @@
+import os
+H='/home/claude/work/'; A='/home/claude/bid-margin-scout-app/'
+core=open(H+'core.js',encoding='utf-8').read()
+tool=open(H+'template.html',encoding='utf-8').read().replace('@@CORE@@',core)
+lcss=open(H+'landing_css.txt').read()
+land=open(H+'landing_body.html',encoding='utf-8').read()
+os.makedirs(A+'private',exist_ok=True)
+open(A+'private/app.html','w',encoding='utf-8').write(tool.replace('<!--PREVIEW-->',''))
+
+head=tool[:tool.index('</style>')]+lcss+'</style>\n</head>\n<body>\n'
+land_js='''<script>
+const $=function(id){ return document.getElementById(id); };
+function toast(t){ const el=$('buyMsg'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },6000); }
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  let d={}; try{ d=await r.json(); }catch(e){}
+  return {ok:r.ok,data:d};
+}
+document.querySelectorAll('[data-buy]').forEach(function(b){
+  b.addEventListener('click',async function(){
+    toast('Opening secure checkout…');
+    const r=await post('/api/checkout');
+    if(r.ok&&r.data.url) window.location.href=r.data.url; else toast(r.data.error||'Checkout is not available right now.');
+  });
+});
+$('restoreForm').addEventListener('submit',async function(e){
+  e.preventDefault(); $('restoreMsg').textContent='Sending…';
+  const r=await post('/api/restore',{email:$('restoreEmail').value});
+  $('restoreMsg').textContent=r.data.message||r.data.error||'Try again in a minute.';
+});
+(function(){
+  const el=$('momentStamp');
+  if('IntersectionObserver' in window&&el){
+    const io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ el.classList.add('hit'); io.disconnect(); } }); },{threshold:.6});
+    io.observe(el);
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.get('canceled')) toast('Checkout canceled. You have not been charged.');
+  else if(q.get('claim')==='pending') toast('Your payment is still processing. Refresh in a minute.');
+  else if(q.get('claim')) toast('That link did not work. Subscribe below, or request a new sign-in link.');
+  if(q.toString()) history.replaceState(null,'',location.pathname);
+})();
+</script>
+</body>
+</html>'''
+open(A+'public/index.html','w',encoding='utf-8').write(head+land.replace('<!--PREVIEWBANNER-->','')+land_js)
+
+# ---- preview: landing, then the tool after a simulated subscribe ----
+h=tool
+s=h.index('async function api(path,opts){'); e=h.index('function scanMsg(')
+stub='''const PREVIEW_ROWS=[
+  {desc:'Disposable face masks, adult, 50 per box',qty:300,unit:'BX',cost:null,bid:null},
+  {desc:'Floor cleaner concentrate, 1 gallon',qty:90,unit:'GAL',cost:null,bid:null},
+  {desc:'Paper towels, 12 rolls per case',qty:180,unit:'CS',cost:null,bid:null},
+  {desc:'Safety vests, high visibility, assorted sizes',qty:60,unit:'EA',cost:null,bid:null}
+];
+async function api(path,opts){
+  await new Promise(function(r){ setTimeout(r,600); });
+  if(path==='/api/scan') return {ok:true,status:200,data:{rows:PREVIEW_ROWS,scansLeft:149}};
+  return {ok:true,status:200,data:{}};
+}
+'''
+h=h[:s]+stub+h[e:]
+b="$('portalBtn').addEventListener('click',openPortal);"
+assert b in h
+h=h.replace(b,"$('portalBtn').addEventListener('click',function(){ scanMsg('Preview: in the live app this opens the Stripe billing page, where you can cancel or update your card.'); });")
+h=h.replace('<div class="wrap">','<div class="wrap" id="tool" hidden>',1)
+h=h.replace('<div class="bar" id="bar">','<div class="bar" id="bar" style="display:none">',1)
+h=h.replace('<!--PREVIEW-->','<div class="banner" style="margin-top:12px"><span>Preview: you are inside the paid tool. Screenshot reading is simulated, so a dropped image loads four sample items.</span></div>')
+banner='<div class="banner" style="margin-top:12px"><span>App preview. Subscribing here is simulated and takes no payment. In the live app, the tool below only opens for paying subscribers.</span></div>'
+land_p=land.replace('<!--PREVIEWBANNER-->',banner)
+prev_js='''<script>
+document.querySelectorAll('[data-buy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    $('buyMsg').textContent='Preview: opening checkout…'; $('buyMsg').classList.add('on');
+    setTimeout(function(){ $('buyMsg').classList.remove('on'); $('landing').hidden=true; $('tool').hidden=false; $('bar').style.display=''; window.scrollTo(0,0); },700);
+  });
+});
+$('restoreForm').addEventListener('submit',function(e){ e.preventDefault(); $('restoreMsg').textContent='Preview: in the live app this emails a sign-in link that works for 15 minutes.'; });
+(function(){
+  const el=$('momentStamp');
+  if('IntersectionObserver' in window&&el){
+    const io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ el.classList.add('hit'); io.disconnect(); } }); },{threshold:.6});
+    io.observe(el);
+  }
+})();
+</script>
+'''
+h=h.replace('<body>\n','<body>\n'+land_p+'\n',1)
+h=h.replace('</style>',lcss+'</style>',1)
+h=h.replace('</script>\n</body>','</script>\n'+prev_js+'</body>',1)
+h=h.replace('<title>Bid Margin Scout</title>','<title>Bid Margin Scout Preview</title>')
+open('/home/claude/preview.html','w',encoding='utf-8').write(h)

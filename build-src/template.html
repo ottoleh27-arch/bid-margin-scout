@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bid Margin Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* See DESIGN.md. Black and white. One grotesk, mono for figures, hairlines, no decoration.
+   The only color is meaning: the verdict stamp and the rule-check pills. */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --field:#f4f4f5; --ink:#09090b; --muted:#5b5b63; --line:#e4e4e7; --line2:#d4d4d8;
+  --accent:#09090b; --accent-ink:#ffffff;
+  --good:#15803d; --good-bg:#e7f5ec; --warn:#92580a; --warn-bg:#fbf0d9; --bad:#b42318; --bad-bg:#fbe8e6; --info:#3f3f46; --info-bg:#f4f4f5;
+  --display:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+  --band:#09090b; --band-ink:#fafafa;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#09090b; --surface:#111113; --field:#0c0c0e; --ink:#fafafa; --muted:#a1a1aa; --line:#27272a; --line2:#3f3f46;
+    --accent:#fafafa; --accent-ink:#09090b;
+    --good:#4ade80; --good-bg:#0f2a19; --warn:#fbbf24; --warn-bg:#2d2208; --bad:#f87171; --bad-bg:#341412; --info:#d4d4d8; --info-bg:#18181b;
+    color-scheme:dark; --band:#111113; --band-ink:#fafafa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#09090b; --surface:#111113; --field:#0c0c0e; --ink:#fafafa; --muted:#a1a1aa; --line:#27272a; --line2:#3f3f46;
+  --accent:#fafafa; --accent-ink:#09090b;
+  --good:#4ade80; --good-bg:#0f2a19; --warn:#fbbf24; --warn-bg:#2d2208; --bad:#f87171; --bad-bg:#341412; --info:#d4d4d8; --info-bg:#18181b;
+  color-scheme:dark; --band:#111113; --band-ink:#fafafa;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 96px}
+h1{font-weight:600;font-size:clamp(32px,5.4vw,46px);line-height:1.04;margin:0 0 8px;letter-spacing:-0.035em;text-wrap:balance}
+.lede{margin:0 0 24px;color:var(--muted);max-width:56ch;font-size:17px}
+h2{font-weight:600;font-size:19px;letter-spacing:-0.015em;margin:0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.no{font-weight:600;font-size:14px;font-family:var(--mono);width:26px;height:26px;border-radius:3px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.good,.pill.ok{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.info{background:var(--info-bg);color:var(--info)}
+
+
+/* app chrome */
+.topbar{display:flex;align-items:center;gap:20px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-0.02em;line-height:1}
+.brand svg{width:24px;height:24px;flex:none}
+.tabs{display:flex;gap:2px;margin-left:8px}
+.tab{border:0;background:transparent;color:var(--muted);font-weight:550;font-size:14px;padding:8px 12px;border-radius:4px;display:inline-flex;gap:8px;align-items:center}
+.tab:hover{color:var(--ink);background:var(--field);filter:none}
+.tab[aria-current="page"]{color:var(--ink);background:var(--field);box-shadow:inset 0 -2px 0 var(--ink);border-radius:4px 4px 0 0}
+.count{font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.count:empty,.count[data-n="0"]{background:var(--line);color:var(--muted)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bidhead{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.bidhead .nm{flex:1;min-width:240px;display:flex;flex-direction:column;gap:4px}
+.bidhead .nm label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+#bidName{font-size:clamp(22px,3.4vw,30px);font-weight:600;letter-spacing:-0.03em;padding:6px 0;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:transparent}
+#bidName:focus-visible{outline:0;border-bottom-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+.status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:20px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.status.saved::before{background:var(--good)} .status.dirty::before{background:var(--warn)}
+.viewhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.viewhead h1{margin:0}
+.viewhead p{margin:6px 0 0}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* saved bids + compare */
+.sorter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.sorter select{width:auto;padding:7px 10px}
+.stable{min-width:760px}
+.stable td.sel{width:34px} .stable td.sel input{width:18px;height:18px;accent-color:var(--ink)}
+.stable td.nm small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.stable td.fig{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.stable th.fig{text-align:right}
+.stable td.acts{white-space:nowrap;text-align:right}
+.stable td.acts button{padding:6px 10px;font-size:13px}
+button.link{border:0;background:none;padding:0;font-weight:600;font-size:15px;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+button.link:hover{text-decoration-color:var(--ink);filter:none}
+.note-empty{padding:40px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:14px;align-items:center}
+.note-empty strong{color:var(--ink);font-size:18px;font-weight:600}
+.cmpwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.cmp{min-width:0;width:100%}
+table.cmp th,table.cmp td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+table.cmp thead th{background:var(--surface);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);white-space:normal;min-width:200px}
+table.cmp thead th:first-child{min-width:150px}
+table.cmp tbody th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--field);width:150px;position:sticky;left:0;white-space:nowrap}
+table.cmp td.fig{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+table.cmp td.best{background:var(--field);box-shadow:inset 3px 0 0 var(--ink);font-weight:600}
+.tag{display:inline-block;font-family:var(--body);font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:3px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+.cmp .colname{font-size:16px;font-weight:650;letter-spacing:-0.01em;display:block;margin-bottom:2px}
+.cmp .colmeta{font-size:12px;color:var(--muted);font-weight:400;display:block;margin-bottom:10px}
+.cmp .colacts{display:flex;gap:6px}
+.cmp .colacts button{padding:5px 9px;font-size:12px}
+.cmp small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.4}
+.mbar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--ink)}
+.miniverdict{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:2px solid currentColor;border-radius:3px;padding:3px 8px;display:inline-block}
+.miniverdict.good{color:var(--good)} .miniverdict.warn{color:var(--warn)} .miniverdict.bad{color:var(--bad)} .miniverdict.none{color:var(--muted);border-style:dashed}
+.mini{font-size:12px;color:var(--muted)}
+.toolrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media print{
+  .topbar,.bar,.toolrow,.viewhead button,footer,.colacts{display:none !important}
+  body{background:#fff}
+  .cmpwrap{border:0}
+}
+@media (max-width:720px){
+  .topbar{gap:10px}
+  .tabs{order:3;width:100%;margin:0;overflow-x:auto}
+  .topright{margin-left:auto}
+  .stable{min-width:0}
+  .stable tbody tr{grid-template-columns:34px 1fr 1fr}
+  .stable td.nm{grid-column:2/-1;padding-right:0}
+  .stable td.fig{text-align:left}
+  .stable td.acts{grid-column:1/-1;text-align:left}
+  .stable td.sel{grid-row:1}
+  .stable td.sel::before{display:none}
+}
+
+
+/* bid type picker */
+.models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:13px 14px;border-radius:6px;background:var(--surface);border:1px solid var(--line2);font-weight:650;font-size:15px;line-height:1.2;min-width:0}
+.mbtn span{font-weight:400;font-size:12px;color:var(--muted);line-height:1.35}
+.mbtn:hover{border-color:var(--ink);filter:none}
+.mbtn[aria-checked="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mbtn[aria-checked="true"] span{color:var(--bg);opacity:.75}
+td select.in{font-family:var(--body);font-size:13px;padding:7px 6px}
+td.cat{width:118px}
+@media (max-width:900px){ .models{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:480px){ .mbtn span{display:none} }
+
+/* controls */
+label{font-size:14px;font-weight:600}
+textarea,input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:13px;line-height:1.55;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.drop:focus-visible,.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.filebtn{font:inherit;font-weight:600;font-size:14px;border-radius:4px;padding:10px 14px;cursor:pointer;border:1px solid var(--line2);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{border-color:var(--line);color:var(--muted)}
+button.danger:hover{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none !important}
+button:hover,.filebtn:hover{filter:brightness(.96)}
+.filebtn{position:relative;display:inline-block}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field small{color:var(--muted);font-size:12px}
+.check{flex-direction:row;align-items:center;gap:8px;padding-top:24px}
+.check input{width:18px;height:18px}
+.rangewrap{display:flex;align-items:center;gap:10px}
+.rangewrap input[type=range]{flex:1;accent-color:var(--accent)}
+.rangewrap input[type=number]{width:84px}
+
+/* drop zone */
+.drop{border:1.5px dashed var(--line2);border-radius:6px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;background:var(--field)}
+.drop:hover,.drop.over{background:var(--surface);border-color:var(--ink)}
+.drop svg{width:38px;height:38px;color:var(--ink)}
+.drop strong{font-weight:600;font-size:22px;letter-spacing:-0.02em;line-height:1.15}
+.drop span.sub{color:var(--muted);font-size:14px}
+.proline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+details{border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+details>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";font-family:var(--mono);font-size:18px}
+details[open]>summary::after{content:"−"}
+details>.inner{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sum{font-weight:400;color:var(--muted);font-size:13px}
+.banner{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner button{padding:6px 10px;font-size:13px}
+
+/* line items */
+.tablewrap{border:1px solid var(--line);border-radius:4px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:8px;background:var(--field);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .in{padding:7px 8px;font-family:var(--mono);font-size:13px}
+td.item .in{font-family:var(--body);font-size:14px;min-width:150px}
+td.idx{font-family:var(--mono);color:var(--muted);font-size:12px;width:24px;padding-left:10px}
+td.qty{width:92px} td.unit{width:72px} td.money{width:96px}
+td.gross{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.del{padding:2px 8px;font-size:18px;line-height:1.2;color:var(--muted);border-color:var(--line)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+
+/* result ledger */
+.sheet{padding:0;gap:0;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--ink);color:var(--bg)}
+.sheet-head h2{color:var(--bg)} .sheet-head .hint{color:var(--bg);opacity:.7}
+.sheet-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+.stampbox{min-height:104px;display:flex;align-items:center;justify-content:center}
+.stamp{font-weight:700;font-size:28px;letter-spacing:.07em;text-transform:uppercase;line-height:1;padding:8px 16px;border:3px solid currentColor;border-radius:3px;outline:2px solid currentColor;outline-offset:3px;transform:rotate(-4deg);text-align:center}
+.stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)} .stamp.bad{color:var(--bad)}
+.stamp.none{color:var(--muted);font-size:22px;border-style:dashed;outline:0;font-weight:800}
+@media (prefers-reduced-motion: no-preference){
+  .stamp.hit{animation:thump .28s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes thump{from{transform:rotate(-4deg) scale(1.5);opacity:.2}to{transform:rotate(-4deg) scale(1);opacity:1}}
+}
+.big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.big .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.big .v{font-weight:600;font-size:46px;letter-spacing:-0.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big .m{font-weight:600;font-size:26px;letter-spacing:-0.02em;line-height:1;text-align:right}
+.ledger{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.ledger div{display:flex;gap:8px;padding:3px 0}
+.ledger div span:first-child{flex:none}
+.ledger div span:last-child{white-space:nowrap}
+.ledger div i{flex:1;border-bottom:1px dotted var(--muted);transform:translateY(-5px);min-width:10px}
+.ledger .total{border-top:2px solid var(--ink);margin-top:4px;padding-top:7px;font-weight:500}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.flags li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.flags .pill{margin-top:1px;min-width:62px;text-align:center}
+.sub-note{font-size:13px;color:var(--muted);margin:0}
+
+@media (prefers-reduced-motion: no-preference){
+  button,.filebtn{transition:transform .12s ease,filter .12s ease}
+  button:hover,.filebtn:hover{transform:translateY(-1px)}
+  button:active,.filebtn:active{transform:translateY(0) scale(.98)}
+}
+/* mobile bar */
+.bar{display:none}
+footer{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
+#copybox{display:none;font-size:13px}
+
+@media (max-width:900px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .aside{position:static}
+  .bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 16px;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:18px}
+  body[data-view="calc"] .bar{display:flex}
+  .bar a{color:var(--bg);font-family:var(--body);font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
+}
+@media (max-width:720px){
+  .check{padding-top:0}
+  table{min-width:0}
+  .tablewrap{border:0;border-radius:0;overflow:visible}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:4px;position:relative;background:var(--surface)}
+  td{padding:0;border:0;width:auto !important}
+  td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  td.idx{display:none}
+  td.item{grid-column:1/-1;padding-right:40px}
+  td.item .in{min-width:0}
+  td.gross{grid-column:1/-1;text-align:left}
+  td.x{position:absolute;top:8px;right:8px}
+  td.x::before{display:none}
+}
+</style>
+</head>
+<body data-view="calc">
+<div class="wrap">
+  <!--PREVIEW-->
+  <div class="topbar">
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</div>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" class="tab" data-view="calc" aria-current="page">Calculator</button>
+      <button type="button" class="tab" data-view="saved">Saved bids <span class="count" id="savedCount" data-n="0">0</span></button>
+      <button type="button" class="tab" data-view="compare">Compare <span class="count" id="cmpCount" data-n="0">0</span></button>
+    </nav>
+    <div class="topright">
+      <span class="pill good">Pro active</span>
+      <button id="portalBtn" type="button" class="ghost">Manage billing</button>
+    </div>
+  </div>
+
+  <!-- ===== Calculator ===== -->
+  <div id="viewCalc">
+  <h1 class="sr">Bid profit calculator</h1>
+  <div class="bidhead">
+    <div class="nm">
+      <label for="bidName">Bid name</label>
+      <input type="text" id="bidName" maxlength="120" placeholder="Untitled bid" autocomplete="off">
+    </div>
+    <div class="toolrow">
+      <button id="saveBtn" type="button" class="primary">Save bid</button>
+      <button id="saveCopyBtn" type="button" hidden>Save as copy</button>
+      <button id="newBtn" type="button" class="ghost">New bid</button>
+    </div>
+    <div class="status" id="saveStatus" role="status" style="flex-basis:100%">Not saved yet</div>
+  </div>
+
+  <div class="work">
+    <div class="col">
+
+      <section class="card" aria-labelledby="hMod">
+        <div class="card-head"><span class="no">1</span><h2 id="hMod">What are you bidding on?</h2></div>
+        <div class="models" id="models" role="radiogroup" aria-label="Type of bid"></div>
+        <p class="hint" id="modelHint"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h1s">
+        <div class="card-head"><span class="no">2</span><h2 id="h1s">Add the bid</h2></div>
+        <div class="banner" id="exampleBanner"><span id="exampleText">A sample bid is loaded so you can see how this works.</span><button type="button" id="clearBtn">Start with my own bid</button></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add a screenshot of the bid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+          <strong>Drop a screenshot of the bid</strong>
+          <span class="sub">or paste it with Ctrl+V, or tap to choose a picture</span>
+        </div>
+        <input type="file" id="imgIn" accept="image/*" hidden>
+        <p class="hint" id="scanMsg" role="status">Take a screenshot of the bid's item table and drop it here. You can also add rows by hand below.</p>
+
+        <details id="textDetails">
+          <summary>Type or paste the items instead</summary>
+          <div class="inner">
+            <label for="paste">Line items</label>
+            <textarea id="paste" rows="7" spellcheck="false" placeholder="0001 Copy paper, 8.5x11, case of 10 reams   400 CS"></textarea>
+            <p class="hint">One item per line, ending with the quantity and unit (400 CS, 120 EA, 6 MO). Pasting from a spreadsheet works too, with description, quantity, unit, your cost and your price in columns.</p>
+            <div class="btnrow">
+              <button class="primary" id="parseBtn" type="button">Read line items</button>
+              <button id="exampleBtn" type="button">Load sample bid</button>
+              <label class="filebtn" for="fileIn">Open .txt or .csv<input type="file" id="fileIn" accept=".txt,.csv,.tsv,text/plain,text/csv"></label>
+            </div>
+            <p class="hint" id="skipNote" role="status"></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h2s">
+        <div class="card-head"><span class="no">3</span><h2 id="h2s">Set up the bid</h2></div>
+        <div class="grid">
+          <div class="field"><label for="buyer">Who is buying</label>
+            <select id="buyer"><option value="federal">Federal agency</option><option value="local">State, county, city or school</option></select></div>
+          <div class="field check"><input type="checkbox" id="setAside"><label for="setAside">Small-business set-aside</label></div>
+          <span id="setupExtra" style="display:contents"></span>
+        </div>
+        <div class="field"><label for="margin">Target margin</label>
+          <div class="rangewrap"><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-label="Target margin slider"><input type="number" id="margin" min="0" max="90" step="0.5" value="15"><span>%</span></div>
+          <small id="marginNote">Used to price any row where your price is left blank.</small></div>
+        <div class="field"><label for="bidNotes">Notes</label>
+          <textarea id="bidNotes" rows="3" maxlength="2000" placeholder="Solicitation number, due date, contact, what you want to remember" style="font-family:var(--body);font-size:14px"></textarea></div>
+      </section>
+
+      <section class="card" aria-labelledby="h3s">
+        <div class="card-head"><span class="no">4</span><h2 id="h3s">Enter your numbers</h2></div>
+        <p class="hint" id="tableHint"></p>
+        <div class="tablewrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="emptyRows" style="display:none">No rows yet. Drop a screenshot above, or add a row.</div>
+        </div>
+        <div class="btnrow"><button id="addRow" type="button">Add a row</button></div>
+      </section>
+
+      <details open>
+        <summary><span>Costs and payment timing</span><span class="sum" id="assumeSum"></span></summary>
+        <div class="inner">
+          <p class="hint" id="assumeHint"></p>
+          <div class="grid" id="assume"></div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="aside" id="result" aria-label="Bid result">
+      <section class="card sheet">
+        <div class="sheet-head"><h2>Bid sheet</h2><span class="hint" id="priced"></span></div>
+        <div class="sheet-body">
+          <div class="stampbox"><div class="stamp none" id="stamp">Enter costs</div></div>
+          <div class="big"><div><div class="k">Your profit</div><div class="v" id="bigProfit">—</div></div><div><div class="k" style="text-align:right">Margin</div><div class="m" id="bigMargin">—</div></div></div>
+          <div class="ledger" id="ledger"></div>
+          <p class="sub-note" id="cashNote"></p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Rule checks</h2>
+        <ul class="flags" id="flags"></ul>
+      </section>
+      <div class="btnrow"><button id="copyBtn" type="button">Copy bid summary</button><span id="copyMsg" class="hint" role="status"></span></div>
+      <textarea id="copybox" rows="8" readonly aria-label="Bid summary text"></textarea>
+    </aside>
+  </div>
+  </div><!-- /viewCalc -->
+
+  <!-- ===== Saved bids ===== -->
+  <div id="viewSaved" hidden>
+    <div class="viewhead">
+      <div><h1>Saved bids</h1><p class="lede" style="margin:6px 0 0">Open a bid to adjust it, or tick two to four and compare them side by side.</p></div>
+      <div class="toolrow">
+        <div class="sorter"><label for="sortSel" style="font-weight:500">Sort</label>
+          <select id="sortSel"><option value="recent">Recently updated</option><option value="profit">Highest profit</option><option value="margin">Highest margin</option><option value="name">Name</option></select></div>
+        <button id="cmpBtn" type="button" class="primary" disabled>Compare selected</button>
+      </div>
+    </div>
+    <div class="card" style="padding:0;gap:0;overflow:hidden">
+      <div id="savedEmpty" class="note-empty"><strong>No saved bids yet</strong><span>Build a bid in the calculator and press Save bid. It will show up here, ready to reopen, adjust and compare.</span><button type="button" class="primary" data-view="calc">Go to the calculator</button></div>
+      <div class="tablewrap" id="savedTableWrap" style="border:0;border-radius:0">
+        <table class="stable">
+          <thead><tr><th></th><th>Bid</th><th class="fig">Bid total</th><th class="fig">Profit</th><th class="fig">Margin</th><th>Verdict</th><th></th></tr></thead>
+          <tbody id="savedRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="toolrow" style="margin-top:14px">
+      <button id="exportBtn" type="button">Export backup</button>
+      <label class="filebtn" for="importIn">Import backup<input type="file" id="importIn" accept=".json,application/json"></label>
+      <span class="hint" id="savedMsg" role="status"></span>
+    </div>
+    <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer.</p>
+  </div>
+
+  <!-- ===== Compare ===== -->
+  <div id="viewCompare" hidden>
+    <div class="viewhead">
+      <div><h1>Compare bids</h1><p class="lede" style="margin:6px 0 0">The best figure in each row is marked. Figures use each bid's own saved costs and settings.</p></div>
+      <div class="toolrow"><button id="cmpPick" type="button">Choose bids</button><button id="cmpPrint" type="button">Print or save as PDF</button></div>
+    </div>
+    <div id="cmpEmpty" class="card note-empty"><strong>Pick at least two saved bids</strong><span>Go to Saved bids, tick two to four, and press Compare selected.</span><button type="button" class="primary" data-view="saved">Go to saved bids</button></div>
+    <div class="cmpwrap" id="cmpWrap"><table class="cmp" id="cmpTable"></table></div>
+  </div>
+
+  <footer>
+    <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
+  </footer>
+</div>
+<div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result">See bid sheet</a></div>
+
+<script>
+@@CORE@@
+const $=function(id){ return document.getElementById(id); };
+const usd0=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pctText(m){ return m===null||m===undefined?'—':(m*100).toFixed(1)+'%'; }
+
+// ===== The four bid types =====
+const MODELS={
+  supplies:{
+    label:'Supplies & printing', sub:'Office and medical supplies, furniture, equipment, printing',
+    hint:'Buying goods from a supplier and reselling them. Enter what your supplier charges per unit and the app prices each item.',
+    tableHint:'Cost is what your supplier charges per unit. Check each row and remove anything that is not a real line item.',
+    totalLabel:'Gross profit', focus:'cost', blank:function(){ return {desc:'',qty:1,unit:'EA',cost:null,bid:null}; },
+    cols:[{k:'desc',l:'Item',t:'text',cls:'item'},{k:'qty',l:'Qty',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit'},
+          {k:'cost',l:'Your cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'},{k:'bid',l:'Your price',lab:'Your price / unit',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    total:function(L){ return L.total; },
+    scan:function(f){ return {desc:f.desc,qty:f.qty,unit:f.unit,cost:null,bid:null}; },
+    scanDone:'Now enter your cost for each one.',
+    assume:function(p){ return 'Freight '+gv(p,'ship',0)+'% · supplier '+gv(p,'supDays',0)+' days · buyer '+gv(p,'govDays',0)+' days'; }
+  },
+  labor:{
+    label:'Labor & services', sub:'Cleaning, staffing, IT, engineering, consulting, training',
+    hint:'Selling people’s time: janitorial, security, IT support, engineering, staffing, training. Enter each labor category with hours and wage; the app adds payroll costs and overhead.',
+    tableHint:'One row per labor category or job title. Hours each is the hours one person works over the whole contract. Leave the bill rate blank to price from your target margin.',
+    whole:true,totalLabel:'Line revenue', focus:'wage', blank:function(){ return {title:'',people:1,hrs:null,wage:null,rate:null}; },
+    cols:[{k:'title',l:'Labor category',t:'text',cls:'item'},{k:'people',l:'People',t:'num',cls:'qty'},{k:'hrs',l:'Hours each',t:'num',cls:'qty'},
+          {k:'wage',l:'Wage $/hr',lab:'Wage per hour',t:'num',cls:'money',ph:'0.00'},{k:'rate',l:'Bill rate $/hr',lab:'Your bill rate per hour',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    total:function(L){ return L.rev; },
+    scan:function(f){ return {title:f.desc+(f.qty?' ('+f.qty+' '+f.unit+')':''),people:1,hrs:/^HRS?$/.test(f.unit)?f.qty:null,wage:null,rate:null}; },
+    scanDone:'Check the hours, then enter the wage for each one.',
+    assume:function(p){ return 'Taxes and benefits '+gv(p,'fringe',0)+'% · overhead '+gv(p,'oh',0)+'% · buyer pays in '+gv(p,'govDays',0)+' days'; }
+  },
+  construction:{
+    label:'Construction & trades', sub:'Renovation, electrical, mechanical, elevators, landscaping',
+    hint:'Building and trade work. List every cost by type; the app adds contingency, overhead and your markup, and checks bonds and subcontracting limits.',
+    tableHint:'One row per cost. Pick the type so materials, labor, equipment and subcontractors are tracked separately. Materials do not count toward the subcontracting limit.',
+    whole:true,totalLabel:'Line cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null}; },
+    cols:[{k:'desc',l:'Cost item',t:'text',cls:'item'},{k:'cat',l:'Type',t:'cat',cls:'cat'},{k:'qty',l:'Qty',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit'},
+          {k:'cost',l:'Unit cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'}],
+    total:function(L){ return L.total; },
+    scan:function(f){ return {desc:f.desc,cat:'Other',qty:f.qty,unit:f.unit,cost:null}; },
+    scanDone:'Pick the cost type and enter your unit cost for each one.',
+    assume:function(p){ return 'Contingency '+gv(p,'contPct',0)+'% · overhead '+gv(p,'ohPct',0)+'% · buyer pays in '+gv(p,'govDays',0)+' days'; }
+  },
+  freight:{
+    label:'Freight & logistics', sub:'Delivery, hauling, moving, courier, supply chain',
+    hint:'Moving goods by truck or van. Enter each route with trips and miles; the app works out fuel, driver pay and upkeep per trip.',
+    tableHint:'One row per route or lane. Miles is one way with a load. Empty return miles are added from the deadhead setting below.',
+    totalLabel:'Gross profit', focus:'miles', blank:function(){ return {desc:'',trips:1,miles:null,extra:null,price:null}; },
+    cols:[{k:'desc',l:'Route or lane',t:'text',cls:'item'},{k:'trips',l:'Trips',t:'num',cls:'qty'},{k:'miles',l:'Miles',lab:'Miles per trip',t:'num',cls:'qty'},
+          {k:'extra',l:'Tolls etc.',lab:'Tolls and other per trip',t:'num',cls:'money',ph:'0.00'},{k:'price',l:'Price / trip',lab:'Your price per trip',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    total:function(L){ return L.total; },
+    scan:function(f){ return {desc:f.desc,trips:f.qty,miles:null,extra:null,price:null}; },
+    scanDone:'Now enter the miles for each route.',
+    assume:function(p){ return 'Fuel $'+gv(p,'fuel',0).toFixed(2)+'/gal · '+gv(p,'mpg',0)+' mpg · buyer pays in '+gv(p,'govDays',0)+' days'; }
+  }
+};
+const MODEL_KEYS=['supplies','labor','construction','freight'];
+
+// ===== Setting fields (generated) =====
+// d: default (number or per-model object). l / s: label and small text (string or per-model object).
+const FIELDS=[
+  {g:'setup',id:'ctype',kind:'sel',m:['construction'],l:'Kind of construction',opts:[['general','General construction'],['specialty','Specialty trade (one trade, such as electrical)']],d:'general'},
+  {g:'setup',id:'subPct',m:['supplies'],l:'Share you would subcontract (%)',s:'Resellers usually pass most of the work to a supplier.',d:100,step:1},
+  {g:'setup',id:'hauled',m:['freight'],l:'Share hauled by other carriers (%)',s:'Counts toward the subcontracting limit on a set-aside.',d:0,step:1},
+  {g:'assume',id:'ship',m:['supplies'],l:'Freight and handling (% of cost)',d:3,step:0.5},
+  {g:'assume',id:'fringe',m:['labor'],l:'Payroll taxes and benefits (% of wages)',s:'Employer taxes, workers comp and benefits.',d:22,step:0.5},
+  {g:'assume',id:'hw',m:['labor'],l:'Health and welfare ($ per hour worked)',s:'The fixed rate a wage determination may require. Leave at 0 if none.',d:0,step:0.01},
+  {g:'assume',id:'oh',m:['labor'],l:'Overhead (% of labor cost)',s:'Management, insurance, vehicles, office.',d:12,step:0.5},
+  {g:'assume',id:'odc',m:['labor'],l:'Materials and other direct costs ($)',s:'Supplies, equipment, travel for the whole contract.',d:0,step:50},
+  {g:'assume',id:'subs',m:['labor'],l:'Subcontractor cost ($)',s:'Work you pay other firms to do.',d:0,step:50},
+  {g:'assume',id:'wdMin',m:['labor'],l:'Minimum wage from the wage determination ($/hr)',s:'Optional. Rows paid less than this are flagged.',d:'',step:0.01,opt:true},
+  {g:'assume',id:'contPct',m:['construction'],l:'Contingency (% of direct cost)',s:'Cushion for surprises and change orders.',d:5,step:0.5},
+  {g:'assume',id:'ohPct',m:['construction'],l:'Overhead (% of cost)',s:'Office, insurance, supervision.',d:10,step:0.5},
+  {g:'assume',id:'retPct',m:['construction'],l:'Retainage held back (%)',s:'Part of each payment the buyer keeps until the job is done.',d:0,step:1},
+  {g:'assume',id:'retDays',m:['construction'],l:'Days retainage is held',d:60,step:5},
+  {g:'assume',id:'fuel',m:['freight'],l:'Fuel price ($ per gallon)',d:4,step:0.05},
+  {g:'assume',id:'mpg',m:['freight'],l:'Miles per gallon',d:6.5,step:0.1},
+  {g:'assume',id:'driver',m:['freight'],l:'Driver pay ($ per mile)',s:'Or use pay per hour divided by average mph.',d:0.65,step:0.01},
+  {g:'assume',id:'maint',m:['freight'],l:'Maintenance and tires ($ per mile)',d:0.2,step:0.01},
+  {g:'assume',id:'dead',m:['freight'],l:'Empty return miles (% added)',s:'Deadhead: driving back without a load.',d:10,step:1},
+  {g:'assume',id:'override',m:['labor','construction'],l:'Your bid total ($)',s:'Optional. Leave blank to price from your target margin.',d:'',step:100,opt:true},
+  {g:'assume',id:'months',m:['labor','construction','freight'],l:{labor:'Contract length (months)',construction:'Project length (months)',freight:'Contract length (months)'},s:'Used to estimate how much cash you tie up.',d:{labor:12,construction:6,freight:12},step:1,shared:true},
+  {g:'assume',id:'supDays',m:MODEL_KEYS,l:{supplies:'Supplier payment terms (days)',def:'Days until you pay your costs'},s:{supplies:'Net 30 means you pay them 30 days after delivery.',labor:'Payroll usually runs every one to two weeks.',construction:'Suppliers and crews are often paid in 30 days.',freight:'Drivers and fuel are paid right away.'},d:{supplies:30,labor:14,construction:30,freight:14},step:1,shared:true},
+  {g:'assume',id:'govDays',m:MODEL_KEYS,l:'Buyer pays you after (days)',d:45,step:1},
+  {g:'assume',id:'apr',m:MODEL_KEYS,l:'Cost of borrowing (% a year)',s:'Charged on cash you front while waiting.',d:10,step:0.5},
+  {g:'assume',id:'bond',m:MODEL_KEYS,l:'Bond premium (% of bid)',s:'Ask a surety for a quote on construction.',d:0,step:0.1},
+  {g:'assume',id:'fixed',m:MODEL_KEYS,l:'Fixed costs for this bid ($)',s:'Insurance, admin time, filing.',d:150,step:10}
+];
+function pick(v,m){ if(v===undefined||v===null) return ''; if(typeof v==='object') return v[m]!==undefined?v[m]:(v.def!==undefined?v.def:''); return v; }
+function defOf(f,m){ return pick(f.d,m); }
+const inputs={};
+function buildFields(){
+  const mk=function(f){
+    let ctl;
+    if(f.kind==='sel') ctl='<select id="'+f.id+'">'+f.opts.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join('')+'</select>';
+    else ctl='<input type="number" id="'+f.id+'" min="0" step="'+(f.step||1)+'" inputmode="decimal">';
+    return '<div class="field" data-fid="'+f.id+'"><label for="'+f.id+'"></label>'+ctl+'<small></small></div>';
+  };
+  $('setupExtra').innerHTML=FIELDS.filter(function(f){ return f.g==='setup'; }).map(mk).join('');
+  $('assume').innerHTML=FIELDS.filter(function(f){ return f.g==='assume'; }).map(mk).join('');
+  FIELDS.forEach(function(f){ inputs[f.id]=$(f.id); });
+}
+function applyFieldLabels(){
+  FIELDS.forEach(function(f){
+    const box=inputs[f.id].closest('.field'), on=f.m.indexOf(model)>=0;
+    box.hidden=!on; if(!on) return;
+    box.querySelector('label').textContent=pick(f.l,model);
+    const s=pick(f.s,model); const sm=box.querySelector('small'); sm.textContent=s; sm.hidden=!s;
+  });
+}
+function defaultsFor(m){
+  const p={margin:15,buyer:'federal',setAside:false};
+  FIELDS.forEach(function(f){ const v=defOf(f,m); p[f.id]=(v===''?(f.opt?null:''):v); });
+  return p;
+}
+function params(){
+  const mv=num($('margin').value);
+  const p={margin:clamp(mv===null?15:mv,0,90),buyer:$('buyer').value,setAside:$('setAside').checked};
+  FIELDS.forEach(function(f){ const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:num(el.value); });
+  return p;
+}
+function setParams(p){
+  const m=num(p.margin); $('margin').value=m===null?15:m; $('marginRange').value=Math.min(50,m===null?15:m);
+  $('buyer').value=p.buyer==='local'?'local':'federal'; $('setAside').checked=p.setAside===true;
+  FIELDS.forEach(function(f){ const v=p[f.id]; inputs[f.id].value=(v===null||v===undefined)?'':v; });
+}
+
+// ===== Samples (so every bid type shows how it works) =====
+const EXAMPLE_TEXT=[
+ '0001 Copy paper, 8.5x11, 20 lb, white, 10 reams per case   400 CS',
+ '0002 Nitrile exam gloves, medium, 100 per box   250 BX',
+ '0003 Hand sanitizer, 1 gallon refill   120 EA',
+ '0004 Trash liners, 40x46, 1.5 mil, case of 100   150 CS',
+ '0005 Dry erase markers, assorted, 12 pack   300 PK',
+ 'Page 2 of 4',
+ 'Delivery to all district campuses within 14 days of order'
+].join('\n');
+const EXAMPLE_COSTS=[34.20,8.90,14.75,17.40,5.60];
+function supplySample(){ const r=parseLines(EXAMPLE_TEXT).rows; r.forEach(function(x,i){ if(EXAMPLE_COSTS[i]!==undefined) x.cost=EXAMPLE_COSTS[i]; }); return r; }
+const SAMPLES={
+  supplies:{name:'Sample: school district office supplies',params:{},rows:supplySample},
+  labor:{name:'Sample: federal building janitorial, 12 months',params:{odc:6000,fixed:1200,setAside:true,subs:0},rows:function(){ return [
+    {title:'Janitor',people:3,hrs:2080,wage:16.5,rate:null},
+    {title:'Lead janitor',people:1,hrs:2080,wage:19,rate:null},
+    {title:'Floor technician, part time',people:1,hrs:520,wage:18,rate:null}]; }},
+  construction:{name:'Sample: restroom renovation',params:{bond:1.5,fixed:600,months:3},rows:function(){ return [
+    {desc:'Tile, backer board and finishes',cat:'Materials',qty:1,unit:'LS',cost:9800},
+    {desc:'Plumbing fixtures',cat:'Materials',qty:6,unit:'EA',cost:640},
+    {desc:'Demolition crew',cat:'Labor',qty:120,unit:'HR',cost:42},
+    {desc:'Carpentry and tile crew',cat:'Labor',qty:260,unit:'HR',cost:46},
+    {desc:'Lift and tool rental',cat:'Equipment',qty:1,unit:'LS',cost:1200},
+    {desc:'Plumbing subcontractor',cat:'Subcontractor',qty:1,unit:'LS',cost:7500},
+    {desc:'Dumpster and permits',cat:'Other',qty:1,unit:'LS',cost:1150}]; }},
+  freight:{name:'Sample: base supply deliveries, 12 months',params:{fixed:2400,hauled:0},rows:function(){ return [
+    {desc:'Warehouse to Base A',trips:120,miles:85,extra:12,price:null},
+    {desc:'Depot to Base B',trips:48,miles:210,extra:25,price:null},
+    {desc:'Return pickups, local',trips:60,miles:40,extra:0,price:null}]; }}
+};
+
+// ===== State =====
+let model='supplies';
+const lines={supplies:[],labor:[],construction:[],freight:[]};
+let isExample=true, dirty=false, lastN=null, lastP=null;
+function R(){ return lines[model]; }
+function touch(){ dirty=true; refreshStatus(); }
+function showBanner(){
+  $('exampleBanner').style.display=isExample?'flex':'none';
+  $('exampleText').textContent='A sample '+MODELS[model].label.toLowerCase()+' bid is loaded so you can see how this works.';
+}
+function loadSample(m){
+  const S=SAMPLES[m];
+  lines[m]=S.rows();
+  setParams(Object.assign(defaultsFor(m),S.params));
+  $('bidName').value=S.name; $('bidNotes').value='';
+  if(m==='supplies') $('paste').value=EXAMPLE_TEXT;
+  $('skipNote').textContent='';
+  isExample=true;
+}
+function setModel(m,opt){
+  opt=opt||{};
+  if(!MODELS[m]) m='supplies';
+  const prev=model;
+  if(!opt.load){
+    // keep shared settings sensible when moving between types
+    FIELDS.forEach(function(f){ if(f.shared&&String(inputs[f.id].value)===String(defOf(f,prev))) inputs[f.id].value=defOf(f,m); });
+  }
+  model=m;
+  if(!opt.load&&isExample) loadSample(m);
+  if(!opt.load&&!isExample&&m!==prev){ if(!dirty) touch(); else refreshStatus(); }
+  const M=MODELS[m];
+  $('models').querySelectorAll('[data-model]').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.model===m?'true':'false'); b.tabIndex=b.dataset.model===m?0:-1; });
+  $('modelHint').textContent=M.hint; $('tableHint').textContent=M.tableHint;
+  $('textDetails').style.display=m==='supplies'?'':'none';
+  $('marginNote').textContent=m==='construction'?'Your markup on cost. Used for the suggested bid total when you leave "Your bid total" blank.':(m==='labor'?'Used to price any labor row where the bill rate is left blank.':'Used to price any row where your price is left blank.');
+  $('assumeHint').textContent=m==='supplies'?'':'These are starting estimates. Replace them with your own numbers.';
+  applyFieldLabels(); showBanner(); renderTable(); update();
+}
+function buildModelButtons(){
+  $('models').innerHTML=MODEL_KEYS.map(function(k){
+    return '<button type="button" role="radio" class="mbtn" data-model="'+k+'" aria-checked="false"><b>'+esc(MODELS[k].label)+'</b><span>'+esc(MODELS[k].sub)+'</span></button>';
+  }).join('');
+}
+
+// ===== Rows table =====
+function renderTable(){
+  const M=MODELS[model], rs=R();
+  $('thead').innerHTML='<tr><th>#</th>'+M.cols.map(function(c){ return '<th>'+esc(c.l)+'</th>'; }).join('')+'<th style="text-align:right">'+esc(M.totalLabel)+'</th><th></th></tr>';
+  const tb=$('rows'); tb.innerHTML='';
+  rs.forEach(function(r,i){
+    const tr=document.createElement('tr'); tr.dataset.i=i;
+    let h='<td class="idx">'+(i+1)+'</td>';
+    M.cols.forEach(function(c,ci){
+      const id='f'+ci+'_'+i, v=r[c.k], aria=c.l+', row '+(i+1);
+      let ctl;
+      if(c.t==='cat') ctl='<select class="in" id="'+id+'" data-k="'+c.k+'" aria-label="'+esc(aria)+'">'+CONS_CATS.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>';
+      else if(c.t==='num') ctl='<input type="number" class="in" id="'+id+'" data-k="'+c.k+'" min="0" step="any" inputmode="decimal" value="'+esc(v)+'" placeholder="'+esc(c.ph||'')+'" aria-label="'+esc(aria)+'">';
+      else ctl='<input type="text" class="in" id="'+id+'" data-k="'+c.k+'" value="'+esc(v)+'" aria-label="'+esc(aria)+'">';
+      h+='<td class="'+c.cls+'" data-label="'+esc(c.lab||c.l)+'">'+ctl+'</td>';
+    });
+    h+='<td class="gross" data-label="'+esc(M.totalLabel)+'">—</td><td class="x"><button type="button" class="del" data-del="'+i+'" aria-label="Remove row '+(i+1)+'">×</button></td>';
+    tr.innerHTML=h; tb.appendChild(tr);
+  });
+  $('emptyRows').style.display=rs.length?'none':'block';
+}
+
+function update(){
+  const p=params(), M=MODELS[model], rs=R();
+  const N=computeBid(model,rs,p); lastN=N; lastP=p;
+  const trs=$('rows').querySelectorAll('tr');
+  N.lines.forEach(function(L,i){
+    const tr=trs[i]; if(!tr) return;
+    M.cols.forEach(function(c){ if(c.sugg){ const el=tr.querySelector('[data-k="'+c.k+'"]'); if(el) el.placeholder=L.sugg!==null?L.sugg.toFixed(2):'auto'; } });
+    tr.querySelector('.gross').textContent=L.ok?(M.whole?usd0:usd2).format(M.total(L)):'—';
+  });
+  $('assumeSum').textContent=M.assume(p);
+
+  const has=N.priced, v=has?verdict(N.margin):null, st=$('stamp'), level=v?v.level:'none';
+  st.className='stamp '+level+(level!==lastLevel&&v?' hit':'');
+  st.textContent=v?v.text:'Enter costs'; lastLevel=level;
+  $('priced').textContent=has?N.pricedCount+' of '+rs.length+' rows priced':'';
+  $('bigProfit').textContent=has?usd0.format(N.profit):'—';
+  $('bigMargin').textContent=has?pctText(N.margin):'—';
+  const money=function(n,neg){ return (neg?'− ':'')+usd0.format(Math.abs(n)); };
+  $('ledger').innerHTML=has
+    ? [['Bid total',money(N.rev)]].concat(N.items.map(function(i){ return [i.label,money(i.amt,true)]; }))
+        .map(function(r){ return '<div><span>'+esc(r[0])+'</span><i></i><span>'+r[1]+'</span></div>'; }).join('')+
+      '<div class="total"><span>Profit</span><i></i><span>'+usd0.format(N.profit)+'</span></div>'
+    : '<div><span class="hint" style="font-family:var(--body)">Add your costs to at least one row and the sheet fills in.</span></div>';
+  const gap=N.gap, fixed=gv(p,'fixed',0);
+  $('cashNote').textContent=has?(N.cash>fixed+1?'You front about '+usd0.format(N.cash)+' before the buyer pays'+(gap>0?', for roughly '+gap+' days of costs.':'.'):'Your payment timing covers the wait, so you front almost no cash.'):'';
+  $('barText').textContent=has?'Profit '+usd0.format(N.profit)+' · '+pctText(N.margin):'Enter your costs';
+
+  const ck=checkRules(model,p,N,rs), items=[];
+  const label={ok:'OK',warn:'Check',bad:'Problem',info:'Note'};
+  [ck.sub,ck.bond].forEach(function(c){ if(c) items.push(c); });
+  const wf=wageFlags(model,p,rs); if(wf) items.push(wf);
+  ck.extra.forEach(function(c){ items.push(c); });
+  if(N.missing>0) items.push({level:'info',text:N.missing+' row'+(N.missing===1?' is':'s are')+' missing a number and '+(N.missing===1?'is':'are')+' left out.'});
+  if(has&&model==='labor'&&N.avgRate) items.push({level:'info',text:'Your average billing rate works out to about '+usd2.format(N.avgRate)+' an hour across '+Math.round(N.hours).toLocaleString('en-US')+' hours.'});
+  if(has&&model==='construction'&&num(p.override)!==null&&num(p.override)>0) items.push({level:'info',text:'At your target margin the suggested bid total is '+usd0.format(N.suggRev)+'.'});
+  if(has&&gap>0&&model!=='supplies') items.push({level:'info',text:'You pay your costs about '+gap+' days before the buyer pays you. Faster buyer payment or longer supplier terms cut the cash you front.'});
+  if(has&&gap>0&&model==='supplies') items.push({level:'info',text:'You pay your supplier '+gap+' days before the buyer pays you. Longer supplier terms cut the cash you front.'});
+  $('flags').innerHTML=items.map(function(c){ return '<li><span class="pill '+c.level+'">'+label[c.level]+'</span><span>'+esc(c.text)+'</span></li>'; }).join('');
+  return N;
+}
+let lastLevel='';
+
+function setRowsFromText(text){
+  const out=parseLines(text);
+  lines.supplies=out.rows;
+  $('skipNote').textContent=out.skipped.length
+    ? out.skipped.length+' line'+(out.skipped.length===1?'':'s')+' skipped because no quantity and unit were found: '+out.skipped.slice(0,3).map(function(s){ return '"'+(s.length>40?s.slice(0,40)+'…':s)+'"'; }).join(', ')+(out.skipped.length>3?', and more.':'.')
+    : (lines.supplies.length?'All lines were read.':'No line items found. End each line with a quantity and unit, such as 400 CS.');
+  renderTable(); update(); touch();
+}
+function clearAll(){
+  lines[model]=[]; isExample=false; $('paste').value=''; $('skipNote').textContent=''; $('bidName').value='';
+  setParams(Object.assign(defaultsFor(model),{}));
+  showBanner(); renderTable(); update(); touch(); $('drop').focus();
+}
+function csvSplit(line){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(q){ if(c==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ out.push(cur); cur=''; }
+    else cur+=c;
+  }
+  out.push(cur); return out;
+}
+function summaryText(){
+  const p=params(), M=MODELS[model], rs=R(), N=computeBid(model,rs,p), v=N.priced?verdict(N.margin):null;
+  const L=['BID SUMMARY: '+(($('bidName').value||'').trim()||'Untitled bid')+' ('+M.label+')'];
+  rs.forEach(function(r,i){
+    const ln=N.lines[i]; if(!ln||!ln.ok) return;
+    L.push((i+1)+'. '+M.cols.map(function(c){ const x=r[c.k]; return (x===null||x===undefined||x==='')?'':c.l+' '+x; }).filter(Boolean).join(' | '));
+  });
+  L.push('Bid total: '+usd0.format(N.rev));
+  L.push('All-in cost: '+usd0.format(N.cost));
+  L.push('Profit: '+usd0.format(N.profit)+' ('+pctText(N.margin)+')'+(v?' - '+v.text:''));
+  L.push('Cash fronted: '+usd0.format(N.cash));
+  return L.join('\n');
+}
+
+$('parseBtn').addEventListener('click',function(){ isExample=false; showBanner(); setRowsFromText($('paste').value); });
+$('exampleBtn').addEventListener('click',function(){ loadSample('supplies'); showBanner(); renderTable(); update(); });
+$('clearBtn').addEventListener('click',clearAll);
+$('addRow').addEventListener('click',function(){
+  const M=MODELS[model]; R().push(M.blank()); isExample=false; showBanner(); renderTable(); update(); touch();
+  const el=$('f0_'+(R().length-1)); if(el) el.focus();
+});
+$('rows').addEventListener('input',function(e){
+  const el=e.target, k=el.dataset.k; if(!k) return;
+  const r=R()[+el.closest('tr').dataset.i]; if(!r) return;
+  const col=MODELS[model].cols.filter(function(c){ return c.k===k; })[0];
+  if(col.t==='num') r[k]=num(el.value); else if(col.t==='unit') r[k]=el.value.toUpperCase(); else r[k]=el.value;
+  update(); touch();
+});
+$('rows').addEventListener('change',function(e){
+  const el=e.target; if(el.tagName!=='SELECT'||!el.dataset.k) return;
+  const r=R()[+el.closest('tr').dataset.i]; if(r){ r[el.dataset.k]=el.value; update(); touch(); }
+});
+$('rows').addEventListener('click',function(e){
+  const b=e.target.closest('[data-del]'); if(!b) return;
+  R().splice(+b.dataset.del,1); renderTable(); update(); touch();
+});
+$('assume').addEventListener('input',function(){ update(); touch(); });
+$('assume').addEventListener('change',function(){ update(); touch(); });
+$('setupExtra').addEventListener('input',function(){ update(); touch(); });
+$('setupExtra').addEventListener('change',function(){ update(); touch(); });
+$('margin').addEventListener('input',function(){ const n=num($('margin').value); if(n!==null) $('marginRange').value=Math.min(50,n); update(); touch(); });
+$('marginRange').addEventListener('input',function(){ $('margin').value=$('marginRange').value; update(); touch(); });
+$('buyer').addEventListener('change',function(){ update(); touch(); });
+$('setAside').addEventListener('change',function(){ update(); touch(); });
+$('models').addEventListener('click',function(e){
+  const b=e.target.closest('[data-model]'); if(!b||b.dataset.model===model) return;
+  const m=b.dataset.model;
+  if(cur.id){
+    // a saved bid keeps its type; picking another type starts a new bid
+    if(!confirmLeave()) return;
+    lines[m]=[]; setParams(defaultsFor(m)); $('bidName').value=''; $('bidNotes').value='';
+    cur={id:null,createdAt:null}; dirty=false; savedAt=null; isExample=false;
+  }
+  setModel(m); window.scrollTo({top:0,behavior:'smooth'});
+});
+$('models').addEventListener('keydown',function(e){
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+  e.preventDefault();
+  const i=MODEL_KEYS.indexOf(model), n=MODEL_KEYS[(i+(e.key==='ArrowRight'?1:MODEL_KEYS.length-1))%MODEL_KEYS.length];
+  setModel(n); const nb=$('models').querySelector('[data-model="'+n+'"]'); if(nb) nb.focus();
+});
+$('fileIn').addEventListener('change',function(e){
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    let t=String(rd.result||'');
+    if(/\.csv$/i.test(f.name)) t=t.split(/\r?\n/).map(function(l){ return l.trim()?csvSplit(l).map(function(s){ return s.trim(); }).join(' | '):''; }).join('\n');
+    $('paste').value=t; isExample=false; showBanner(); setRowsFromText(t);
+  };
+  rd.readAsText(f);
+});
+$('copyBtn').addEventListener('click',function(){
+  const t=summaryText(), box=$('copybox');
+  function fallback(){ box.value=t; box.style.display='block'; box.select(); $('copyMsg').textContent='Copy was blocked. Select the text below and copy it.'; }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ box.style.display='none'; $('copyMsg').textContent='Copied.'; },fallback);
+    } else fallback();
+  }catch(err){ fallback(); }
+});
+
+// ===== Saved bids =====
+const STORE_KEY='bms.bids.v1';
+let memStore=null, bids=[], cur={id:null,createdAt:null}, selArr=[], savedAt=null, storeOk=true;
+
+function uid(){ return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function cleanRows(m,arr){
+  const M=MODELS[m];
+  return (Array.isArray(arr)?arr.slice(0,500):[]).map(function(r){
+    r=r||{}; const o={};
+    M.cols.forEach(function(c){
+      const v=r[c.k];
+      if(c.t==='num') o[c.k]=num(v);
+      else if(c.t==='unit') o[c.k]=String(v===undefined||v===null?'EA':v).toUpperCase().slice(0,12);
+      else if(c.t==='cat') o[c.k]=CONS_CATS.indexOf(v)>=0?v:'Other';
+      else o[c.k]=String(v===undefined||v===null?'':v).slice(0,300);
+    });
+    return o;
+  });
+}
+function cleanBid(b){
+  if(!b||typeof b!=='object') return null;
+  const m=MODELS[b.model]?b.model:'supplies';
+  const pin=(b.params&&typeof b.params==='object')?b.params:{};
+  const dflt=defaultsFor(m), p={};
+  const mg=num(pin.margin); p.margin=clamp(mg===null?15:mg,0,90);
+  p.buyer=pin.buyer==='local'?'local':'federal'; p.setAside=pin.setAside===true;
+  FIELDS.forEach(function(f){
+    if(f.kind==='sel'){ p[f.id]=f.opts.some(function(o){ return o[0]===pin[f.id]; })?pin[f.id]:dflt[f.id]; return; }
+    const n=num(pin[f.id]);
+    p[f.id]=n===null?(f.opt?null:(num(dflt[f.id])===null?0:num(dflt[f.id]))):clamp(n,0,1e9);
+  });
+  return {
+    id:String(b.id||'').replace(/[^\w-]/g,'').slice(0,40)||uid(),
+    name:String(b.name||'Untitled bid').slice(0,120),
+    notes:String(b.notes||'').slice(0,2000),
+    model:m,
+    createdAt:Number(b.createdAt)||Date.now(),
+    updatedAt:Number(b.updatedAt)||Date.now(),
+    rows:cleanRows(m,b.rows),
+    params:p
+  };
+}
+function loadBids(){
+  let raw=null;
+  try{ raw=localStorage.getItem(STORE_KEY); }catch(e){ raw=memStore; }
+  if(!raw) return [];
+  try{ const a=JSON.parse(raw); return (Array.isArray(a)?a:[]).map(cleanBid).filter(Boolean); }catch(e){ return []; }
+}
+function persist(){
+  const raw=JSON.stringify(bids); memStore=raw;
+  try{ localStorage.setItem(STORE_KEY,raw); storeOk=true; }catch(e){ storeOk=false; }
+  return storeOk;
+}
+function evaluate(b){
+  const N=computeBid(b.model,b.rows,b.params);
+  return {N:N,v:N.priced?verdict(N.margin):null,ck:checkRules(b.model,b.params,N,b.rows)};
+}
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+
+function refreshStatus(){
+  const el=$('saveStatus');
+  if(!cur.id){ el.className='status'; el.textContent='Not saved yet'; }
+  else if(dirty){ el.className='status dirty'; el.textContent='Unsaved changes'; }
+  else { el.className='status saved'; el.textContent='Saved'+(savedAt?' at '+fmtTime(savedAt):''); }
+  $('saveBtn').textContent=cur.id?'Save changes':'Save bid';
+  $('saveCopyBtn').hidden=!cur.id;
+  const n=bids.length; $('savedCount').textContent=n; $('savedCount').dataset.n=n;
+  $('cmpCount').textContent=selArr.length; $('cmpCount').dataset.n=selArr.length;
+}
+function saveCurrent(asCopy){
+  const now=Date.now();
+  const b=cleanBid({
+    id:(!cur.id||asCopy)?uid():cur.id,
+    name:$('bidName').value.trim()||'Untitled bid',
+    notes:$('bidNotes').value, model:model,
+    createdAt:(!cur.id||asCopy)?now:cur.createdAt,
+    updatedAt:now, rows:R(), params:params()
+  });
+  if(asCopy&&cur.id&&b.name===(bids.find(function(x){ return x.id===cur.id; })||{}).name) b.name=b.name+' (copy)';
+  const i=bids.findIndex(function(x){ return x.id===b.id; });
+  if(i>=0) bids[i]=b; else bids.unshift(b);
+  const ok=persist();
+  cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=now; isExample=false; showBanner();
+  $('bidName').value=b.name; refreshStatus();
+  if(!ok){ const el=$('saveStatus'); el.className='status dirty'; el.textContent='This browser blocked saving. Use Export backup on the Saved bids page so you do not lose it.'; }
+}
+function confirmLeave(){
+  return !dirty || !R().length || confirm('You have unsaved changes to this bid. Continue without saving?');
+}
+function loadIntoCalc(b){
+  isExample=false;
+  lines[b.model]=b.rows.map(function(r){ return Object.assign({},r); });
+  setModel(b.model,{load:true});
+  setParams(b.params);
+  $('bidName').value=b.name; $('bidNotes').value=b.notes;
+  $('paste').value=''; $('skipNote').textContent='';
+  cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=b.updatedAt;
+  showBanner(); renderTable(); update(); refreshStatus();
+}
+function newBid(){
+  if(!confirmLeave()) return;
+  lines[model]=[]; isExample=false; setParams(defaultsFor(model));
+  $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent='';
+  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
+  showBanner(); renderTable(); update(); refreshStatus(); showView('calc'); $('bidName').focus();
+}
+
+// ===== Views =====
+const VIEWS={calc:'viewCalc',saved:'viewSaved',compare:'viewCompare'};
+function showView(name){
+  if(!VIEWS[name]) name='calc';
+  Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden=(k!==name); });
+  document.querySelectorAll('.tab').forEach(function(tb){ if(tb.dataset.view===name) tb.setAttribute('aria-current','page'); else tb.removeAttribute('aria-current'); });
+  document.body.dataset.view=name;
+  if(name==='saved') renderSaved();
+  if(name==='compare') renderCompare();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){
+  const v=e.target.closest('button[data-view]'); if(!v) return;
+  showView(v.dataset.view);
+});
+
+function pillFor(v){ return v?'<span class="pill '+v.level+'">'+esc(v.text)+'</span>':'<span class="pill info">Not priced</span>'; }
+function renderSaved(){
+  selArr=selArr.filter(function(id){ return bids.some(function(b){ return b.id===id; }); });
+  const list=bids.map(function(b){ return {b:b,e:evaluate(b)}; });
+  const mode=$('sortSel').value;
+  list.sort(function(x,y){
+    if(mode==='profit') return (y.e.N.priced?y.e.N.profit:-Infinity)-(x.e.N.priced?x.e.N.profit:-Infinity);
+    if(mode==='margin') return (y.e.N.margin===null?-Infinity:y.e.N.margin)-(x.e.N.margin===null?-Infinity:x.e.N.margin);
+    if(mode==='name') return x.b.name.localeCompare(y.b.name);
+    return y.b.updatedAt-x.b.updatedAt;
+  });
+  $('savedEmpty').hidden=list.length>0; $('savedTableWrap').hidden=!list.length;
+  $('savedRows').innerHTML=list.map(function(o){
+    const b=o.b, N=o.e.N, has=N.priced, on=selArr.indexOf(b.id)>=0;
+    return '<tr data-id="'+esc(b.id)+'">'+
+      '<td class="sel"><input type="checkbox" data-sel="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.name)+' for comparison"></td>'+
+      '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+' · updated '+fmtDate(b.updatedAt)+' · '+b.rows.length+' row'+(b.rows.length===1?'':'s')+'</small></td>'+
+      '<td class="fig" data-label="Bid total">'+(has?usd0.format(N.rev):'—')+'</td>'+
+      '<td class="fig" data-label="Profit">'+(has?usd0.format(N.profit):'—')+'</td>'+
+      '<td class="fig" data-label="Margin">'+pctText(N.margin)+'</td>'+
+      '<td data-label="Verdict">'+pillFor(o.e.v)+'</td>'+
+      '<td class="acts"><button type="button" data-open="'+esc(b.id)+'">Open</button> <button type="button" data-dup="'+esc(b.id)+'">Duplicate</button> <button type="button" class="ghost danger" data-rm="'+esc(b.id)+'">Delete</button></td></tr>';
+  }).join('');
+  $('cmpBtn').disabled=selArr.length<2;
+  $('cmpBtn').textContent=selArr.length>=2?'Compare '+selArr.length+' bids':'Compare selected';
+  refreshStatus();
+}
+$('sortSel').addEventListener('change',renderSaved);
+$('savedRows').addEventListener('change',function(e){
+  const c=e.target.closest('[data-sel]'); if(!c) return;
+  const id=c.dataset.sel, i=selArr.indexOf(id);
+  if(c.checked){
+    if(selArr.length>=4){ c.checked=false; $('savedMsg').textContent='You can compare up to four bids at a time.'; return; }
+    if(i<0) selArr.push(id);
+  } else if(i>=0) selArr.splice(i,1);
+  $('savedMsg').textContent='';
+  $('cmpBtn').disabled=selArr.length<2;
+  $('cmpBtn').textContent=selArr.length>=2?'Compare '+selArr.length+' bids':'Compare selected';
+  refreshStatus();
+});
+$('savedRows').addEventListener('click',function(e){
+  const o=e.target.closest('[data-open]'), d=e.target.closest('[data-dup]'), x=e.target.closest('[data-rm]');
+  if(o){ const b=bids.find(function(z){ return z.id===o.dataset.open; }); if(b&&confirmLeave()){ loadIntoCalc(b); showView('calc'); } }
+  else if(d){
+    const b=bids.find(function(z){ return z.id===d.dataset.dup; }); if(!b) return;
+    const n=cleanBid(Object.assign({},b,{id:uid(),name:b.name+' (copy)',createdAt:Date.now(),updatedAt:Date.now()}));
+    bids.unshift(n); persist(); renderSaved(); $('savedMsg').textContent='Duplicated as "'+n.name+'".';
+  } else if(x){
+    const b=bids.find(function(z){ return z.id===x.dataset.rm; }); if(!b) return;
+    if(!confirm('Delete "'+b.name+'"? This cannot be undone.')) return;
+    bids=bids.filter(function(z){ return z.id!==b.id; }); persist();
+    if(cur.id===b.id){ cur={id:null,createdAt:null}; dirty=true; }
+    renderSaved(); $('savedMsg').textContent='Deleted.';
+  }
+});
+$('cmpBtn').addEventListener('click',function(){ showView('compare'); });
+$('cmpPick').addEventListener('click',function(){ showView('saved'); });
+$('cmpPrint').addEventListener('click',function(){ window.print(); });
+$('exportBtn').addEventListener('click',function(){
+  if(!bids.length){ $('savedMsg').textContent='Nothing to export yet.'; return; }
+  const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:2,bids:bids},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='bid-margin-scout-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+  $('savedMsg').textContent='Backup downloaded.';
+});
+$('importIn').addEventListener('change',function(e){
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    try{
+      const d=JSON.parse(String(rd.result||'')); const arr=Array.isArray(d)?d:(d&&d.bids);
+      if(!Array.isArray(arr)) throw new Error('bad');
+      let added=0, updated=0, skipped=0;
+      arr.slice(0,500).map(cleanBid).filter(Boolean).forEach(function(b){
+        const i=bids.findIndex(function(x){ return x.id===b.id; });
+        if(i<0){ bids.push(b); added++; }
+        else if(b.updatedAt>bids[i].updatedAt){ bids[i]=b; updated++; }
+        else skipped++;
+      });
+      bids=bids.slice(0,300); persist(); renderSaved();
+      $('savedMsg').textContent='Imported '+added+' new'+(updated?', updated '+updated:'')+(skipped?', skipped '+skipped+' already here':'')+'.';
+    }catch(err){ $('savedMsg').textContent='That file is not a Bid Margin Scout backup.'; }
+  };
+  rd.readAsText(f);
+});
+
+// ===== Compare =====
+function renderCompare(){
+  const items=selArr.map(function(id){ return bids.find(function(b){ return b.id===id; }); }).filter(Boolean);
+  selArr=items.map(function(b){ return b.id; }); refreshStatus();
+  const ok=items.length>=2;
+  $('cmpEmpty').hidden=ok; $('cmpWrap').hidden=!ok;
+  if(!ok){ $('cmpTable').innerHTML=''; return; }
+  const ev=items.map(evaluate);
+  const maxM=Math.max.apply(null,ev.map(function(e){ return e.N.margin===null?0:e.N.margin; }).concat([0.0001]));
+  const lab={ok:'OK',warn:'Check',bad:'Problem',info:'Note'};
+  const defs=[
+    {k:'Verdict',cell:function(e){ return e.v?'<span class="miniverdict '+e.v.level+'">'+esc(e.v.text)+'</span>':'<span class="miniverdict none">Not priced</span>'; },fig:false},
+    {k:'Profit',val:function(e){ return e.N.priced?e.N.profit:null; },cell:function(e){ return e.N.priced?usd0.format(e.N.profit):'—'; },best:'max'},
+    {k:'Margin',val:function(e){ return e.N.margin; },cell:function(e){ return pctText(e.N.margin)+(e.N.margin!==null?'<div class="mbar"><i style="width:'+clamp(e.N.margin/maxM*100,2,100).toFixed(0)+'%"></i></div>':''); },best:'max'},
+    {k:'Bid total',cell:function(e){ return e.N.priced?usd0.format(e.N.rev):'—'; }},
+    {k:'All-in cost',cell:function(e){ return e.N.priced?usd0.format(e.N.cost)+'<small>'+e.N.items.slice(0,3).map(function(i){ return esc(i.label)+' '+usd0.format(i.amt); }).join(' · ')+'</small>':'—'; }},
+    {k:'Cash you front',val:function(e){ return e.N.priced?e.N.cash:null; },cell:function(e){ return e.N.priced?usd0.format(e.N.cash):'—'; },best:'min'},
+    {k:'Rows priced',cell:function(e,b){ return e.N.pricedCount+' of '+b.rows.length; }},
+    {k:'Bid type',cell:function(e,b){ return esc(MODELS[b.model].label)+'<small>'+(b.params.buyer==='local'?'State or local':'Federal')+(b.params.setAside?' · set-aside':'')+'</small>'; },fig:false},
+    {k:'Subcontracting',cell:function(e){ return e.ck.sub?'<span class="pill '+e.ck.sub.level+'">'+lab[e.ck.sub.level]+'</span><small>'+esc(e.ck.sub.text)+'</small>':'—'; },fig:false},
+    {k:'Bonds',cell:function(e){ return e.ck.bond?'<span class="pill '+e.ck.bond.level+'">'+lab[e.ck.bond.level]+'</span><small>'+esc(e.ck.bond.text)+'</small>':'<span class="mini">None required</span>'; },fig:false}
+  ];
+  let h='<thead><tr><th></th>'+items.map(function(b){
+    return '<th scope="col"><span class="colname">'+esc(b.name)+'</span><span class="colmeta">Updated '+fmtDate(b.updatedAt)+'</span><span class="colacts"><button type="button" data-copen="'+esc(b.id)+'">Open</button><button type="button" class="ghost" data-cdrop="'+esc(b.id)+'">Remove</button></span></th>';
+  }).join('')+'</tr></thead><tbody>';
+  defs.forEach(function(d){
+    const bestSet={};
+    if(d.val){
+      const vals=ev.map(d.val), real=vals.filter(function(x){ return x!==null; });
+      if(real.length>=2){
+        const top=d.best==='min'?Math.min.apply(null,real):Math.max.apply(null,real);
+        if(Math.max.apply(null,real)!==Math.min.apply(null,real)) vals.forEach(function(x,i){ if(x===top) bestSet[i]=true; });
+      }
+    }
+    h+='<tr><th scope="row">'+d.k+'</th>'+ev.map(function(e,i){
+      const isBest=bestSet[i];
+      return '<td class="'+(d.fig===false?'':'fig ')+(isBest?'best':'')+'">'+d.cell(e,items[i])+(isBest?'<em class="tag">Best</em>':'')+'</td>';
+    }).join('')+'</tr>';
+  });
+  $('cmpTable').innerHTML=h+'</tbody>';
+}
+$('cmpTable').addEventListener('click',function(e){
+  const o=e.target.closest('[data-copen]'), x=e.target.closest('[data-cdrop]');
+  if(o){ const b=bids.find(function(z){ return z.id===o.dataset.copen; }); if(b&&confirmLeave()){ loadIntoCalc(b); showView('calc'); } }
+  else if(x){ selArr=selArr.filter(function(id){ return id!==x.dataset.cdrop; }); renderCompare(); }
+});
+
+$('saveBtn').addEventListener('click',function(){ saveCurrent(false); });
+$('saveCopyBtn').addEventListener('click',function(){ saveCurrent(true); });
+$('newBtn').addEventListener('click',newBid);
+$('bidName').addEventListener('input',touch);
+$('bidNotes').addEventListener('input',touch);
+window.addEventListener('beforeunload',function(e){ if(dirty&&R().length&&!isExample){ e.preventDefault(); e.returnValue=''; } });
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'&&document.body.dataset.view==='calc'){ e.preventDefault(); saveCurrent(false); }
+});
+
+// ===== Screenshot reader and billing =====
+async function api(path,opts){
+  const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opts||{}));
+  let data={}; try{ data=await r.json(); }catch(e){}
+  return {ok:r.ok,status:r.status,data:data};
+}
+function scanMsg(t){ $('scanMsg').textContent=t; }
+async function openPortal(){
+  const r=await api('/api/portal',{method:'POST',body:'{}'});
+  if(r.ok&&r.data.url) window.location.href=r.data.url; else scanMsg(r.data.error||'Billing page is not available right now.');
+}
+function fileToJpegDataUrl(file){
+  return new Promise(function(resolve,reject){
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      const max=1800, s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg',0.88));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('That file is not an image.')); };
+    img.src=url;
+  });
+}
+async function handleImage(file){
+  if(!file||!/^image\//.test(file.type)){ scanMsg('Choose an image file.'); return; }
+  scanMsg('Reading your screenshot…');
+  try{
+    const dataUrl=await fileToJpegDataUrl(file);
+    const r=await api('/api/scan',{method:'POST',body:JSON.stringify({image:dataUrl})});
+    if(r.status===402){ window.location.href='/'; return; }
+    if(!r.ok){ scanMsg(r.data.error||'Could not read that image.'); return; }
+    const M=MODELS[model], found=(r.data.rows||[]).map(M.scan);
+    if(!found.length){ scanMsg('No line items found. Try a closer, sharper screenshot of the item table.'); return; }
+    const replace=isExample||R().length===0;
+    lines[model]=replace?found:R().concat(found);
+    isExample=false; showBanner();
+    if(model==='supplies') $('paste').value=(r.data.rows||[]).map(function(f){ return f.desc+'   '+f.qty+' '+f.unit; }).join('\n');
+    $('skipNote').textContent='';
+    renderTable(); update(); touch();
+    scanMsg('Added '+found.length+' row'+(found.length===1?'':'s')+'. '+M.scanDone+(typeof r.data.scansLeft==='number'?' Scans left this month: '+r.data.scansLeft+'.':''));
+    const fi=MODELS[model].cols.map(function(c){ return c.k; }).indexOf(M.focus);
+    const first=$('f'+fi+'_0'); if(first) first.focus();
+  }catch(err){ scanMsg(err.message||'Could not read that image.'); }
+}
+$('portalBtn').addEventListener('click',openPortal);
+$('drop').addEventListener('click',function(){ $('imgIn').click(); });
+$('drop').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('imgIn').click(); } });
+$('imgIn').addEventListener('change',function(e){ const f=e.target.files&&e.target.files[0]; e.target.value=''; handleImage(f); });
+['dragenter','dragover'].forEach(function(t){ $('drop').addEventListener(t,function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
+['dragleave','drop'].forEach(function(t){ $('drop').addEventListener(t,function(e){ e.preventDefault(); $('drop').classList.remove('over'); }); });
+$('drop').addEventListener('drop',function(e){ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; handleImage(f); });
+document.addEventListener('paste',function(e){
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(const it of items){ if(it.type&&it.type.indexOf('image/')===0){ e.preventDefault(); handleImage(it.getAsFile()); return; } }
+});
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('welcome')) scanMsg('Welcome. Your subscription is active. Drop a screenshot to start.');
+  if(q.toString()) history.replaceState(null,'',location.pathname);
+})();
+
+// ===== Start =====
+buildFields(); buildModelButtons();
+bids=loadBids();
+loadSample('supplies');
+setModel('supplies',{load:true});
+dirty=false; refreshStatus();
+
+</script>
+</body>
+</html>

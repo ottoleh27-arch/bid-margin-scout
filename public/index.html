@@ -130,6 +130,19 @@ table.cmp td.best{background:var(--field);box-shadow:inset 3px 0 0 var(--ink);fo
   .stable td.sel::before{display:none}
 }
 
+
+/* bid type picker */
+.models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:13px 14px;border-radius:6px;background:var(--surface);border:1px solid var(--line2);font-weight:650;font-size:15px;line-height:1.2;min-width:0}
+.mbtn span{font-weight:400;font-size:12px;color:var(--muted);line-height:1.35}
+.mbtn:hover{border-color:var(--ink);filter:none}
+.mbtn[aria-checked="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mbtn[aria-checked="true"] span{color:var(--bg);opacity:.75}
+td select.in{font-family:var(--body);font-size:13px;padding:7px 6px}
+td.cat{width:118px}
+@media (max-width:900px){ .models{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:480px){ .mbtn span{display:none} }
+
 /* controls */
 label{font-size:14px;font-weight:600}
 textarea,input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%;min-width:0}
@@ -206,6 +219,7 @@ button.del{padding:2px 8px;font-size:18px;line-height:1.2;color:var(--muted);bor
 .ledger{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
 .ledger div{display:flex;gap:8px;padding:3px 0}
 .ledger div span:first-child{flex:none}
+.ledger div span:last-child{white-space:nowrap}
 .ledger div i{flex:1;border-bottom:1px dotted var(--muted);transform:translateY(-5px);min-width:10px}
 .ledger .total{border-top:2px solid var(--ink);margin-top:4px;padding-top:7px;font-weight:500}
 .flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -380,6 +394,15 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   .l-navin{gap:12px}
 }
 @media (max-width:480px){ .l-signin{display:none} .l-navact .l-btn{padding:9px 12px;font-size:14px} .l-actions .l-btn{width:100%} .l-proof{grid-template-columns:1fr;gap:12px} .l-proof li{display:flex;gap:12px;align-items:baseline} .l-proof b{margin:0;min-width:72px} }
+
+.l-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.l-type{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.l-type h3{margin:0;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.l-type p{margin:0;color:var(--muted);font-size:14px}
+.l-type ul{list-style:none;margin:auto 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px}
+.l-type li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--ink);border-radius:50%;margin-right:10px;vertical-align:middle}
+@media (max-width:1000px){ .l-types{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .l-types{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -388,7 +411,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   <header class="l-nav">
     <div class="l-wrap l-navin">
       <a class="l-brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</a>
-      <nav class="l-links" aria-label="Page sections"><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#compare">Compare bids</a><a href="#price">Price</a></nav>
+      <nav class="l-links" aria-label="Page sections"><a href="#types">Bid types</a><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#compare">Compare bids</a><a href="#price">Price</a></nav>
       <div class="l-navact"><a class="l-signin" href="#signin">Sign in</a><button class="l-btn l-btn-primary" type="button" data-buy>Subscribe for $20/month</button></div>
     </div>
   </header>
@@ -396,9 +419,9 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
     <section class="l-hero" id="top">
       <div class="l-wrap l-herogrid">
         <div>
-          <p class="l-eyebrow" data-e>For small suppliers bidding on government contracts</p>
+          <p class="l-eyebrow" data-e>For small businesses bidding on government contracts</p>
           <h1 data-e>Know if a bid makes money before you submit it.</h1>
-          <p class="l-sub" data-e>Drop a screenshot of the solicitation. In about a minute you see your <b>real profit</b> after freight, financing, bonds and fixed costs, and whether the subcontracting rules let you bid at all.</p>
+          <p class="l-sub" data-e>Supplies, labor, construction or freight: enter your costs and see your <b>real profit</b> after payroll, financing, bonds and fixed costs, plus whether the subcontracting rules let you bid at all. Drop in a screenshot and it reads the bid for you.</p>
           <div class="l-actions" data-e>
             <button class="l-btn l-btn-primary l-btn-lg" type="button" data-buy>Start for $20/month</button>
             <a class="l-btn l-btn-quiet l-btn-lg" href="#how">See how it works</a>
@@ -406,7 +429,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
           <p class="l-fine" data-e><strong>$20 a month.</strong> Secure checkout by Stripe. Cancel any time.</p>
           <ul class="l-proof" data-e>
             <li><b>1 min</b>from screenshot to verdict</li>
-            <li><b>4</b>rule checks on every bid</li>
+            <li><b>4</b>kinds of bids covered</li>
             <li><b>Save</b>and compare every bid</li>
           </ul>
         </div>
@@ -428,11 +451,25 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
       </div>
     </section>
 
+    <section class="l-sec l-alt" id="types">
+      <div class="l-wrap">
+        <p class="l-kicker">Every kind of bid</p>
+        <h2>One tool for the work you actually bid on.</h2>
+        <p class="l-lead">Each bid type has its own cost model, so the numbers fit how that work is really priced.</p>
+        <div class="l-types">
+          <article class="l-type"><h3>Supplies and printing</h3><p>Office and medical supplies, furniture, equipment, commercial printing.</p><ul><li>Price per unit from supplier cost</li><li>Freight, financing, fixed costs</li><li>Nonmanufacturer rule flagged</li></ul></article>
+          <article class="l-type"><h3>Labor and services</h3><p>Janitorial, staffing, IT, cybersecurity, engineering, training, consulting.</p><ul><li>Hours and wage by labor category</li><li>Payroll taxes, benefits, overhead</li><li>Wage determination minimum check</li></ul></article>
+          <article class="l-type"><h3>Construction and trades</h3><p>Renovation, roads, electrical, mechanical, elevators, landscaping.</p><ul><li>Materials, labor, equipment, subs</li><li>Contingency, overhead, retainage</li><li>Bond and subcontracting limits</li></ul></article>
+          <article class="l-type"><h3>Freight and logistics</h3><p>Delivery, hauling, moving, courier and supply-chain work.</p><ul><li>Cost per trip from miles and fuel</li><li>Driver pay, upkeep, empty return</li><li>Price per trip and per route</li></ul></article>
+        </div>
+      </div>
+    </section>
+
     <section class="l-sec" id="costs">
       <div class="l-wrap">
         <p class="l-kicker">Why bids lose money</p>
         <h2>The line items look profitable. The bid often is not.</h2>
-        <p class="l-lead">A markup on the goods is not your profit. Three costs hide behind it, and they are the ones that turn a good-looking bid into a loss. Figures below are from the sample bid sheet above.</p>
+        <p class="l-lead">A markup on the goods or the hourly rate is not your profit. Three costs hide behind it, and they are the ones that turn a good-looking bid into a loss. Figures below are from the supplies sample above.</p>
         <div class="l-costs">
           <div class="l-cost"><span class="amt">$659</span><h3>Freight and handling</h3><p>Shipping and receiving come out of your margin, not the buyer's.</p></div>
           <div class="l-cost"><span class="amt">$90</span><h3>Waiting to get paid</h3><p>You often pay your supplier before the buyer pays you. That gap costs interest.</p></div>
@@ -448,7 +485,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <p class="l-lead">No spreadsheet to build. You bring the bid and your supplier's prices.</p>
         <div class="l-steps">
           <article class="l-step">
-            <span class="l-n">1</span><h3>Drop the bid screenshot</h3>
+            <span class="l-n">1</span><h3>Pick your bid type and drop the screenshot</h3>
             <p>Items, quantities and units are read for you.</p>
             <div class="l-ui"><div class="l-drop">Screenshot added</div>
               <div class="row"><span>Copy paper, 10 reams per case</span><span>400 CS</span></div>
@@ -505,11 +542,12 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <div>
           <p class="l-kicker">Rule checks</p>
           <h2>Subcontracting and bond rules, checked</h2>
-          <p class="l-lead" style="margin-bottom:28px">Set-aside bids limit how much work you can pass to another company. The calculator warns you before you bid.</p>
+          <p class="l-lead" style="margin-bottom:28px">On a small-business set-aside there is a cap on how much of the contract you can pay to firms that are not similarly situated. The calculator measures yours and warns you before you bid. The SBA has said it may revise these limits, so always confirm in the solicitation.</p>
           <ul class="l-facts">
             <li><span>Set-aside services</span><span>subcontract up to 50%</span></li>
-            <li><span>General construction</span><span>up to 15%</span></li>
-            <li><span>Specialty trade construction</span><span>up to 25%</span></li>
+            <li><span>Set-aside supplies</span><span>up to 50%, excluding materials</span></li>
+            <li><span>General construction</span><span>up to 85%, excluding materials</span></li>
+            <li><span>Specialty trade construction</span><span>up to 75%, excluding materials</span></li>
             <li><span>Construction over $150,000</span><span>bonds required</span></li>
           </ul>
         </div>
@@ -528,6 +566,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <p class="l-kicker">Questions</p>
         <h2>Before you subscribe</h2>
         <div class="l-faq" style="margin-top:36px">
+          <details><summary>Which kinds of government work does it cover?</summary><p>Supplies and printing, labor and services (cleaning, staffing, IT, engineering, consulting), construction and trades, and freight and logistics. Each has its own cost model. If your work does not fit one, tell us what you bid on.</p></details>
           <details><summary>Does it submit bids for me?</summary><p>No. It tells you whether a bid is worth your time and flags rule problems. You still submit through the buyer's own process.</p></details>
           <details><summary>Where are my saved bids kept?</summary><p>In your own browser, on your device. You can export a backup file at any time and import it on another computer.</p></details>
           <details><summary>Do you keep my screenshots?</summary><p>No. A screenshot is sent to be read, the items come back, and Bid Margin Scout does not store the image.</p></details>
@@ -548,6 +587,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <div>
           <ul class="l-incl">
             <li>Screenshot reading, 150 scans a month</li>
+            <li>All four bid types: supplies, labor, construction, freight</li>
             <li>Save, edit and compare unlimited bids</li>
             <li>Subcontracting and bond rule checks</li>
             <li>Cancel from the billing page, any time</li>

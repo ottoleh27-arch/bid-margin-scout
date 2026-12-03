@@ -209,3 +209,59 @@ test('a placeholder BASE_URL is ignored in favour of the real request address', 
   assert.ok(seen.success_url.startsWith(base + '/api/claim'), seen.success_url);
   server.close();
 });
+
+// ---- bid models and rule checks (core code shared with the page) ----
+function loadCore() {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'core.js'), 'utf8');
+  return new Function(src + '; return { computeBid, checkRules, verdict, wageFlags };')();
+}
+const baseP = { margin: 15, apr: 10, govDays: 45, supDays: 30, bond: 0, fixed: 150, months: 12 };
+
+test('labor bid: wages, fringe, overhead and financing add up', () => {
+  const C = loadCore();
+  const N = C.computeBid('labor', [{ people: 2, hrs: 2080, wage: 16, rate: null }], { ...baseP, supDays: 14, fringe: 22, hw: 0, oh: 12, odc: 5000, subs: 0 });
+  const wages = 66560, fringe = wages * 0.22, oh = (wages + fringe) * 0.12, fin = (wages + fringe + 5000) * 0.10 * 31 / 365;
+  const cost = wages + fringe + oh + 5000 + fin + 150;
+  assert.ok(Math.abs(N.cost - cost) < 1, 'cost ' + N.cost + ' vs ' + cost);
+  assert.ok(Math.abs(N.profit - (N.rev - cost)) < 1);
+  assert.equal(N.priced, true);
+});
+
+test('construction bid: price from cost, contingency, overhead and margin; sub share excludes materials', () => {
+  const C = loadCore();
+  const N = C.computeBid('construction', [{ cat: 'Materials', qty: 1, cost: 10000 }, { cat: 'Subcontractor', qty: 1, cost: 5000 }],
+    { ...baseP, contPct: 5, ohPct: 10, retPct: 0, retDays: 0 });
+  assert.ok(Math.abs(N.rev - (15000 * 1.05 * 1.10) / 0.85) < 0.01);
+  assert.ok(Math.abs(N.subPct - 5000 / (N.rev - 10000) * 100) < 0.01);
+});
+
+test('freight bid: cost per trip from miles, fuel, driver and upkeep', () => {
+  const C = loadCore();
+  const N = C.computeBid('freight', [{ trips: 100, miles: 100, extra: 10, price: null }], { ...baseP, fuel: 4, mpg: 6.5, driver: 0.65, maint: 0.2, dead: 10 });
+  const perTrip = 110 * (4 / 6.5 + 0.65 + 0.2) + 10;
+  const fin = 100 * perTrip * 0.10 * 15 / 365;
+  assert.ok(Math.abs(N.cost - (100 * perTrip + fin + 150)) < 1);
+});
+
+test('federal subcontracting limits: 50% services and supplies, 85% general construction, 75% specialty trade', () => {
+  const C = loadCore();
+  const mk = (model, extra, sub) => C.checkRules(model, { buyer: 'federal', setAside: true, subs: 0, ...extra }, { rev: 100000, subPct: sub }, []).sub.level;
+  assert.equal(mk('labor', {}, 60), 'bad');
+  assert.equal(mk('labor', {}, 30), 'ok');
+  assert.equal(mk('construction', { ctype: 'general' }, 80), 'warn');
+  assert.equal(mk('construction', { ctype: 'general' }, 84), 'warn');
+  assert.equal(mk('construction', { ctype: 'general' }, 90), 'bad');
+  assert.equal(mk('construction', { ctype: 'specialty' }, 80), 'bad');
+  assert.equal(mk('construction', { ctype: 'specialty' }, 40), 'ok');
+  assert.equal(C.checkRules('freight', { buyer: 'federal', setAside: true, hauled: 60 }, { rev: 1000 }, []).sub.level, 'bad');
+  assert.equal(C.checkRules('labor', { buyer: 'federal', setAside: false }, { rev: 1000, subPct: 99 }, []).sub.level, 'ok');
+});
+
+test('construction bond checks and wage determination flag', () => {
+  const C = loadCore();
+  const p = { buyer: 'federal', setAside: false, ctype: 'general' };
+  assert.equal(C.checkRules('construction', p, { rev: 200000, subPct: 0 }, []).bond.level, 'warn');
+  assert.equal(C.checkRules('construction', p, { rev: 20000, subPct: 0 }, []).bond, null);
+  assert.equal(C.wageFlags('labor', { wdMin: 17 }, [{ wage: 16 }, { wage: 20 }]).level, 'bad');
+  assert.equal(C.wageFlags('labor', { wdMin: null }, [{ wage: 16 }]), null);
+});
