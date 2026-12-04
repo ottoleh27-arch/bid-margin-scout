@@ -1,7 +1,7 @@
 # Bid Margin Scout
 
 Subscribers drop a screenshot of a bid, add their supplier costs, and see their real margin.
-The whole tool is behind a $20/month Stripe subscription. Visitors only see the landing page.
+The whole tool is behind a $20/month Stripe subscription with a 7-day free trial. Visitors only see the landing page.
 
 ## Launch
 

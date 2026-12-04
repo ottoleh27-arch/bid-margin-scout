@@ -11,7 +11,7 @@ function fakeStripe(status) {
   return {
     subscriptions: { list: async () => ({ data: status ? [{ status }] : [] }) },
     checkout: { sessions: {
-      create: async () => ({ url: 'https://checkout.example/c' }),
+      create: async (args) => { global.__lastCheckout = args; return { url: 'https://checkout.example/c' }; },
       retrieve: async id => id === 'cs_good' ? { mode: 'subscription', status: 'complete', customer: 'cus_1' } : { mode: 'payment', status: 'open', customer: null }
     } },
     customers: { list: async ({ email }) => ({ data: email === 'sub@example.com' ? [{ id: 'cus_1' }] : [] }) },
@@ -67,6 +67,7 @@ test('checkout, claim and me', async () => {
   const { base, server } = await boot('active');
   const co = await (await post(base, '/api/checkout')).json();
   assert.equal(co.url, 'https://checkout.example/c');
+  assert.equal(global.__lastCheckout.subscription_data.trial_period_days, 7);
   const bad = await fetch(base + '/api/claim?session_id=cs_bad', { redirect: 'manual' });
   assert.match(bad.headers.get('location'), /claim=invalid/);
   const good = await fetch(base + '/api/claim?session_id=cs_good', { redirect: 'manual' });
@@ -87,7 +88,7 @@ test('model JSON parsing is defensive', () => {
 test('landing is public, tool is only for subscribers', async () => {
   const { base, server } = await boot('active');
   const land = await (await fetch(base + '/')).text();
-  assert.match(land, /Subscribe for \$20\/month/);
+  assert.match(land, /Start 7-day free trial/); assert.match(land, /taxes included/);
   const anon = await fetch(base + '/app', { redirect: 'manual' });
   assert.equal(anon.status, 302); assert.equal(anon.headers.get('location'), '/');
   const tool = await fetch(base + '/app', { headers: { cookie: cookieFor('cus_1') } });

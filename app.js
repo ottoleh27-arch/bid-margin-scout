@@ -170,6 +170,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
         mode: 'subscription',
         line_items: [{ price: await priceFor(), quantity: 1 }],
         allow_promotion_codes: true,
+        subscription_data: { trial_period_days: 7 },
         success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
         cancel_url: baseFor(req) + '/?canceled=1'
       });
