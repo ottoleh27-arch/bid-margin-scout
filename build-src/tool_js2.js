@@ -204,6 +204,13 @@ function loadIntoCalc(b){
   cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=b.updatedAt;
   showBanner(); renderTable(); update(); refreshStatus();
 }
+function clearEverything(){
+  if(!confirm('Clear everything on this page? This removes the example or any items and settings you entered. Your saved bids are not touched.')) return;
+  lines[model]=[]; isExample=false; setParams(defaultsFor(model));
+  $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent='';
+  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
+  showBanner(); renderTable(); update(); refreshStatus(); showView('calc'); window.scrollTo(0,0); $('bidName').focus();
+}
 function newBid(){
   if(!confirmLeave()) return;
   lines[model]=[]; isExample=false; setParams(defaultsFor(model));
@@ -365,6 +372,7 @@ $('cmpTable').addEventListener('click',function(e){
 $('saveBtn').addEventListener('click',function(){ saveCurrent(false); });
 $('saveCopyBtn').addEventListener('click',function(){ saveCurrent(true); });
 $('newBtn').addEventListener('click',newBid);
+$('clearAllBtn').addEventListener('click',clearEverything);
 $('bidName').addEventListener('input',touch);
 $('bidNotes').addEventListener('input',touch);
 window.addEventListener('beforeunload',function(e){ if(dirty&&R().length&&!isExample){ e.preventDefault(); e.returnValue=''; } });
