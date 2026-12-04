@@ -398,7 +398,7 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
           </table>
           <div class="empty" id="emptyRows" style="display:none">No rows yet. Drop a screenshot above, or add a row.</div>
         </div>
-        <div class="btnrow"><button id="addRow" type="button">Add a row</button></div>
+        <div class="btnrow"><button id="addRow" type="button">Add a row</button><button id="libBtn" type="button">My price list</button></div>
       </section>
 
       <details open>
@@ -507,6 +507,12 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
   <p class="sub-note" id="aOut"></p>
   <div class="btnrow dlg-acts"><button type="button" class="primary" id="aSave">Save actuals</button><button type="button" class="ghost" id="aClear">Remove actuals</button></div>
 </dialog>
+<dialog id="libDlg" aria-labelledby="lTitle">
+  <div class="dlg-head"><h2 id="lTitle">My price list</h2><button type="button" class="ghost" id="lClose">Close</button></div>
+  <p class="hint" style="margin:0 0 12px">Save the items and prices you use again and again, then add them to any bid in one click. The list stays in this browser.</p>
+  <div class="btnrow"><button type="button" class="primary" id="lSave">Save this bid's priced rows to my list</button><span class="hint" id="lMsg" role="status"></span></div>
+  <div id="lList" style="margin-top:12px"></div>
+</dialog>
 <div id="quotePrint" aria-hidden="true"></div>
 <div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result">See bid sheet</a></div>
 
@@ -548,11 +554,11 @@ const MODELS={
     label:'Construction & trades', sub:'Renovation, electrical, mechanical, elevators, landscaping',
     hint:'Building and trade work. List every cost by type; the app adds contingency, overhead and your markup, and checks bonds and subcontracting limits.',
     tableHint:'One row per cost. Pick the type so materials, labor, equipment and subcontractors are tracked separately. Materials do not count toward the subcontracting limit.',
-    whole:true,totalLabel:'Line cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null}; },
+    whole:true,totalLabel:'Line cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null,sec:''}; },
     cols:[{k:'desc',l:'Cost item',t:'text',cls:'item'},{k:'cat',l:'Type',t:'cat',cls:'cat'},{k:'qty',l:'Qty',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit'},
-          {k:'cost',l:'Unit cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'}],
+          {k:'cost',l:'Unit cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'},{k:'sec',l:'Section',lab:'Section (optional, such as Kitchen or Phase 1)',t:'text',cls:'sec',ph:'optional'}],
     total:function(L){ return L.total; },
-    scan:function(f){ return {desc:f.desc,cat:'Other',qty:f.qty,unit:f.unit,cost:null}; },
+    scan:function(f){ return {desc:f.desc,cat:'Other',qty:f.qty,unit:f.unit,cost:null,sec:''}; },
     scanDone:'Pick the cost type and enter your unit cost for each one.',
     assume:function(p){ return 'Contingency '+gv(p,'contPct',0)+'% · overhead '+gv(p,'ohPct',0)+'% · buyer pays in '+gv(p,'govDays',0)+' days'; }
   },
@@ -1281,9 +1287,13 @@ function quoteBuild(job){
   rs.forEach(function(r,i){
     if(!(W[i]>0)) return;
     const price=sum>0?round2(W[i]/sum*core):0;
-    items.push({desc:String(r.desc||r.title||'Item'),qty:qtyText(r),price:price}); used+=price;
+    items.push({desc:String(r.desc||r.title||'Item'),qty:qtyText(r),price:price,sec:String(r.sec||'').trim()}); used+=price;
   });
-  if(items.length){ const last=items[items.length-1]; last.price=round2(last.price+round2(core-used)); used=round2(core); }
+  if(items.length){ const last=items[items.length-1]; last.price=round2(last.price+round2(core-used)); used=round2(core);
+    // group by section, in order of first appearance
+    const order=[]; items.forEach(function(i){ if(order.indexOf(i.sec)<0) order.push(i.sec); });
+    items.sort(function(a,b){ return order.indexOf(a.sec)-order.indexOf(b.sec); });
+  }
   else { items.push({desc:job||'Work as described',qty:'',price:round2(core)}); used=round2(core); }
   return {items:items,co:co,allow:al,total:round2(used+co+al)};
 }
@@ -1299,7 +1309,11 @@ function quoteHTML(q){
   let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div><div class="qsub">'+esc(q.contact)+'</div></div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
   if(q.customer) h+='<div class="qfor"><span>Prepared for</span>'+esc(q.customer)+'</div>';
   h+='<h3>'+esc(q.job)+'</h3><table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
-  q.items.forEach(function(i){ h+=row(i.desc,i.qty,i.price); });
+  let curSec=null;
+  q.items.forEach(function(i){
+    if(i.sec&&i.sec!==curSec){ const sub=q.items.filter(function(x){ return x.sec===i.sec; }).reduce(function(a,x){ return a+x.price; },0); h+='<tr><td colspan="'+(q.show?3:2)+'" style="font-weight:700;padding-top:12px">'+esc(i.sec)+(q.show?' <span style="font-weight:400;color:#666">(subtotal '+usd2.format(sub)+')</span>':'')+'</td></tr>'; }
+    curSec=i.sec; h+=row(i.desc,i.qty,i.price);
+  });
   if(q.co>0) h+=row('Approved change orders','',q.co);
   if(q.allow>0) h+=row('Allowance for items you choose','',q.allow);
   h+='</tbody></table><div class="qtotal"><span>Total</span><span>'+usd2.format(q.total)+'</span></div>';
@@ -1309,7 +1323,8 @@ function quoteHTML(q){
 }
 function quoteText(q){
   const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':''),'QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,''];
-  q.items.forEach(function(i){ L.push('- '+i.desc+(i.qty?' ('+i.qty+')':'')+(q.show?': '+usd2.format(i.price):'')); });
+  let ts=null;
+  q.items.forEach(function(i){ if(i.sec&&i.sec!==ts){ L.push('',i.sec.toUpperCase()); } ts=i.sec; L.push('- '+i.desc+(i.qty?' ('+i.qty+')':'')+(q.show?': '+usd2.format(i.price):'')); });
   if(q.co>0) L.push('- Approved change orders'+(q.show?': '+usd2.format(q.co):''));
   if(q.allow>0) L.push('- Allowance for items you choose'+(q.show?': '+usd2.format(q.allow):''));
   L.push('','Total: '+usd2.format(q.total));
@@ -1386,6 +1401,41 @@ function saveActual(clear){
 }
 $('aSave').addEventListener('click',function(){ if(num($('aCost').value)===null){ $('aOut').textContent='Enter what the job cost you.'; return; } saveActual(false); });
 $('aClear').addEventListener('click',function(){ saveActual(true); });
+
+// ===== My price list (items and unit costs you reuse) =====
+const LIB_KEY='bms.library.v1';
+function libLoad(){ try{ const a=JSON.parse(localStorage.getItem(LIB_KEY)||'[]'); return Array.isArray(a)?a.slice(0,300):[]; }catch(e){ return []; } }
+function libStore(a){ try{ localStorage.setItem(LIB_KEY,JSON.stringify(a.slice(0,300))); return true; }catch(e){ return false; } }
+function libRender(){
+  const a=libLoad().filter(function(x){ return x&&typeof x==='object'; });
+  $('lList').innerHTML=a.length?'<div class="tablewrap"><table><thead><tr><th>Item</th><th>Type</th><th>Unit</th><th class="r" style="text-align:right">Unit cost</th><th></th></tr></thead><tbody>'+a.map(function(x,i){
+    return '<tr><td>'+esc(x.desc)+'</td><td>'+esc(x.cat||'')+'</td><td>'+esc(x.unit||'')+'</td><td style="text-align:right">'+usd2.format(num(x.cost)||0)+'</td><td><button type="button" data-ladd="'+i+'">Add to bid</button> <button type="button" class="ghost danger" data-ldel="'+i+'">Remove</button></td></tr>';
+  }).join('')+'</tbody></table></div>':'<p class="hint">Nothing saved yet. Price some rows, then press the blue button above.</p>';
+}
+function libOk(){ return model==='supplies'||model==='construction'; }
+$('libBtn').addEventListener('click',function(){
+  $('lMsg').textContent=libOk()?'':'The price list works with Supplies and Construction bids.';
+  $('lSave').disabled=!libOk(); libRender(); $('libDlg').showModal();
+});
+$('lClose').addEventListener('click',function(){ $('libDlg').close(); });
+$('lSave').addEventListener('click',function(){
+  const a=libLoad(); let n=0;
+  R().forEach(function(r){
+    const c=num(r.cost); if(!r.desc||c===null) return;
+    const rec={desc:String(r.desc).slice(0,120),cat:model==='construction'?r.cat:'',unit:String(r.unit||'EA').toUpperCase(),cost:c};
+    const i=a.findIndex(function(x){ return x.desc===rec.desc&&x.unit===rec.unit; });
+    if(i>=0) a[i]=rec; else a.push(rec); n++;
+  });
+  $('lMsg').textContent=n?(libStore(a)?'Saved '+n+' item'+(n===1?'':'s')+'.':'This browser blocked saving.'):'No priced rows to save yet.'; libRender();
+});
+$('lList').addEventListener('click',function(e){
+  const a=libLoad(), ad=e.target.closest('[data-ladd]'), de=e.target.closest('[data-ldel]');
+  if(ad){
+    const x=a[+ad.dataset.ladd]; if(!x||!libOk()) { $('lMsg').textContent='Switch to a Supplies or Construction bid to add items.'; return; }
+    const row=MODELS[model].blank(); row.desc=x.desc; row.unit=x.unit; row.cost=num(x.cost); if(model==='construction') row.cat=CONS_CATS.indexOf(x.cat)>=0?x.cat:'Materials';
+    R().push(row); isExample=false; showBanner(); renderTable(); update(); touch(); $('lMsg').textContent='Added "'+x.desc+'". Set the quantity in the table.';
+  } else if(de){ a.splice(+de.dataset.ldel,1); libStore(a); libRender(); }
+});
 </script>
 </body>
 </html>
