@@ -364,3 +364,17 @@ test('pricing by markup, material waste and tax, and rows left out', () => {
   const sup = C.computeBid('supplies', [{ desc: 'a', qty: 1, unit: 'EA', cost: 10, bid: null }], { ...baseP, margin: 25, pm: 'markup' });
   assert.ok(Math.abs(sup.rev - 12.5) < 0.01);
 });
+
+test('a session for a customer that no longer exists counts as not subscribed', async () => {
+  const { createApp, sign } = require('../app.js');
+  const env = { SESSION_SECRET: 'x'.repeat(40), STRIPE_PRICE_ID: 'price_test', BASE_URL: 'http://127.0.0.1:0', NODE_ENV: 'development' };
+  const stripe = { subscriptions: { list: async () => { const e = new Error("No such customer: 'cus_old'"); e.code = 'resource_missing'; throw e; } } };
+  const server = createApp({ stripe, extractRows: async () => [], sendMail: async () => {}, env }).listen(0);
+  const port = server.address().port;
+  const cookie = 'bms_session=' + encodeURIComponent(sign({ cid: 'cus_old', exp: Date.now() + 1e7, t: 's' }, env.SESSION_SECRET));
+  const r = await fetch('http://127.0.0.1:' + port + '/api/me', { headers: { cookie } });
+  const j = await r.json();
+  server.close();
+  assert.equal(r.status, 200);
+  assert.equal(j.pro, false);
+});

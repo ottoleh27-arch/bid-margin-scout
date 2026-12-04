@@ -91,6 +91,11 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     catch (e) {
       // If Stripe is briefly unreachable, keep a paying customer in for up to a day.
       if (hit && hit.ok && Date.now() - hit.t < 86400000) return true;
+      // A customer that no longer exists (for example a test-mode session after going live) is simply not subscribed.
+      if (e && (e.code === 'resource_missing' || e.statusCode === 404 || /No such customer/i.test(e.message || ''))) {
+        activeCache.set(cid, { ok: false, t: Date.now() });
+        return false;
+      }
       throw e;
     }
     const ok = subs.data.some(s => ACTIVE.has(s.status));
@@ -134,7 +139,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     const key = String(env.STRIPE_SECRET_KEY || '');
     res.json({
       ok: true,
-      stripeKey: key.startsWith('sk_test_') ? 'test' : key.startsWith('sk_live_') ? 'live' : key ? 'wrong-type' : 'missing',
+      stripeKey: (key.startsWith('sk_test_') || key.startsWith('rk_test_')) ? 'test' : (key.startsWith('sk_live_') || key.startsWith('rk_live_')) ? 'live' : key ? 'wrong-type' : 'missing',
       priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : /^prod_/.test(cfg.priceId) ? 'product-id (auto-resolving)' : 'wrong-type',
       baseUrl: cfg.baseUrl || 'not set (using the address visitors use)',
       anthropicKey: env.ANTHROPIC_API_KEY ? 'set' : 'missing',
