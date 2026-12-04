@@ -317,3 +317,12 @@ test('negative and missing numbers never produce NaN results', () => {
     for (const k of ['rev', 'cost', 'profit', 'cash']) assert.ok(Number.isFinite(N[k]), model + ' ' + k);
   }
 });
+
+test('robots and sitemap', async () => {
+  const { base, server } = await boot('none');
+  const r = await (await fetch(base + '/robots.txt')).text();
+  assert.match(r, /Sitemap: .*\/sitemap\.xml/); assert.match(r, /Disallow: \/app/);
+  const x = await (await fetch(base + '/sitemap.xml')).text();
+  assert.match(x, /<loc>.*\/terms<\/loc>/);
+  server.close();
+});

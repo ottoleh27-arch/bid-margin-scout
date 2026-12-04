@@ -90,5 +90,5 @@ $('restoreForm').addEventListener('submit',function(e){ e.preventDefault(); $('r
 h=h.replace('<body>\n','<body>\n'+land_p+'\n',1)
 h=h.replace('</style>',lcss+'</style>',1)
 h=h.replace('</script>\n</body>','</script>\n'+prev_js+'</body>',1)
-h=h.replace('<title>Bid Margin Scout</title>','<title>Bid Margin Scout Preview</title>')
+h=h.replace('<title>Bid Margin Scout: Know your profit before you bid on government work</title>','<title>Bid Margin Scout Preview</title>')
 open('/home/claude/preview.html','w',encoding='utf-8').write(h)
