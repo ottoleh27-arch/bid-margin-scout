@@ -349,3 +349,18 @@ test('private jobs get no government subcontracting or set-aside checks', () => 
   const gov = C.checkRules('construction', { ...p, buyer: 'federal' }, N, rows);
   assert.equal(gov.sub.level, 'bad');
 });
+
+test('pricing by markup, material waste and tax, and rows left out', () => {
+  const C = loadCore();
+  const z = { ...baseP, apr: 0, contPct: 0, ohPct: 0, burden: 0, fixed: 0 };
+  const rows = [{ desc: 'Lumber', cat: 'Materials', qty: 1, unit: 'LS', cost: 1000 }, { desc: 'Optional deck', cat: 'Other', qty: 1, unit: 'LS', cost: 5000, off: true }];
+  const mg = C.computeBid('construction', rows, { ...z, margin: 20 });
+  assert.ok(Math.abs(mg.rev - 1250) < 0.01, 'margin price ' + mg.rev);
+  const mk = C.computeBid('construction', rows, { ...z, margin: 20, pm: 'markup' });
+  assert.ok(Math.abs(mk.rev - 1200) < 0.01, 'markup price ' + mk.rev);
+  const wt = C.computeBid('construction', rows, { ...z, margin: 20, waste: 10, tax: 8 });
+  assert.ok(Math.abs(wt.cost - 1000 * 1.1 * 1.08) < 0.01, 'cost ' + wt.cost);
+  assert.equal(mg.missing, 0);
+  const sup = C.computeBid('supplies', [{ desc: 'a', qty: 1, unit: 'EA', cost: 10, bid: null }], { ...baseP, margin: 25, pm: 'markup' });
+  assert.ok(Math.abs(sup.rev - 12.5) < 0.01);
+});

@@ -292,8 +292,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .qdoc td{padding:7px 4px;border-bottom:1px solid #e5e5e5;vertical-align:top}
 .qdoc .r{text-align:right;white-space:nowrap}
 .qdoc .qtotal{display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:2px solid #111;margin-top:10px;padding-top:10px}
+.qdoc .qdep{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
 .qdoc .qnote{font-size:13px;color:#333;margin:16px 0 4px;white-space:pre-wrap}.qdoc .qvalid{font-size:12px;color:#555;margin:0}
 #quotePrint{display:none}
+tr.off .in{opacity:.4;text-decoration:line-through}
+tr.off .gross{opacity:.4}
+td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
 @media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
 </style>
@@ -376,9 +380,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
           <div class="field check" id="setAsideBox"><input type="checkbox" id="setAside"><label for="setAside">Small-business set-aside</label></div>
           <span id="setupExtra" style="display:contents"></span>
         </div>
-        <div class="field"><label for="margin">Target margin</label>
+        <div class="field"><label for="pm">Price my bid using</label><select id="pm"><option value="margin">Target margin (profit as % of the price)</option><option value="markup">Target markup (% added on top of cost)</option></select></div>
+        <div class="field"><label for="margin" id="marginLabel">Target margin</label>
           <div class="rangewrap"><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-label="Target margin slider"><input type="number" id="margin" min="0" max="90" step="0.5" value="15"><span>%</span></div>
-          <small id="marginNote">Used to price any row where your price is left blank.</small></div>
+          <small id="marginEq"></small><small id="marginNote">Used to price any row where your price is left blank.</small></div>
         <div class="field"><label for="bidNotes">Notes</label>
           <textarea id="bidNotes" rows="3" maxlength="2000" placeholder="Solicitation or job number, due date, contact, what you want to remember" style="font-family:var(--body);font-size:14px"></textarea></div>
       </section>
@@ -478,6 +483,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
       <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
       <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
+      <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
       <div class="field"><label for="qNotes">Terms and notes</label><textarea id="qNotes" rows="4" maxlength="800" style="font-family:var(--body);font-size:14px">A deposit may be required to schedule the work. Final price may change if the scope changes.</textarea></div>
       <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
     </div>
@@ -540,6 +546,8 @@ function verdict(margin){
 }
 
 // ---- shared helpers ----
+// Price from cost: target margin (profit as % of price) or target markup (% added to cost)
+function upOf(c,p){ const x=gv(p,'margin',15); return p.pm==='markup'?c*(1+clamp(x,0,300)/100):c/(1-clamp(x,0,90)/100); }
 function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
@@ -568,9 +576,10 @@ function computeSupplies(rows,p){
   let rev=0,cost=0,priced=0,missing=0; const lines=[];
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const q=num(r.qty), c=num(r.cost);
     if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
-    const sugg=round2(c/(1-m));
+    const sugg=round2(upOf(c,p));
     const b=num(r.bid), price=b!==null?b:sugg;
     lines.push({ok:true,sugg:sugg,rev:q*price,cost:q*c,total:q*price-q*c});
     rev+=q*price; cost+=q*c; priced++;
@@ -591,18 +600,19 @@ function computeLabor(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100, fr=gv(p,'fringe',0)/100, hw=gv(p,'hw',0), oh=gv(p,'oh',0)/100;
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
     if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
-    const sugg=round2(perHr/(1-m));
+    const sugg=round2(upOf(perHr,p));
     const rt=num(r.rate), price=rt!==null?rt:sugg;
     hours+=h; wages+=wd; fringe+=f; hwTot+=hwc; ohTot+=o; laborRev+=h*price; priced++;
     lines.push({ok:true,sugg:sugg,rev:h*price,cost:wd+f+hwc+o,total:h*price,hours:h,wage:w});
   }
   const odc=gv(p,'odc',0), subs=gv(p,'subs',0);
   const any=priced>0||odc>0||subs>0;
-  const pass=(odc+subs)/(1-m);
+  const pass=upOf(odc+subs,p);
   const ovr=num(p.override);
   const rev=!any?0:(ovr!==null&&ovr>0?ovr:laborRev+pass);
   const cashCosts=wages+fringe+hwTot+odc+subs;
@@ -615,17 +625,18 @@ function computeLabor(rows,p){
     {label:'Financing while you wait',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
   ],cashCosts,any,priced,missing,lines,{hours:hours});
   out.subPct=rev>0?subs/rev*100:0;
-  out.avgRate=hours>0&&rev>0?(rev-(odc+subs)/(1-m))/hours:null;
+  out.avgRate=hours>0&&rev>0?(rev-upOf(odc+subs,p))/hours:null;
   return out;
 }
 
 // ---- 3. Construction and trades: cost build-up with markup ----
-const CONS_CATS=['Materials','Labor','Equipment','Subcontractor','Other'];
+const CONS_CATS=['Materials','Labor','Equipment','Subcontractor','Permits and fees','Other'];
 function computeConstruction(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
-  const by={Materials:0,Labor:0,Equipment:0,Subcontractor:0,Other:0};
+  const by={Materials:0,Labor:0,Equipment:0,Subcontractor:0,'Permits and fees':0,Other:0};
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const q=num(r.qty), c=num(r.cost);
     if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
@@ -633,10 +644,11 @@ function computeConstruction(rows,p){
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});
   }
   const burden=by.Labor*gv(p,'burden',0)/100;
-  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other+burden;
+  const waste=by.Materials*gv(p,'waste',0)/100, salesTax=(by.Materials+waste)*gv(p,'tax',0)/100;
+  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by['Permits and fees']+by.Other+burden+waste+salesTax;
   const cont=direct*gv(p,'contPct',0)/100;
   const ohAmt=(direct+cont)*gv(p,'ohPct',0)/100;
-  const sugg=direct>0?(direct+cont+ohAmt)/(1-m):0;
+  const sugg=direct>0?upOf(direct+cont+ohAmt,p):0;
   const ovr=num(p.override);
   const rev=direct>0?(ovr!==null&&ovr>0?ovr:sugg):0;
   const apr=gv(p,'apr',0)/100;
@@ -644,8 +656,8 @@ function computeConstruction(rows,p){
   const bond=rev*gv(p,'bond',0)/100;
   const fixed=direct>0?gv(p,'fixed',0):0;
   const out=finish('construction',p,rev,[
-    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
-    {label:'Subcontractors',amt:by.Subcontractor},{label:'Other direct',amt:by.Other},
+    {label:'Materials',amt:by.Materials},{label:'Material waste',amt:waste},{label:'Sales tax on materials',amt:salesTax},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
+    {label:'Subcontractors',amt:by.Subcontractor},{label:'Permits and fees',amt:by['Permits and fees']},{label:'Other direct',amt:by.Other},
     {label:'Contingency',amt:cont},{label:'Overhead',amt:ohAmt},
     {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
   ],direct,direct>0,priced,missing,lines,{suggRev:sugg,mats:by.Materials});
@@ -660,11 +672,12 @@ function computeFreight(rows,p){
   const mpg=gv(p,'mpg',6.5), fuelPpm=mpg>0?gv(p,'fuel',0)/mpg:0, drv=gv(p,'driver',0), mnt=gv(p,'maint',0), dead=gv(p,'dead',0)/100;
   let rev=0,fuel=0,driver=0,maint=0,extra=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const t=num(r.trips), mi=num(r.miles);
     if(t===null||mi===null||!(t>0)||!(mi>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const all=mi*(1+dead), ex=num(r.extra)||0;
     const costTrip=all*(fuelPpm+drv+mnt)+ex;
-    const sugg=round2(costTrip/(1-m));
+    const sugg=round2(upOf(costTrip,p));
     const pr=num(r.price), price=pr!==null?pr:sugg;
     fuel+=t*all*fuelPpm; driver+=t*all*drv; maint+=t*all*mnt; extra+=t*ex; rev+=t*price; priced++;
     lines.push({ok:true,sugg:sugg,rev:t*price,cost:t*costTrip,total:t*price-t*costTrip});
@@ -813,6 +826,8 @@ const FIELDS=[
   {g:'assume',id:'subs',m:['labor'],l:'Subcontractor cost ($)',s:'Work you pay other firms to do.',d:0,step:50},
   {g:'assume',id:'wdMin',m:['labor'],l:'Minimum wage from the wage determination ($/hr)',s:'Optional. Rows paid less than this are flagged.',d:'',step:0.01,opt:true},
   {g:'assume',id:'burden',m:['construction'],l:'Labor burden (% of labor cost)',s:'Payroll taxes, workers comp and benefits on your own crew. Applies to rows typed as Labor.',d:20,step:0.5,isNew:true},
+  {g:'assume',id:'waste',m:['construction'],l:'Material waste and overage (%)',s:'Extra material you buy beyond the plan, such as cuts and breakage.',d:0,step:0.5,isNew:true},
+  {g:'assume',id:'tax',m:['construction'],l:'Sales tax on materials (%)',s:'Charged on materials including waste. Leave 0 if the customer pays it directly.',d:0,step:0.1,isNew:true},
   {g:'assume',id:'contPct',m:['construction'],l:'Contingency (% of direct cost)',s:'Cushion for surprises and change orders.',d:5,step:0.5},
   {g:'assume',id:'ohPct',m:['construction'],l:'Overhead (% of cost)',s:'Office, insurance, supervision.',d:10,step:0.5},
   {g:'assume',id:'retPct',m:['construction'],l:'Retainage held back (%)',s:'Part of each payment the buyer keeps until the job is done.',d:0,step:1},
@@ -856,19 +871,26 @@ function applyFieldLabels(){
   });
 }
 function defaultsFor(m){
-  const p={margin:15,buyer:'federal',setAside:false};
+  const p={margin:15,pm:'margin',buyer:'federal',setAside:false};
   FIELDS.forEach(function(f){ const v=defOf(f,m); p[f.id]=(v===''?(f.opt?null:''):v); });
   return p;
 }
 function params(){
   const mv=num($('margin').value);
-  const p={margin:clamp(mv===null?15:mv,0,90),buyer:$('buyer').value,setAside:$('setAside').checked&&$('buyer').value!=='private'};
+  const p={margin:clamp(mv===null?15:mv,0,$('pm').value==='markup'?300:90),pm:$('pm').value==='markup'?'markup':'margin',buyer:$('buyer').value,setAside:$('setAside').checked&&$('buyer').value!=='private'};
   FIELDS.forEach(function(f){ const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:num(el.value); });
   return p;
+}
+function syncPm(){
+  const mk=$('pm').value==='markup', x=num($('margin').value);
+  $('marginLabel').textContent=mk?'Target markup':'Target margin';
+  $('margin').max=mk?300:90;
+  $('marginEq').textContent=x===null?'':(mk?'Same as a '+(x/(100+x)*100).toFixed(1)+'% margin.':'Same as a '+(x<100?(x/(100-x)*100).toFixed(1):'—')+'% markup on cost.');
 }
 function syncBuyer(){ $('setAsideBox').hidden=$('buyer').value==='private'; }
 function setParams(p){
   const m=num(p.margin); $('margin').value=m===null?15:m; $('marginRange').value=Math.min(50,m===null?15:m);
+  $('pm').value=p.pm==='markup'?'markup':'margin';
   $('buyer').value=(p.buyer==='local'||p.buyer==='private')?p.buyer:'federal'; $('setAside').checked=p.setAside===true; syncBuyer();
   FIELDS.forEach(function(f){ const v=p[f.id]; inputs[f.id].value=(v===null||v===undefined)?'':v; });
 }
@@ -939,7 +961,7 @@ function setModel(m,opt){
   $('models').querySelectorAll('[data-model]').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.model===m?'true':'false'); b.tabIndex=b.dataset.model===m?0:-1; });
   $('modelHint').textContent=M.hint; $('tableHint').textContent=M.tableHint;
   $('textDetails').style.display=m==='supplies'?'':'none';
-  $('marginNote').textContent=m==='construction'?'Profit as a share of the price you charge. A 15% margin is about an 18% markup on cost. Used for the suggested bid total when you leave "Your bid total" blank.':(m==='labor'?'Used to price any labor row where the bill rate is left blank.':'Used to price any row where your price is left blank.');
+  $('marginNote').textContent=m==='construction'?'Used for the suggested bid total when you leave "Your bid total" blank.':(m==='labor'?'Used to price any labor row where the bill rate is left blank.':'Used to price any row where your price is left blank.');
   $('assumeHint').textContent=m==='supplies'?'':'These are starting estimates. Replace them with your own numbers.';
   applyFieldLabels(); showBanner(); renderTable(); update();
 }
@@ -952,7 +974,7 @@ function buildModelButtons(){
 // ===== Rows table =====
 function renderTable(){
   const M=MODELS[model], rs=R();
-  $('thead').innerHTML='<tr><th>#</th>'+M.cols.map(function(c){ return '<th>'+esc(c.l)+'</th>'; }).join('')+'<th style="text-align:right">'+esc(M.totalLabel)+'</th><th></th></tr>';
+  $('thead').innerHTML='<tr><th>#</th>'+M.cols.map(function(c){ return '<th>'+esc(c.l)+'</th>'; }).join('')+'<th class="skipcol">Leave out</th><th style="text-align:right">'+esc(M.totalLabel)+'</th><th></th></tr>';
   const tb=$('rows'); tb.innerHTML='';
   rs.forEach(function(r,i){
     const tr=document.createElement('tr'); tr.dataset.i=i;
@@ -965,6 +987,8 @@ function renderTable(){
       else ctl='<input type="text" class="in" id="'+id+'" data-k="'+c.k+'" value="'+esc(v)+'" aria-label="'+esc(aria)+'">';
       h+='<td class="'+c.cls+'" data-label="'+esc(c.lab||c.l)+'">'+ctl+'</td>';
     });
+    h+='<td class="skip" data-label="Leave out of total"><input type="checkbox" data-k="off" aria-label="Leave out row '+(i+1)+' (an optional add-on)"'+(r.off?' checked':'')+'></td>';
+    tr.className=r.off?'off':'';
     h+='<td class="gross" data-label="'+esc(M.totalLabel)+'">—</td><td class="x"><button type="button" class="del" data-del="'+i+'" aria-label="Remove row '+(i+1)+'">×</button></td>';
     tr.innerHTML=h; tb.appendChild(tr);
   });
@@ -980,7 +1004,7 @@ function update(){
     M.cols.forEach(function(c){ if(c.sugg){ const el=tr.querySelector('[data-k="'+c.k+'"]'); if(el) el.placeholder=L.sugg!==null?L.sugg.toFixed(2):'auto'; } });
     tr.querySelector('.gross').textContent=L.ok?(M.whole?usd0:usd2).format(M.total(L)):'—';
   });
-  $('assumeSum').textContent=M.assume(p);
+  $('assumeSum').textContent=M.assume(p); syncPm();
 
   const has=N.priced, v=has?verdict(N.margin):null, st=$('stamp'), level=v?v.level:'none';
   st.className='stamp '+level+(level!==lastLevel&&v?' hit':'');
@@ -1022,11 +1046,16 @@ function setRowsFromText(text){
     : (lines.supplies.length?'All lines were read.':'No line items found. End each line with a quantity and unit, such as 400 CS.');
   renderTable(); update(); touch();
 }
-function clearAll(){
-  lines[model]=[]; isExample=false; $('paste').value=''; $('skipNote').textContent=''; $('bidName').value='';
-  setParams(Object.assign(defaultsFor(model),{}));
-  showBanner(); renderTable(); update(); touch(); $('drop').focus();
+function resetBid(){
+  MODEL_KEYS.forEach(function(k){ lines[k]=[]; });
+  isExample=false; setParams(defaultsFor(model));
+  $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent=''; $('fileIn').value='';
+  ['qCust','qTo','qJob'].forEach(function(id){ $(id).value=''; }); $('qValid').value=30; $('qDep').value=0; $('qShow').checked=true;
+  $('copybox').style.display='none'; $('copyMsg').textContent='';
+  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
+  showBanner(); renderTable(); update(); refreshStatus();
 }
+function clearAll(){ resetBid(); $('drop').focus(); }
 function csvSplit(line){
   const out=[]; let cur='', q=false;
   for(let i=0;i<line.length;i++){
@@ -1062,6 +1091,7 @@ $('addRow').addEventListener('click',function(){
 $('rows').addEventListener('input',function(e){
   const el=e.target, k=el.dataset.k; if(!k) return;
   const r=R()[+el.closest('tr').dataset.i]; if(!r) return;
+  if(k==='off'){ r.off=el.checked; el.closest('tr').className=r.off?'off':''; update(); touch(); return; }
   const col=MODELS[model].cols.filter(function(c){ return c.k===k; })[0];
   if(col.t==='num') r[k]=num(el.value); else if(col.t==='unit') r[k]=el.value.toUpperCase(); else r[k]=el.value;
   update(); touch();
@@ -1078,6 +1108,7 @@ $('assume').addEventListener('input',function(){ update(); touch(); });
 $('assume').addEventListener('change',function(){ update(); touch(); });
 $('setupExtra').addEventListener('input',function(){ update(); touch(); });
 $('setupExtra').addEventListener('change',function(){ update(); touch(); });
+$('pm').addEventListener('change',function(){ update(); touch(); });
 $('margin').addEventListener('input',function(){ const n=num($('margin').value); if(n!==null) $('marginRange').value=Math.min(50,n); update(); touch(); });
 $('marginRange').addEventListener('input',function(){ $('margin').value=$('marginRange').value; update(); touch(); });
 $('buyer').addEventListener('change',function(){ syncBuyer(); update(); touch(); });
@@ -1135,6 +1166,7 @@ function cleanRows(m,arr){
       else if(c.t==='cat') o[c.k]=CONS_CATS.indexOf(v)>=0?v:'Other';
       else o[c.k]=String(v===undefined||v===null?'':v).slice(0,300);
     });
+    o.off=r.off===true;
     return o;
   });
 }
@@ -1143,7 +1175,7 @@ function cleanBid(b){
   const m=MODELS[b.model]?b.model:'supplies';
   const pin=(b.params&&typeof b.params==='object')?b.params:{};
   const dflt=defaultsFor(m), p={};
-  const mg=num(pin.margin); p.margin=clamp(mg===null?15:mg,0,90);
+  const mg=num(pin.margin); p.pm=pin.pm==='markup'?'markup':'margin'; p.margin=clamp(mg===null?15:mg,0,p.pm==='markup'?300:90);
   p.buyer=(pin.buyer==='local'||pin.buyer==='private')?pin.buyer:'federal'; p.setAside=pin.setAside===true&&p.buyer!=='private';
   FIELDS.forEach(function(f){
     if(f.kind==='sel'){ p[f.id]=f.opts.some(function(o){ return o[0]===pin[f.id]; })?pin[f.id]:dflt[f.id]; return; }
@@ -1224,17 +1256,11 @@ function loadIntoCalc(b){
 }
 function clearEverything(){
   if(!confirm('Clear everything on this page? This removes the example or any items and settings you entered. Your saved bids are not touched.')) return;
-  lines[model]=[]; isExample=false; setParams(defaultsFor(model));
-  $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent='';
-  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
-  showBanner(); renderTable(); update(); refreshStatus(); showView('calc'); window.scrollTo(0,0); $('bidName').focus();
+  resetBid(); showView('calc'); window.scrollTo(0,0); $('bidName').focus();
 }
 function newBid(){
   if(!confirmLeave()) return;
-  lines[model]=[]; isExample=false; setParams(defaultsFor(model));
-  $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent='';
-  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
-  showBanner(); renderTable(); update(); refreshStatus(); showView('calc'); $('bidName').focus();
+  resetBid(); showView('calc'); $('bidName').focus();
 }
 
 // ===== Views =====
@@ -1505,9 +1531,9 @@ function quoteBuild(job){
 function quoteModel(){
   const b=quoteBuild($('qJob').value.trim()); if(!b) return null;
   const v=function(id){ return $(id).value.trim(); };
-  const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30)));
+  const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30))), dep=clamp(num($('qDep').value)||0,0,100);
   const d=new Date(), until=new Date(d.getTime()+days*864e5), f={month:'long',day:'numeric',year:'numeric'};
-  return Object.assign(b,{biz:v('qBiz'),contact:v('qContact'),customer:v('qCust'),job:v('qJob')||'Quote',notes:$('qNotes').value.trim(),show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
+  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),customer:v('qCust'),job:v('qJob')||'Quote',notes:$('qNotes').value.trim(),show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
 }
 function quoteHTML(q){
   const row=function(d,qty,pr){ return '<tr><td>'+esc(d)+'</td><td class="r">'+esc(qty)+'</td>'+(q.show?'<td class="r">'+(pr===null?'':usd2.format(pr))+'</td>':'')+'</tr>'; };
@@ -1518,6 +1544,7 @@ function quoteHTML(q){
   if(q.co>0) h+=row('Approved change orders','',q.co);
   if(q.allow>0) h+=row('Allowance for items you choose','',q.allow);
   h+='</tbody></table><div class="qtotal"><span>Total</span><span>'+usd2.format(q.total)+'</span></div>';
+  if(q.dep>0) h+='<div class="qdep"><span>Deposit due to schedule the work ('+q.dep+'%)</span><span>'+usd2.format(q.depAmt)+'</span></div><div class="qdep"><span>Balance due on completion</span><span>'+usd2.format(round2(q.total-q.depAmt))+'</span></div>';
   if(q.notes) h+='<p class="qnote">'+esc(q.notes)+'</p>';
   return h+'<p class="qvalid">This quote is valid until '+esc(q.until)+'.</p></div>';
 }
@@ -1527,6 +1554,7 @@ function quoteText(q){
   if(q.co>0) L.push('- Approved change orders'+(q.show?': '+usd2.format(q.co):''));
   if(q.allow>0) L.push('- Allowance for items you choose'+(q.show?': '+usd2.format(q.allow):''));
   L.push('','Total: '+usd2.format(q.total));
+  if(q.dep>0) L.push('Deposit due to schedule the work ('+q.dep+'%): '+usd2.format(q.depAmt),'Balance due on completion: '+usd2.format(round2(q.total-q.depAmt)));
   if(q.notes) L.push('',q.notes);
   L.push('','Valid until '+q.until+'.');
   return L.join('\n');

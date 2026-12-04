@@ -33,6 +33,8 @@ function verdict(margin){
 }
 
 // ---- shared helpers ----
+// Price from cost: target margin (profit as % of price) or target markup (% added to cost)
+function upOf(c,p){ const x=gv(p,'margin',15); return p.pm==='markup'?c*(1+clamp(x,0,300)/100):c/(1-clamp(x,0,90)/100); }
 function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
@@ -61,9 +63,10 @@ function computeSupplies(rows,p){
   let rev=0,cost=0,priced=0,missing=0; const lines=[];
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const q=num(r.qty), c=num(r.cost);
     if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
-    const sugg=round2(c/(1-m));
+    const sugg=round2(upOf(c,p));
     const b=num(r.bid), price=b!==null?b:sugg;
     lines.push({ok:true,sugg:sugg,rev:q*price,cost:q*c,total:q*price-q*c});
     rev+=q*price; cost+=q*c; priced++;
@@ -84,18 +87,19 @@ function computeLabor(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100, fr=gv(p,'fringe',0)/100, hw=gv(p,'hw',0), oh=gv(p,'oh',0)/100;
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
     if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
-    const sugg=round2(perHr/(1-m));
+    const sugg=round2(upOf(perHr,p));
     const rt=num(r.rate), price=rt!==null?rt:sugg;
     hours+=h; wages+=wd; fringe+=f; hwTot+=hwc; ohTot+=o; laborRev+=h*price; priced++;
     lines.push({ok:true,sugg:sugg,rev:h*price,cost:wd+f+hwc+o,total:h*price,hours:h,wage:w});
   }
   const odc=gv(p,'odc',0), subs=gv(p,'subs',0);
   const any=priced>0||odc>0||subs>0;
-  const pass=(odc+subs)/(1-m);
+  const pass=upOf(odc+subs,p);
   const ovr=num(p.override);
   const rev=!any?0:(ovr!==null&&ovr>0?ovr:laborRev+pass);
   const cashCosts=wages+fringe+hwTot+odc+subs;
@@ -108,17 +112,18 @@ function computeLabor(rows,p){
     {label:'Financing while you wait',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
   ],cashCosts,any,priced,missing,lines,{hours:hours});
   out.subPct=rev>0?subs/rev*100:0;
-  out.avgRate=hours>0&&rev>0?(rev-(odc+subs)/(1-m))/hours:null;
+  out.avgRate=hours>0&&rev>0?(rev-upOf(odc+subs,p))/hours:null;
   return out;
 }
 
 // ---- 3. Construction and trades: cost build-up with markup ----
-const CONS_CATS=['Materials','Labor','Equipment','Subcontractor','Other'];
+const CONS_CATS=['Materials','Labor','Equipment','Subcontractor','Permits and fees','Other'];
 function computeConstruction(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
-  const by={Materials:0,Labor:0,Equipment:0,Subcontractor:0,Other:0};
+  const by={Materials:0,Labor:0,Equipment:0,Subcontractor:0,'Permits and fees':0,Other:0};
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const q=num(r.qty), c=num(r.cost);
     if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
@@ -126,10 +131,11 @@ function computeConstruction(rows,p){
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});
   }
   const burden=by.Labor*gv(p,'burden',0)/100;
-  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other+burden;
+  const waste=by.Materials*gv(p,'waste',0)/100, salesTax=(by.Materials+waste)*gv(p,'tax',0)/100;
+  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by['Permits and fees']+by.Other+burden+waste+salesTax;
   const cont=direct*gv(p,'contPct',0)/100;
   const ohAmt=(direct+cont)*gv(p,'ohPct',0)/100;
-  const sugg=direct>0?(direct+cont+ohAmt)/(1-m):0;
+  const sugg=direct>0?upOf(direct+cont+ohAmt,p):0;
   const ovr=num(p.override);
   const rev=direct>0?(ovr!==null&&ovr>0?ovr:sugg):0;
   const apr=gv(p,'apr',0)/100;
@@ -137,8 +143,8 @@ function computeConstruction(rows,p){
   const bond=rev*gv(p,'bond',0)/100;
   const fixed=direct>0?gv(p,'fixed',0):0;
   const out=finish('construction',p,rev,[
-    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
-    {label:'Subcontractors',amt:by.Subcontractor},{label:'Other direct',amt:by.Other},
+    {label:'Materials',amt:by.Materials},{label:'Material waste',amt:waste},{label:'Sales tax on materials',amt:salesTax},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
+    {label:'Subcontractors',amt:by.Subcontractor},{label:'Permits and fees',amt:by['Permits and fees']},{label:'Other direct',amt:by.Other},
     {label:'Contingency',amt:cont},{label:'Overhead',amt:ohAmt},
     {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
   ],direct,direct>0,priced,missing,lines,{suggRev:sugg,mats:by.Materials});
@@ -153,11 +159,12 @@ function computeFreight(rows,p){
   const mpg=gv(p,'mpg',6.5), fuelPpm=mpg>0?gv(p,'fuel',0)/mpg:0, drv=gv(p,'driver',0), mnt=gv(p,'maint',0), dead=gv(p,'dead',0)/100;
   let rev=0,fuel=0,driver=0,maint=0,extra=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
+    if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
     const t=num(r.trips), mi=num(r.miles);
     if(t===null||mi===null||!(t>0)||!(mi>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const all=mi*(1+dead), ex=num(r.extra)||0;
     const costTrip=all*(fuelPpm+drv+mnt)+ex;
-    const sugg=round2(costTrip/(1-m));
+    const sugg=round2(upOf(costTrip,p));
     const pr=num(r.price), price=pr!==null?pr:sugg;
     fuel+=t*all*fuelPpm; driver+=t*all*drv; maint+=t*all*mnt; extra+=t*ex; rev+=t*price; priced++;
     lines.push({ok:true,sugg:sugg,rev:t*price,cost:t*costTrip,total:t*price-t*costTrip});

@@ -292,8 +292,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .qdoc td{padding:7px 4px;border-bottom:1px solid #e5e5e5;vertical-align:top}
 .qdoc .r{text-align:right;white-space:nowrap}
 .qdoc .qtotal{display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:2px solid #111;margin-top:10px;padding-top:10px}
+.qdoc .qdep{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
 .qdoc .qnote{font-size:13px;color:#333;margin:16px 0 4px;white-space:pre-wrap}.qdoc .qvalid{font-size:12px;color:#555;margin:0}
 #quotePrint{display:none}
+tr.off .in{opacity:.4;text-decoration:line-through}
+tr.off .gross{opacity:.4}
+td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
 @media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
 /* ---- landing (black and white) ---- */
@@ -602,6 +606,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <h2>Before you start</h2>
         <div class="l-faq" style="margin-top:36px">
           <details><summary>Which kinds of work does it cover?</summary><p>Government and private jobs alike: supplies and printing, labor and services (cleaning, staffing, IT, engineering, consulting), construction and trades (general contractors, subcontractors, remodelers), and freight and logistics. Each has its own cost model. If your work does not fit one, tell us what you bid on.</p></details>
+          <details><summary>Every job is different. How flexible is it?</summary><p>Price by target margin or target markup. Add any cost line you need, including permits and fees. Add material waste and sales tax, labor burden, a contingency and overhead. Leave optional add-ons out of the total with one tick, add approved change orders and allowances, and set a deposit on the customer quote.</p></details>
           <details><summary>Does it submit bids for me?</summary><p>For government bids, no: it tells you whether a bid is worth your time and flags rule problems, and you submit through the buyer's own process. For private customers, it builds a professional quote you can email or text from your own account, or print as a PDF. The quote shows the scope and the price only. Your costs and profit stay private.</p></details>
           <details><summary>Where are my saved bids kept?</summary><p>In your own browser, on your device. You can export a backup file at any time and import it on another computer.</p></details>
           <details><summary>Do you keep my screenshots?</summary><p>No. A screenshot is sent to be read, the items come back, and Bid Margin Scout does not store the image.</p></details>
