@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* See DESIGN.md. Black and white. One grotesk, mono for figures, hairlines, no decoration.
    The only color is meaning: the verdict stamp and the rule-check pills. */
@@ -294,6 +294,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .qdoc .qtotal{display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:2px solid #111;margin-top:10px;padding-top:10px}
 .qdoc .qdep{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
 .qdoc .qnote{font-size:13px;color:#333;margin:16px 0 4px;white-space:pre-wrap}.qdoc .qvalid{font-size:12px;color:#555;margin:0}
+.qdoc table{display:table;width:100%}.qdoc thead{display:table-header-group}.qdoc tbody{display:table-row-group}.qdoc tr{display:table-row;border:0;background:none;padding:0;box-shadow:none}.qdoc td,.qdoc th{display:table-cell;border-left:0}.qdoc td::before{content:none}
 #quotePrint{display:none}
 tr.off .in{opacity:.4;text-decoration:line-through}
 tr.off .gross{opacity:.4}
@@ -442,6 +443,94 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .l-type li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--ink);border-radius:50%;margin-right:10px;vertical-align:middle}
 @media (max-width:1000px){ .l-types{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .l-types{grid-template-columns:minmax(0,1fr)} }
+
+/* ---- landing redesign: industrial slate + safety orange (UI UX Pro Max: Minimalism/Swiss, hero-centric, trust) ---- */
+.l{--bg:#F8FAFC;--surface:#FFFFFF;--field:#F1F5F9;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--line2:#CBD5E1;--band:#0B1220;--band-ink:#F8FAFC;--accent:#EA580C;--accent-ink:#0B1220;--accent-text:#C2410C;
+  --good:#15803d;--good-bg:#e7f5ec;--warn:#92580a;--warn-bg:#fbf0d9;--bad:#b42318;--bad-bg:#fbe8e6;--info:#3f3f46;--info-bg:#f4f4f5;
+  font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;color-scheme:light}
+.l h1,.l h2,.l h3,.l-brand,.l-btn,.l-kicker,.l-proof b,.l-trustrow b{font-family:"Lexend",system-ui,sans-serif}
+.l-btn-primary,.l-btn-light{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 20px -10px rgba(234,88,12,.7)}
+.l-btn-primary:hover,.l-btn-light:hover{filter:brightness(1.08)}
+.l-btn{border-radius:8px}
+.l a:focus-visible,.l button:focus-visible,.l input:focus-visible,.l summary:focus-visible{outline:3px solid #EA580C;outline-offset:2px}
+.l-brand svg rect{fill:var(--accent)} .l-brand svg path{stroke:#0B1220}
+.l-kicker{color:var(--accent-text)}
+.l-eyebrow{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25)}
+.l-eyebrow::before{background:var(--accent)}
+/* hero */
+.l-hero{position:relative;overflow:hidden;background:#0B1220;color:#F8FAFC;border-bottom:0;padding:64px 0 96px;
+  --ink:#F8FAFC;--muted:#CBD5E1;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.3);--bg:#0B1220;
+  background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px),radial-gradient(900px 420px at 85% 0%,rgba(234,88,12,.28),transparent 60%);
+  background-size:40px 40px,40px 40px,auto}
+.l-hero .l-btn-quiet{color:#F8FAFC;border-color:rgba(255,255,255,.4)}
+.l-hero .l-btn-quiet:hover{background:rgba(255,255,255,.08)}
+.l-hero h1{font-weight:700;letter-spacing:-.035em;line-height:1.02;font-size:clamp(40px,5.6vw,72px)}
+.l-hero h1 .hl{color:#FDBA74}
+.l-hero .l-sub b,.l-hero .l-fine strong{color:#fff}
+.l-hero .l-proof b{color:#FDBA74;font-family:var(--mono)}
+.l-bp{position:absolute;right:-30px;bottom:-24px;width:min(620px,60vw);color:rgba(148,163,184,.28);pointer-events:none}
+.l-bp svg{width:100%;height:auto;display:block}
+.l-herogrid{position:relative;z-index:1}
+.l-duo{display:flex;flex-direction:column;gap:0;color:#0F172A;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--line2:#CBD5E1;--bg:#FFFFFF}
+.l-qwrap{position:relative;width:90%;align-self:flex-end;transform:rotate(1.4deg)}
+.l-qcard{box-shadow:0 30px 60px -26px rgba(0,0,0,.65);padding:22px;border-radius:10px}
+.l-qcard .qbiz{font-size:17px}.l-qcard h3{font-size:16px;margin:6px 0 8px}.l-qcard table{font-size:13px}.l-qcard .qtotal{font-size:16px}
+.l-tag{position:absolute;top:-12px;left:14px;z-index:2;font:600 12px/1 "Lexend",sans-serif;letter-spacing:.03em;padding:6px 10px;border-radius:999px;background:var(--accent);color:#0B1220}
+.l-frame-you{width:92%;margin-top:-6px;position:relative;z-index:2;border-color:#CBD5E1;box-shadow:0 30px 70px -24px rgba(0,0,0,.75)}
+.l-frame-bar{background:#0F172A;color:#F8FAFC}
+.l-frame-bar span{color:#FDBA74;opacity:1}
+.l-frame-you .l-frame-body{padding:16px 18px 18px;gap:10px}
+.l-frame-you .big{align-items:flex-start}
+.l-stampside .stamp{transform:rotate(-4deg);font-size:15px;padding:6px 10px}
+.l-frame-you .big .v{color:#15803d}
+/* trust strip */
+.l-trust{padding:0;background:var(--surface);border-bottom:1px solid var(--line)}
+.l-trustrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.l-trustrow>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:2px;align-items:center;padding:22px 18px;border-right:1px solid var(--line)}
+.l-trustrow>div:last-child{border-right:0}
+.l-trustrow svg{grid-row:1/3;color:var(--accent-text)}
+.l-trustrow b{font-size:15px;font-weight:600}
+.l-trustrow span{font-size:14px;color:var(--muted);line-height:1.3}
+/* who + features */
+.l-sec h2{font-family:"Lexend",sans-serif;font-weight:700;letter-spacing:-.03em}
+.l-who,.l-feat{display:grid;gap:18px}
+.l-who{grid-template-columns:repeat(4,minmax(0,1fr))}
+.l-feat{grid-template-columns:repeat(3,minmax(0,1fr))}
+.l-who article,.l-feat article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.l-sec.l-alt .l-feat article{background:var(--bg)}
+.l-who h3,.l-feat h3{margin:6px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.l-who p,.l-feat p{margin:0;color:var(--muted);font-size:16px;line-height:1.5}
+.l-icon{width:46px;height:46px;border-radius:12px;background:#FFEDD5;color:#9A3412;display:grid;place-items:center}
+@media (prefers-reduced-motion: no-preference){
+  .l-who article,.l-feat article,.l-type{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+  .l-who article:hover,.l-feat article:hover,.l-type:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(15,23,42,.35);border-color:#FDBA74}
+}
+/* existing sections: recolor */
+.l-type{border-top:3px solid var(--accent)}
+.l-cost .amt{color:var(--accent-text)}
+.l-n{background:var(--accent);color:#0B1220}
+.l-list li::before{background-color:var(--accent)}
+.l-type li::before{background:var(--accent)}
+.l-cmp td.b{box-shadow:inset 3px 0 0 var(--accent)}
+.l-dark{background:#0B1220;background-image:radial-gradient(700px 320px at 10% 0%,rgba(234,88,12,.2),transparent 60%)}
+.l-foot{background:#080D18}
+.l-toast{background:#0F172A}
+/* mobile sticky CTA */
+.l-sticky{display:none}
+@media (max-width:900px){
+  .l-hero{padding:36px 0 56px}
+  .l-bp{opacity:.6;width:90vw}
+  .l-trustrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .l-trustrow>div:nth-child(2){border-right:0}.l-trustrow>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .l-who{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .l-feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .l-qwrap{width:96%} .l-frame-you{width:100%}
+  .l-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,18,32,.96);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.14)}
+  .l-sticky .l-btn{flex:1}
+  .l-sticky span{color:#CBD5E1;font-size:13px;white-space:nowrap}
+  .l-foot{padding-bottom:96px}
+}
+@media (max-width:560px){ .l-who,.l-feat{grid-template-columns:minmax(0,1fr)} .l-sticky span{display:none} }
 </style>
 </head>
 <body>
@@ -450,45 +539,103 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
   <header class="l-nav">
     <div class="l-wrap l-navin">
       <a class="l-brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</a>
-      <nav class="l-links" aria-label="Page sections"><a href="#types">Bid types</a><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#compare">Compare bids</a><a href="#price">Price</a></nav>
+      <nav class="l-links" aria-label="Page sections"><a href="#who">Who it is for</a><a href="#features">Features</a><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#price">Price</a></nav>
       <div class="l-navact"><a class="l-signin" href="#signin">Sign in</a><button class="l-btn l-btn-primary" type="button" data-buy>Start 7-day free trial</button></div>
     </div>
   </header>
   <main>
     <section class="l-hero" id="top">
+      <div class="l-bp" aria-hidden="true">
+        <svg viewBox="0 0 520 360" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 300h440"/><path d="M90 300V170l170-110 170 110v130"/><path d="M90 170h340"/><rect x="225" y="215" width="70" height="85"/><rect x="130" y="205" width="55" height="48"/><rect x="335" y="205" width="55" height="48"/><path d="M90 330h340M90 322v16M430 322v16"/><path d="M470 60v240M462 60h16M462 300h16"/><path d="M130 205v48M185 205v48M130 229h55"/><path d="M335 229h55"/><text x="238" y="346" fill="currentColor" stroke="none" font-size="12" font-family="DM Mono,monospace">34'-0"</text><text x="478" y="186" fill="currentColor" stroke="none" font-size="12" font-family="DM Mono,monospace">22'-6"</text></svg>
+      </div>
       <div class="l-wrap l-herogrid">
         <div>
           <p class="l-eyebrow" data-e>For contractors, trades and small businesses bidding on any job</p>
-          <h1 data-e>Know if a bid makes money before you submit it.</h1>
-          <p class="l-sub" data-e>Government contracts, commercial builds or a homeowner's remodel: enter your costs and see your <b>real profit</b> after labor, overhead, financing, bonds and fixed costs. Then send the customer a clean, professional quote that shows the price and the scope, never your costs or your profit. Bidding public work? It also checks the subcontracting rules.</p>
+          <h1 data-e>Win the job.<br><span class="hl">Keep the profit.</span></h1>
+          <p class="l-sub" data-e>Most contractors have won a bid that quietly lost money. Enter your costs and see your <b>real profit</b> in about a minute, after labor, overhead, taxes, change orders and financing. Then send the customer a clean quote that shows the price and nothing else.</p>
           <div class="l-actions" data-e>
             <button class="l-btn l-btn-primary l-btn-lg" type="button" data-buy>Start 7-day free trial</button>
             <a class="l-btn l-btn-quiet l-btn-lg" href="#how">See how it works</a>
           </div>
           <p class="l-fine" data-e><strong>7 days free, then $20 a month, taxes included.</strong> Secure checkout by Stripe. Cancel any time before the trial ends and you pay nothing.</p>
           <ul class="l-proof" data-e>
-            <li><b>1 min</b>from screenshot to verdict</li>
+            <li><b>1 min</b>from costs to verdict</li>
             <li><b>Any</b>job: public or private</li>
-            <li><b>Send</b>a pro quote by email or text</li>
+            <li><b>Pro</b>quote by email or text</li>
           </ul>
         </div>
-        <div class="l-frame" data-e>
-          <div class="l-frame-bar"><b>Bid sheet</b><span>School district office supplies</span></div>
-          <div class="l-frame-body">
-            <div class="stampbox"><div class="stamp good">Worth bidding</div></div>
-            <div class="big"><div><div class="k">Your profit</div><div class="v">$2,979</div></div><div><div class="k" style="text-align:right">Margin</div><div class="m">11.5%</div></div></div>
-            <div class="ledger">
-              <div><span>Bid total</span><i></i><span>$25,843</span></div>
-              <div><span>Goods</span><i></i><span>− $21,965</span></div>
-              <div><span>Freight and handling</span><i></i><span>− $659</span></div>
-              <div><span>Financing while you wait</span><i></i><span>− $90</span></div>
-              <div><span>Fixed costs</span><i></i><span>− $150</span></div>
-              <div class="total"><span>Profit</span><i></i><span>$2,979</span></div>
+        <div class="l-duo" data-e>
+          <div class="l-qwrap">
+            <span class="l-tag l-tag-lt">What your customer gets</span>
+            <div class="qdoc l-qcard">
+              <div class="qhead"><div><div class="qbiz">Your Company Name</div><div class="qsub">555 123 4567</div></div><div class="qmeta"><b>QUOTE</b><br>Sample</div></div>
+              <h3>Kitchen remodel</h3>
+              <table><thead><tr><th>Description</th><th class="r">Price</th></tr></thead><tbody>
+                <tr><td>Cabinets and countertops</td><td class="r">$7,900.00</td></tr>
+                <tr><td>Demolition and install labor</td><td class="r">$6,250.00</td></tr>
+                <tr><td>Plumbing and electrical</td><td class="r">$2,300.00</td></tr>
+                <tr><td>Permits and cleanup</td><td class="r">$2,000.00</td></tr>
+              </tbody></table>
+              <div class="qtotal"><span>Total</span><span>$18,450.00</span></div>
+            </div>
+          </div>
+          <div class="l-frame l-frame-you">
+            <div class="l-frame-bar"><b>Bid sheet</b><span>Only you see this</span></div>
+            <div class="l-frame-body">
+              <div class="big"><div><div class="k">Your profit</div><div class="v">$3,260</div></div><div class="l-stampside"><div class="stamp good">Worth bidding</div><div class="k" style="text-align:right;margin-top:6px">Margin <b class="m" style="font-size:20px">17.7%</b></div></div></div>
+              <div class="ledger">
+                <div><span>Bid total</span><i></i><span>$18,450</span></div>
+                <div><span>Materials</span><i></i><span>− $6,200</span></div>
+                <div><span>Labor and burden</span><i></i><span>− $5,580</span></div>
+                <div><span>Subcontractors</span><i></i><span>− $1,800</span></div>
+                <div><span>Overhead, contingency</span><i></i><span>− $1,610</span></div>
+                <div class="total"><span>Profit</span><i></i><span>$3,260</span></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <section class="l-sec l-trust" aria-label="Why it is safe to try">
+      <div class="l-wrap l-trustrow">
+        <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>7 days free</b><span>Cancel before it ends and pay nothing</span></div>
+        <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.6-2.5 1.8-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/></svg><b>$20 a month</b><span>Taxes included, no add-on fees</span></div>
+        <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><b>Your numbers stay yours</b><span>Saved bids live in your own browser</span></div>
+        <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg><b>Customer-safe quotes</b><span>Price and scope only, never your costs</span></div>
+      </div>
+    </section>
+
+    <section class="l-sec" id="who">
+      <div class="l-wrap">
+        <p class="l-kicker">Built for people who bid</p>
+        <h2>Every job is different. Your profit check should not be.</h2>
+        <p class="l-lead">Whether you build, fix, haul or serve, the same question decides if you get ahead: after every cost, is this job worth it?</p>
+        <div class="l-who">
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg></span><h3>General contractors</h3><p>Roll up materials, crews, subs, contingency and overhead into one price you can defend.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 00-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 005.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><h3>Subcontractors and trades</h3><p>Electrical, plumbing, roofing, concrete: price by the hour or the job and keep your margin.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><h3>Remodelers and small builders</h3><p>Quote homeowners fast with allowances, change orders and a deposit built in.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg></span><h3>Government bidders</h3><p>Set-aside subcontracting limits, bond thresholds and wage minimums are checked for you.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="l-sec l-alt" id="features">
+      <div class="l-wrap">
+        <p class="l-kicker">What is inside</p>
+        <h2>The numbers real jobs need.</h2>
+        <p class="l-lead">Not a generic calculator. Every line below is something a contractor actually has to account for.</p>
+        <div class="l-feat">
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Margin or markup</h3><p>Price by either one and see the other beside it, plus your break-even price.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a3 3 0 000-6M21 20c0-2.6-1.5-4.8-3.5-5.6"/></svg></span><h3>Labor burden and overhead</h3><p>Payroll taxes, workers comp, overhead and contingency counted before profit.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></span><h3>Change orders and allowances</h3><p>Add approved extra work and customer-picked items without breaking your margin.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 15l3-3 2 2 4-5"/></svg></span><h3>Bid versus actual</h3><p>Enter what the job really cost and learn where your estimates run high or low.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Your price list</h3><p>Save the items and unit costs you reuse and drop them into any new bid.</p></article>
+          <article><span class="l-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span><h3>Send a professional quote</h3><p>Email it, text it or print a PDF. Sections, deposit and terms included.</p></article>
+        </div>
+      </div>
+    </section>
+
 
     <section class="l-sec l-alt" id="types">
       <div class="l-wrap">
@@ -629,8 +776,9 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
           <ul class="l-incl">
             <li>Screenshot reading, 150 scans a month</li>
             <li>All four bid types: supplies, labor, construction, freight</li>
-            <li>Save, edit and compare unlimited bids</li>
-            <li>Subcontracting and bond rule checks</li>
+            <li>Professional customer quotes by email, text or PDF</li>
+            <li>Save, edit and compare unlimited bids, plus your own price list</li>
+            <li>Subcontracting and bond rule checks for public work</li>
             <li>No add-on fees. Cancel from the billing page, any time</li>
           </ul>
           <button class="l-btn l-btn-light l-btn-lg" type="button" data-buy>Start 7-day free trial</button>
@@ -638,6 +786,7 @@ td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
       </div>
     </section>
   </main>
+  <div class="l-sticky"><button class="l-btn l-btn-primary" type="button" data-buy>Start 7-day free trial</button><span>Then $20 a month</span></div>
   <footer class="l-foot" id="signin">
     <div class="l-wrap l-footgrid">
       <div>

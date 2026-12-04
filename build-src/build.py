@@ -8,6 +8,7 @@ os.makedirs(A+'private',exist_ok=True)
 open(A+'private/app.html','w',encoding='utf-8').write(tool.replace('<!--PREVIEW-->',''))
 
 head=tool[:tool.index('</style>')]+lcss+'</style>\n</head>\n<body>\n'
+head=head.replace('&family=Host+Grotesk','&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Host+Grotesk',1)
 land_js='''<script>
 const $=function(id){ return document.getElementById(id); };
 function toast(t){ const el=$('buyMsg'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },6000); }
