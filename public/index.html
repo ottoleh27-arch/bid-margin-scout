@@ -14,33 +14,33 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* See DESIGN.md. Black and white. One grotesk, mono for figures, hairlines, no decoration.
    The only color is meaning: the verdict stamp and the rule-check pills. */
 :root{
-  --bg:#fafafa; --surface:#ffffff; --field:#f4f4f5; --ink:#09090b; --muted:#5b5b63; --line:#e4e4e7; --line2:#d4d4d8;
-  --accent:#09090b; --accent-ink:#ffffff;
+  --bg:#f8fafc; --surface:#ffffff; --field:#f1f5f9; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --line2:#cbd5e1;
+  --accent:#ea580c; --accent-ink:#0b1220; --accent-text:#c2410c;
   --good:#15803d; --good-bg:#e7f5ec; --warn:#92580a; --warn-bg:#fbf0d9; --bad:#b42318; --bad-bg:#fbe8e6; --info:#3f3f46; --info-bg:#f4f4f5;
-  --display:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --body:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
-  --band:#09090b; --band-ink:#fafafa;
+  --band:#0b1220; --band-ink:#f8fafc;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#09090b; --surface:#111113; --field:#0c0c0e; --ink:#fafafa; --muted:#a1a1aa; --line:#27272a; --line2:#3f3f46;
-    --accent:#fafafa; --accent-ink:#09090b;
+    --bg:#0b1220; --surface:#111a2e; --field:#0d1526; --ink:#f8fafc; --muted:#94a3b8; --line:#1e293b; --line2:#334155;
+    --accent:#f97316; --accent-ink:#0b1220; --accent-text:#fdba74;
     --good:#4ade80; --good-bg:#0f2a19; --warn:#fbbf24; --warn-bg:#2d2208; --bad:#f87171; --bad-bg:#341412; --info:#d4d4d8; --info-bg:#18181b;
-    color-scheme:dark; --band:#111113; --band-ink:#fafafa;
+    color-scheme:dark; --band:#0b1220; --band-ink:#f8fafc;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#09090b; --surface:#111113; --field:#0c0c0e; --ink:#fafafa; --muted:#a1a1aa; --line:#27272a; --line2:#3f3f46;
-  --accent:#fafafa; --accent-ink:#09090b;
+  --bg:#0b1220; --surface:#111a2e; --field:#0d1526; --ink:#f8fafc; --muted:#94a3b8; --line:#1e293b; --line2:#334155;
+  --accent:#f97316; --accent-ink:#0b1220; --accent-text:#fdba74;
   --good:#4ade80; --good-bg:#0f2a19; --warn:#fbbf24; --warn-bg:#2d2208; --bad:#f87171; --bad-bg:#341412; --info:#d4d4d8; --info-bg:#18181b;
-  color-scheme:dark; --band:#111113; --band-ink:#fafafa;
+  color-scheme:dark; --band:#0b1220; --band-ink:#f8fafc;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -301,6 +301,36 @@ tr.off .gross{opacity:.4}
 td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
 @media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
+
+/* ---- app theme: industrial slate + safety orange (matches the public site) ---- */
+html,body{overflow-x:clip}
+h1,h2,h3,.brand,.tab,.mbtn b,button.primary,.sheet-head h2,.no,.stamp{font-family:var(--display)}
+h1{font-weight:700;letter-spacing:-.03em}
+.topbar{position:relative;isolation:isolate;background:transparent;color:#f8fafc;border-bottom:0;padding:16px 0;margin-bottom:28px}
+.topbar::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background-color:#0b1220;background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px),radial-gradient(700px 200px at 85% 0%,rgba(234,88,12,.3),transparent 70%);background-size:32px 32px,32px 32px,auto;border-bottom:3px solid var(--accent)}
+.topbar .brand{color:#f8fafc}
+.brand svg rect{fill:var(--accent)} .brand svg path{stroke:#0b1220}
+.topbar .tab{color:#cbd5e1}
+.topbar .tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.topbar .tab[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 -2px 0 var(--accent)}
+.topbar .count{background:rgba(255,255,255,.14);color:#fff}
+.topbar .ghost{color:#f8fafc;border-color:rgba(255,255,255,.35);background:transparent}
+.topbar .ghost:hover{background:rgba(255,255,255,.1)}
+.topbar .pill.good{background:rgba(74,222,128,.16);color:#86efac}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.no{background:var(--accent);color:var(--accent-ink)}
+.mbtn[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mbtn[aria-checked="true"] span{color:var(--accent-ink);opacity:.85}
+.mbtn:hover{border-color:var(--accent)}
+.sheet{border-top:3px solid var(--accent)}
+.sheet-head{background:#0f172a;color:#f8fafc}
+.sheet-head h2{color:#f8fafc} .sheet-head .hint{color:#fdba74;opacity:1}
+.banner{border-left:3px solid var(--accent)}
+.card{border-radius:10px}
+.bar{background:#0b1220 !important;color:#f8fafc !important}
+.bar a{color:#fdba74 !important}
+dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
+.l-eyebrow{margin-bottom:22px}
 /* ---- landing (black and white) ---- */
 .l{color:var(--ink)}
 .l-wrap{max-width:1120px;margin:0 auto;padding:0 24px}
