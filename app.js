@@ -201,7 +201,12 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   app.post('/api/portal', needStripe, wrap(async (req, res) => {
     const s = session(req);
     if (!s) return res.status(401).json({ error: 'No active session.' });
-    const out = await stripe.billingPortal.sessions.create({ customer: s.cid, return_url: baseFor(req) });
+    let out;
+    try { out = await stripe.billingPortal.sessions.create({ customer: s.cid, return_url: baseFor(req) }); }
+    catch (e) {
+      if (e && (e.code === 'resource_missing' || /No such customer/i.test(e.message || ''))) return res.status(401).json({ error: 'No active session.' });
+      throw e;
+    }
     res.json({ url: out.url });
   }));
 
