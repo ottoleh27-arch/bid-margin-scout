@@ -37,6 +37,10 @@ function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
 function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,extra){
+  // change orders and allowances apply to every bid type
+  const coAmt=priced?gv(p,'coAmt',0):0, coCost=priced?gv(p,'coCost',0):0, allow=priced?gv(p,'allow',0):0;
+  rev=rev+coAmt+allow;
+  items=items.concat([{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;
@@ -47,7 +51,7 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
     if(model==='supplies') cash=(gap>0?cashCosts:0)+fixed;
     else cash=Math.min(cashCosts,cashCosts/monthsOf(p)*(gap/30))+fixed;
   }
-  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
+  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
   if(extra) for(const k in extra) out[k]=extra[k];
   return out;
 }
@@ -121,7 +125,8 @@ function computeConstruction(rows,p){
     by[cat]+=q*c; priced++;
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});
   }
-  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other;
+  const burden=by.Labor*gv(p,'burden',0)/100;
+  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other+burden;
   const cont=direct*gv(p,'contPct',0)/100;
   const ohAmt=(direct+cont)*gv(p,'ohPct',0)/100;
   const sugg=direct>0?(direct+cont+ohAmt)/(1-m):0;
@@ -132,7 +137,7 @@ function computeConstruction(rows,p){
   const bond=rev*gv(p,'bond',0)/100;
   const fixed=direct>0?gv(p,'fixed',0):0;
   const out=finish('construction',p,rev,[
-    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Equipment',amt:by.Equipment},
+    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
     {label:'Subcontractors',amt:by.Subcontractor},{label:'Other direct',amt:by.Other},
     {label:'Contingency',amt:cont},{label:'Overhead',amt:ohAmt},
     {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
@@ -186,6 +191,12 @@ function checkRules(model,p,N,rows){
   const out={sub:null,bond:null,extra:[]};
   const type=ruleType(model,p), isCons=model==='construction';
   const rev=N?N.rev:0;
+  if(p.buyer==='private'){
+    out.sub={level:'info',text:'Private job: no government subcontracting caps apply. Your contract with the customer decides who may do what.'};
+    if(isCons) out.bond={level:'info',text:'Get a signed contract and a deposit before you order materials. Check your state licensing, permit and lien-waiver rules.'};
+    out.extra.push({level:'info',text:'Put every change order in writing and get it signed before you do the extra work.'});
+    return out;
+  }
   if(p.buyer==='local'){
     out.sub={level:'info',text:'State, county and city rules vary. Read the solicitation for any limit on subcontracting or any required self-performance.'};
     if(isCons) out.bond={level:'info',text:'Many states require bid, performance and payment bonds on public construction. Check the threshold in the solicitation.'};

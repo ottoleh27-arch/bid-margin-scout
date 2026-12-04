@@ -326,3 +326,26 @@ test('robots and sitemap', async () => {
   assert.match(x, /<loc>.*\/terms<\/loc>/);
   server.close();
 });
+
+test('construction: labor burden, change orders and allowances change price and cost', () => {
+  const C = loadCore();
+  const rows = [{ desc: 'Crew', cat: 'Labor', qty: 100, unit: 'HR', cost: 50 }];
+  const a = C.computeBid('construction', rows, { ...baseP, apr: 0, contPct: 0, ohPct: 0, burden: 0, fixed: 0 });
+  const b = C.computeBid('construction', rows, { ...baseP, apr: 0, contPct: 0, ohPct: 0, burden: 20, fixed: 0, coAmt: 1000, coCost: 600, allow: 500 });
+  assert.ok(Math.abs(b.rev - (a.rev * 1.2 + 1500)) < 1, 'rev ' + b.rev);
+  assert.ok(Math.abs(b.cost - (5000 * 1.2 + 600 + 500)) < 1, 'cost ' + b.cost);
+  assert.ok(Math.abs(b.markup - b.profit / b.cost) < 1e-9);
+  assert.ok(Math.abs(b.breakEven - b.cost) < 1e-9);
+});
+
+test('private jobs get no government subcontracting or set-aside checks', () => {
+  const C = loadCore();
+  const rows = [{ desc: 'Sub', cat: 'Subcontractor', qty: 1, unit: 'LS', cost: 90000 }];
+  const p = { ...baseP, buyer: 'private', setAside: true, ctype: 'specialty', contPct: 0, ohPct: 0 };
+  const N = C.computeBid('construction', rows, p);
+  const ck = C.checkRules('construction', p, N, rows);
+  assert.equal(ck.sub.level, 'info');
+  assert.ok(!/cap|limit/i.test(ck.bond.text));
+  const gov = C.checkRules('construction', { ...p, buyer: 'federal' }, N, rows);
+  assert.equal(gov.sub.level, 'bad');
+});

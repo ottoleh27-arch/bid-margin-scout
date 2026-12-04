@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bid Margin Scout: Know your profit before you bid on government work</title>
-<meta name="description" content="Bid Margin Scout shows your real profit and margin on government bids for supplies, labor, construction and freight, and checks subcontracting and bond rules. 7-day free trial.">
+<title>Bid Margin Scout: Know your profit before you bid, then send a pro quote</title>
+<meta name="description" content="Bid Margin Scout shows your real profit and margin on government and private bids for supplies, labor, construction and freight, checks public-work rules, and sends customers a professional quote. 7-day free trial.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bid Margin Scout">
-<meta property="og:title" content="Know if a government bid makes money before you submit it">
+<meta property="og:title" content="Know if a bid makes money before you submit it, then send a pro quote">
 <meta property="og:description" content="Enter your costs or drop in a screenshot. See real profit, margin and rule checks. 7 days free, then $20 a month.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2309090b'/%3E%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -269,6 +269,33 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   td.x{position:absolute;top:8px;right:8px}
   td.x::before{display:none}
 }
+dialog{width:min(920px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.dlg-head h2{margin:0}
+.dlg-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
+.dlg-form .field{margin-bottom:10px}
+.dlg-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:60vh}
+.dlg-acts{margin-top:14px;flex-wrap:wrap}
+@media(max-width:720px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none}}
+.qdoc{background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:28px;border-radius:6px;line-height:1.45}
+.qdoc .qhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
+.qdoc .qbiz{font-size:20px;font-weight:700}.qdoc .qsub{font-size:13px;color:#444}
+.qdoc .qmeta{text-align:right;font-size:13px;color:#444}.qdoc .qmeta b{font-size:18px;letter-spacing:.08em;color:#111}
+.qdoc .qfor{font-size:14px;margin-bottom:6px}.qdoc .qfor span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#666}
+.qdoc h3{font-size:17px;margin:10px 0 12px}
+.qdoc{box-sizing:border-box;max-width:100%}
+.qdoc table{width:100%;min-width:0;border-collapse:collapse;font-size:14px;table-layout:auto}
+.qdoc th,.qdoc td{background:transparent;color:#111}
+.qdoc th{color:#666}
+.qdoc th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#666;border-bottom:1px solid #bbb;padding:6px 4px}
+.qdoc td{padding:7px 4px;border-bottom:1px solid #e5e5e5;vertical-align:top}
+.qdoc .r{text-align:right;white-space:nowrap}
+.qdoc .qtotal{display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:2px solid #111;margin-top:10px;padding-top:10px}
+.qdoc .qnote{font-size:13px;color:#333;margin:16px 0 4px;white-space:pre-wrap}.qdoc .qvalid{font-size:12px;color:#555;margin:0}
+#quotePrint{display:none}
+.act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
+@media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
 </style>
 </head>
 <body data-view="calc">
@@ -345,15 +372,15 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <div class="card-head"><span class="no">3</span><h2 id="h2s">Set up the bid</h2></div>
         <div class="grid">
           <div class="field"><label for="buyer">Who is buying</label>
-            <select id="buyer"><option value="federal">Federal agency</option><option value="local">State, county, city or school</option></select></div>
-          <div class="field check"><input type="checkbox" id="setAside"><label for="setAside">Small-business set-aside</label></div>
+            <select id="buyer"><option value="federal">Federal agency</option><option value="local">State, county, city or school</option><option value="private">Private customer (home or business)</option></select></div>
+          <div class="field check" id="setAsideBox"><input type="checkbox" id="setAside"><label for="setAside">Small-business set-aside</label></div>
           <span id="setupExtra" style="display:contents"></span>
         </div>
         <div class="field"><label for="margin">Target margin</label>
           <div class="rangewrap"><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-label="Target margin slider"><input type="number" id="margin" min="0" max="90" step="0.5" value="15"><span>%</span></div>
           <small id="marginNote">Used to price any row where your price is left blank.</small></div>
         <div class="field"><label for="bidNotes">Notes</label>
-          <textarea id="bidNotes" rows="3" maxlength="2000" placeholder="Solicitation number, due date, contact, what you want to remember" style="font-family:var(--body);font-size:14px"></textarea></div>
+          <textarea id="bidNotes" rows="3" maxlength="2000" placeholder="Solicitation or job number, due date, contact, what you want to remember" style="font-family:var(--body);font-size:14px"></textarea></div>
       </section>
 
       <section class="card" aria-labelledby="h3s">
@@ -392,7 +419,7 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
         <h2>Rule checks</h2>
         <ul class="flags" id="flags"></ul>
       </section>
-      <div class="btnrow"><button id="copyBtn" type="button">Copy bid summary</button><span id="copyMsg" class="hint" role="status"></span></div>
+      <div class="btnrow"><button id="quoteBtn" type="button" class="primary">Create customer quote</button><button id="copyBtn" type="button">Copy bid summary</button><span id="copyMsg" class="hint" role="status"></span></div>
       <textarea id="copybox" rows="8" readonly aria-label="Bid summary text"></textarea>
     </aside>
   </div>
@@ -440,6 +467,41 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
     <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
   </footer>
 </div>
+<dialog id="quoteDlg" aria-labelledby="qTitle">
+  <div class="dlg-head"><h2 id="qTitle">Customer quote</h2><button type="button" class="ghost" id="qClose">Close</button></div>
+  <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
+  <div class="dlg-grid">
+    <div class="dlg-form">
+      <div class="field"><label for="qBiz">Your business name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
+      <div class="field"><label for="qContact">Your phone or email</label><input type="text" id="qContact" maxlength="80"></div>
+      <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80"></div>
+      <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
+      <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
+      <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
+      <div class="field"><label for="qNotes">Terms and notes</label><textarea id="qNotes" rows="4" maxlength="800" style="font-family:var(--body);font-size:14px">A deposit may be required to schedule the work. Final price may change if the scope changes.</textarea></div>
+      <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
+    </div>
+    <div class="dlg-prev"><div id="qPreview"></div></div>
+  </div>
+  <div class="btnrow dlg-acts">
+    <button type="button" class="primary" id="qEmail">Email it</button>
+    <button type="button" id="qText">Text it</button>
+    <button type="button" id="qShare" hidden>Share</button>
+    <button type="button" id="qCopy">Copy text</button>
+    <button type="button" id="qPrint">Print or save PDF</button>
+    <span class="hint" id="qMsg" role="status"></span>
+  </div>
+  <p class="hint" style="margin:10px 0 0">Email and text open your own mail or messages app with the quote filled in. You press send.</p>
+</dialog>
+<dialog id="actualDlg" aria-labelledby="aTitle">
+  <div class="dlg-head"><h2 id="aTitle">Actual results</h2><button type="button" class="ghost" id="aClose">Close</button></div>
+  <p class="hint" id="aEst" style="margin:0 0 12px"></p>
+  <div class="field"><label for="aCost">What the job actually cost you ($)</label><input type="number" id="aCost" min="0" step="any" inputmode="decimal"></div>
+  <div class="field"><label for="aRev">What you were actually paid ($)</label><input type="number" id="aRev" min="0" step="any" inputmode="decimal"><small>Leave blank to use the estimated bid total.</small></div>
+  <p class="sub-note" id="aOut"></p>
+  <div class="btnrow dlg-acts"><button type="button" class="primary" id="aSave">Save actuals</button><button type="button" class="ghost" id="aClear">Remove actuals</button></div>
+</dialog>
+<div id="quotePrint" aria-hidden="true"></div>
 <div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result">See bid sheet</a></div>
 
 <script>
@@ -482,6 +544,10 @@ function gv(p,k,d){ const n=num(p[k]); return n===null?d:Math.max(0,n); }
 function gapDays(p){ return Math.max(0,gv(p,'govDays',45)-gv(p,'supDays',30)); }
 function monthsOf(p){ return Math.max(1,gv(p,'months',12)); }
 function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,extra){
+  // change orders and allowances apply to every bid type
+  const coAmt=priced?gv(p,'coAmt',0):0, coCost=priced?gv(p,'coCost',0):0, allow=priced?gv(p,'allow',0):0;
+  rev=rev+coAmt+allow;
+  items=items.concat([{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;
@@ -492,7 +558,7 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
     if(model==='supplies') cash=(gap>0?cashCosts:0)+fixed;
     else cash=Math.min(cashCosts,cashCosts/monthsOf(p)*(gap/30))+fixed;
   }
-  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
+  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
   if(extra) for(const k in extra) out[k]=extra[k];
   return out;
 }
@@ -566,7 +632,8 @@ function computeConstruction(rows,p){
     by[cat]+=q*c; priced++;
     lines.push({ok:true,sugg:null,cost:q*c,total:q*c});
   }
-  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other;
+  const burden=by.Labor*gv(p,'burden',0)/100;
+  const direct=by.Materials+by.Labor+by.Equipment+by.Subcontractor+by.Other+burden;
   const cont=direct*gv(p,'contPct',0)/100;
   const ohAmt=(direct+cont)*gv(p,'ohPct',0)/100;
   const sugg=direct>0?(direct+cont+ohAmt)/(1-m):0;
@@ -577,7 +644,7 @@ function computeConstruction(rows,p){
   const bond=rev*gv(p,'bond',0)/100;
   const fixed=direct>0?gv(p,'fixed',0):0;
   const out=finish('construction',p,rev,[
-    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Equipment',amt:by.Equipment},
+    {label:'Materials',amt:by.Materials},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
     {label:'Subcontractors',amt:by.Subcontractor},{label:'Other direct',amt:by.Other},
     {label:'Contingency',amt:cont},{label:'Overhead',amt:ohAmt},
     {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
@@ -631,6 +698,12 @@ function checkRules(model,p,N,rows){
   const out={sub:null,bond:null,extra:[]};
   const type=ruleType(model,p), isCons=model==='construction';
   const rev=N?N.rev:0;
+  if(p.buyer==='private'){
+    out.sub={level:'info',text:'Private job: no government subcontracting caps apply. Your contract with the customer decides who may do what.'};
+    if(isCons) out.bond={level:'info',text:'Get a signed contract and a deposit before you order materials. Check your state licensing, permit and lien-waiver rules.'};
+    out.extra.push({level:'info',text:'Put every change order in writing and get it signed before you do the extra work.'});
+    return out;
+  }
   if(p.buyer==='local'){
     out.sub={level:'info',text:'State, county and city rules vary. Read the solicitation for any limit on subcontracting or any required self-performance.'};
     if(isCons) out.bond={level:'info',text:'Many states require bid, performance and payment bonds on public construction. Check the threshold in the solicitation.'};
@@ -739,6 +812,7 @@ const FIELDS=[
   {g:'assume',id:'odc',m:['labor'],l:'Materials and other direct costs ($)',s:'Supplies, equipment, travel for the whole contract.',d:0,step:50},
   {g:'assume',id:'subs',m:['labor'],l:'Subcontractor cost ($)',s:'Work you pay other firms to do.',d:0,step:50},
   {g:'assume',id:'wdMin',m:['labor'],l:'Minimum wage from the wage determination ($/hr)',s:'Optional. Rows paid less than this are flagged.',d:'',step:0.01,opt:true},
+  {g:'assume',id:'burden',m:['construction'],l:'Labor burden (% of labor cost)',s:'Payroll taxes, workers comp and benefits on your own crew. Applies to rows typed as Labor.',d:20,step:0.5,isNew:true},
   {g:'assume',id:'contPct',m:['construction'],l:'Contingency (% of direct cost)',s:'Cushion for surprises and change orders.',d:5,step:0.5},
   {g:'assume',id:'ohPct',m:['construction'],l:'Overhead (% of cost)',s:'Office, insurance, supervision.',d:10,step:0.5},
   {g:'assume',id:'retPct',m:['construction'],l:'Retainage held back (%)',s:'Part of each payment the buyer keeps until the job is done.',d:0,step:1},
@@ -748,6 +822,9 @@ const FIELDS=[
   {g:'assume',id:'driver',m:['freight'],l:'Driver pay ($ per mile)',s:'Or use pay per hour divided by average mph.',d:0.65,step:0.01},
   {g:'assume',id:'maint',m:['freight'],l:'Maintenance and tires ($ per mile)',d:0.2,step:0.01},
   {g:'assume',id:'dead',m:['freight'],l:'Empty return miles (% added)',s:'Deadhead: driving back without a load.',d:10,step:1},
+  {g:'assume',id:'coAmt',m:MODEL_KEYS,l:'Approved change orders: price ($)',s:'Extra work the customer agreed to pay for. Added to your bid total.',d:0,step:100,isNew:true},
+  {g:'assume',id:'coCost',m:MODEL_KEYS,l:'Approved change orders: your cost ($)',s:'What the extra work costs you.',d:0,step:100,isNew:true},
+  {g:'assume',id:'allow',m:MODEL_KEYS,l:'Allowances ($)',s:'Money in the price for items the customer picks later, such as fixtures. Passed through at cost, no markup.',d:0,step:100,isNew:true},
   {g:'assume',id:'override',m:['labor','construction'],l:'Your bid total ($)',s:'Optional. Leave blank to price from your target margin.',d:'',step:100,opt:true},
   {g:'assume',id:'months',m:['labor','construction','freight'],l:{labor:'Contract length (months)',construction:'Project length (months)',freight:'Contract length (months)'},s:'Used to estimate how much cash you tie up.',d:{labor:12,construction:6,freight:12},step:1,shared:true},
   {g:'assume',id:'supDays',m:MODEL_KEYS,l:{supplies:'Supplier payment terms (days)',def:'Days until you pay your costs'},s:{supplies:'Net 30 means you pay them 30 days after delivery.',labor:'Payroll usually runs every one to two weeks.',construction:'Suppliers and crews are often paid in 30 days.',freight:'Drivers and fuel are paid right away.'},d:{supplies:30,labor:14,construction:30,freight:14},step:1,shared:true},
@@ -785,13 +862,14 @@ function defaultsFor(m){
 }
 function params(){
   const mv=num($('margin').value);
-  const p={margin:clamp(mv===null?15:mv,0,90),buyer:$('buyer').value,setAside:$('setAside').checked};
+  const p={margin:clamp(mv===null?15:mv,0,90),buyer:$('buyer').value,setAside:$('setAside').checked&&$('buyer').value!=='private'};
   FIELDS.forEach(function(f){ const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:num(el.value); });
   return p;
 }
+function syncBuyer(){ $('setAsideBox').hidden=$('buyer').value==='private'; }
 function setParams(p){
   const m=num(p.margin); $('margin').value=m===null?15:m; $('marginRange').value=Math.min(50,m===null?15:m);
-  $('buyer').value=p.buyer==='local'?'local':'federal'; $('setAside').checked=p.setAside===true;
+  $('buyer').value=(p.buyer==='local'||p.buyer==='private')?p.buyer:'federal'; $('setAside').checked=p.setAside===true; syncBuyer();
   FIELDS.forEach(function(f){ const v=p[f.id]; inputs[f.id].value=(v===null||v===undefined)?'':v; });
 }
 
@@ -861,7 +939,7 @@ function setModel(m,opt){
   $('models').querySelectorAll('[data-model]').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.model===m?'true':'false'); b.tabIndex=b.dataset.model===m?0:-1; });
   $('modelHint').textContent=M.hint; $('tableHint').textContent=M.tableHint;
   $('textDetails').style.display=m==='supplies'?'':'none';
-  $('marginNote').textContent=m==='construction'?'Your markup on cost. Used for the suggested bid total when you leave "Your bid total" blank.':(m==='labor'?'Used to price any labor row where the bill rate is left blank.':'Used to price any row where your price is left blank.');
+  $('marginNote').textContent=m==='construction'?'Profit as a share of the price you charge. A 15% margin is about an 18% markup on cost. Used for the suggested bid total when you leave "Your bid total" blank.':(m==='labor'?'Used to price any labor row where the bill rate is left blank.':'Used to price any row where your price is left blank.');
   $('assumeHint').textContent=m==='supplies'?'':'These are starting estimates. Replace them with your own numbers.';
   applyFieldLabels(); showBanner(); renderTable(); update();
 }
@@ -927,6 +1005,7 @@ function update(){
   ck.extra.forEach(function(c){ items.push(c); });
   if(N.missing>0) items.push({level:'info',text:N.missing+' row'+(N.missing===1?' is':'s are')+' missing a number and '+(N.missing===1?'is':'are')+' left out.'});
   if(has&&model==='labor'&&N.avgRate) items.push({level:'info',text:'Your average billing rate works out to about '+usd2.format(N.avgRate)+' an hour across '+Math.round(N.hours).toLocaleString('en-US')+' hours.'});
+  if(has&&N.markup!==null) items.push({level:'info',text:'Margin '+pctText(N.margin)+' of the price is a '+pctText(N.markup)+' markup on your costs. Break-even price: '+usd0.format(N.breakEven)+'. Charge less than that and you lose money.'});
   if(has&&model==='construction'&&num(p.override)!==null&&num(p.override)>0) items.push({level:'info',text:'At your target margin the suggested bid total is '+usd0.format(N.suggRev)+'.'});
   if(has&&gap>0&&model!=='supplies') items.push({level:'info',text:'You pay your costs about '+gap+' days before the buyer pays you. Faster buyer payment or longer supplier terms cut the cash you front.'});
   if(has&&gap>0&&model==='supplies') items.push({level:'info',text:'You pay your supplier '+gap+' days before the buyer pays you. Longer supplier terms cut the cash you front.'});
@@ -1001,7 +1080,7 @@ $('setupExtra').addEventListener('input',function(){ update(); touch(); });
 $('setupExtra').addEventListener('change',function(){ update(); touch(); });
 $('margin').addEventListener('input',function(){ const n=num($('margin').value); if(n!==null) $('marginRange').value=Math.min(50,n); update(); touch(); });
 $('marginRange').addEventListener('input',function(){ $('margin').value=$('marginRange').value; update(); touch(); });
-$('buyer').addEventListener('change',function(){ update(); touch(); });
+$('buyer').addEventListener('change',function(){ syncBuyer(); update(); touch(); });
 $('setAside').addEventListener('change',function(){ update(); touch(); });
 $('models').addEventListener('click',function(e){
   const b=e.target.closest('[data-model]'); if(!b||b.dataset.model===model) return;
@@ -1065,9 +1144,10 @@ function cleanBid(b){
   const pin=(b.params&&typeof b.params==='object')?b.params:{};
   const dflt=defaultsFor(m), p={};
   const mg=num(pin.margin); p.margin=clamp(mg===null?15:mg,0,90);
-  p.buyer=pin.buyer==='local'?'local':'federal'; p.setAside=pin.setAside===true;
+  p.buyer=(pin.buyer==='local'||pin.buyer==='private')?pin.buyer:'federal'; p.setAside=pin.setAside===true&&p.buyer!=='private';
   FIELDS.forEach(function(f){
     if(f.kind==='sel'){ p[f.id]=f.opts.some(function(o){ return o[0]===pin[f.id]; })?pin[f.id]:dflt[f.id]; return; }
+    if(f.isNew&&pin[f.id]===undefined){ p[f.id]=0; return; }
     const n=num(pin[f.id]);
     p[f.id]=n===null?(f.opt?null:(num(dflt[f.id])===null?0:num(dflt[f.id]))):clamp(n,0,1e9);
   });
@@ -1079,7 +1159,8 @@ function cleanBid(b){
     createdAt:Number(b.createdAt)||Date.now(),
     updatedAt:Number(b.updatedAt)||Date.now(),
     rows:cleanRows(m,b.rows),
-    params:p
+    params:p,
+    actual:{cost:(b.actual&&num(b.actual.cost)!==null)?clamp(num(b.actual.cost),0,1e10):null,rev:(b.actual&&num(b.actual.rev)!==null)?clamp(num(b.actual.rev),0,1e10):null}
   };
 }
 function loadBids(){
@@ -1117,7 +1198,8 @@ function saveCurrent(asCopy){
     name:$('bidName').value.trim()||'Untitled bid',
     notes:$('bidNotes').value, model:model,
     createdAt:(!cur.id||asCopy)?now:cur.createdAt,
-    updatedAt:now, rows:R(), params:params()
+    updatedAt:now, rows:R(), params:params(),
+    actual:asCopy?null:(bids.find(function(x){ return x.id===cur.id; })||{}).actual
   });
   if(asCopy&&cur.id&&b.name===(bids.find(function(x){ return x.id===cur.id; })||{}).name) b.name=b.name+' (copy)';
   const i=bids.findIndex(function(x){ return x.id===b.id; });
@@ -1172,6 +1254,11 @@ document.addEventListener('click',function(e){
 });
 
 function pillFor(v){ return v?'<span class="pill '+v.level+'">'+esc(v.text)+'</span>':'<span class="pill info">Not priced</span>'; }
+function actualLine(b,N){
+  const a=b.actual; if(!a||a.cost===null||!N.priced) return '';
+  const rev=a.rev!==null?a.rev:N.rev, pr=rev-a.cost, d=pr-N.profit;
+  return '<small class="act '+(d>=0?'up':'dn')+'">Actual profit '+usd0.format(pr)+' vs estimate '+usd0.format(N.profit)+' ('+(d>=0?'+':'−')+usd0.format(Math.abs(d))+')</small>';
+}
 function renderSaved(){
   selArr=selArr.filter(function(id){ return bids.some(function(b){ return b.id===id; }); });
   const list=bids.map(function(b){ return {b:b,e:evaluate(b)}; });
@@ -1187,12 +1274,12 @@ function renderSaved(){
     const b=o.b, N=o.e.N, has=N.priced, on=selArr.indexOf(b.id)>=0;
     return '<tr data-id="'+esc(b.id)+'">'+
       '<td class="sel"><input type="checkbox" data-sel="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.name)+' for comparison"></td>'+
-      '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+' · updated '+fmtDate(b.updatedAt)+' · '+b.rows.length+' row'+(b.rows.length===1?'':'s')+'</small></td>'+
+      '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+' · updated '+fmtDate(b.updatedAt)+' · '+b.rows.length+' row'+(b.rows.length===1?'':'s')+'</small>'+actualLine(b,N)+'</td>'+
       '<td class="fig" data-label="Bid total">'+(has?usd0.format(N.rev):'—')+'</td>'+
       '<td class="fig" data-label="Profit">'+(has?usd0.format(N.profit):'—')+'</td>'+
       '<td class="fig" data-label="Margin">'+pctText(N.margin)+'</td>'+
       '<td data-label="Verdict">'+pillFor(o.e.v)+'</td>'+
-      '<td class="acts"><button type="button" data-open="'+esc(b.id)+'">Open</button> <button type="button" data-dup="'+esc(b.id)+'">Duplicate</button> <button type="button" class="ghost danger" data-rm="'+esc(b.id)+'">Delete</button></td></tr>';
+      '<td class="acts"><button type="button" data-open="'+esc(b.id)+'">Open</button> <button type="button" data-act="'+esc(b.id)+'">Actuals</button> <button type="button" data-dup="'+esc(b.id)+'">Duplicate</button> <button type="button" class="ghost danger" data-rm="'+esc(b.id)+'">Delete</button></td></tr>';
   }).join('');
   $('cmpBtn').disabled=selArr.length<2;
   $('cmpBtn').textContent=selArr.length>=2?'Compare '+selArr.length+' bids':'Compare selected';
@@ -1276,7 +1363,7 @@ function renderCompare(){
     {k:'All-in cost',cell:function(e){ return e.N.priced?usd0.format(e.N.cost)+'<small>'+e.N.items.slice(0,3).map(function(i){ return esc(i.label)+' '+usd0.format(i.amt); }).join(' · ')+'</small>':'—'; }},
     {k:'Cash you front',val:function(e){ return e.N.priced?e.N.cash:null; },cell:function(e){ return e.N.priced?usd0.format(e.N.cash):'—'; },best:'min'},
     {k:'Rows priced',cell:function(e,b){ return e.N.pricedCount+' of '+b.rows.length; }},
-    {k:'Bid type',cell:function(e,b){ return esc(MODELS[b.model].label)+'<small>'+(b.params.buyer==='local'?'State or local':'Federal')+(b.params.setAside?' · set-aside':'')+'</small>'; },fig:false},
+    {k:'Bid type',cell:function(e,b){ return esc(MODELS[b.model].label)+'<small>'+({local:'State or local',private:'Private customer'}[b.params.buyer]||'Federal')+(b.params.setAside?' · set-aside':'')+'</small>'; },fig:false},
     {k:'Subcontracting',cell:function(e){ return e.ck.sub?'<span class="pill '+e.ck.sub.level+'">'+lab[e.ck.sub.level]+'</span><small>'+esc(e.ck.sub.text)+'</small>':'—'; },fig:false},
     {k:'Bonds',cell:function(e){ return e.ck.bond?'<span class="pill '+e.ck.bond.level+'">'+lab[e.ck.bond.level]+'</span><small>'+esc(e.ck.bond.text)+'</small>':'<span class="mini">None required</span>'; },fig:false}
   ];
@@ -1387,6 +1474,131 @@ loadSample('supplies');
 setModel('supplies',{load:true});
 dirty=false; refreshStatus();
 
+
+// ===== Customer quote: scope and price only, never costs or profit =====
+const QPROF_KEY='bms.quote.profile.v1';
+function qprofLoad(){ try{ const o=JSON.parse(localStorage.getItem(QPROF_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function qprofSave(){ try{ localStorage.setItem(QPROF_KEY,JSON.stringify({biz:$('qBiz').value,contact:$('qContact').value,notes:$('qNotes').value})); }catch(e){} }
+function qtyText(r){
+  if(r.unit==='LS') return '';
+  if(r.qty!==undefined&&r.qty!==null&&r.qty!=='') return String(r.qty)+(r.unit?' '+r.unit:'');
+  if(r.people!==undefined){ const h=(num(r.people)||0)*(num(r.hrs)||0); return h?Math.round(h).toLocaleString('en-US')+' hrs':''; }
+  if(r.trips!==undefined&&r.trips!==null) return r.trips+(num(r.trips)===1?' trip':' trips');
+  return '';
+}
+function quoteBuild(job){
+  const p=params(), rs=R(), N=computeBid(model,rs,p);
+  if(!N.priced||!(N.rev>0)) return null;
+  const co=gv(p,'coAmt',0), al=gv(p,'allow',0), core=Math.max(0,N.rev-co-al);
+  const W=N.lines.map(function(L){ return L.ok?(L.rev!==undefined?L.rev:(L.cost||0)):0; });
+  const sum=W.reduce(function(a,b){ return a+b; },0);
+  const items=[]; let used=0;
+  rs.forEach(function(r,i){
+    if(!(W[i]>0)) return;
+    const price=sum>0?round2(W[i]/sum*core):0;
+    items.push({desc:String(r.desc||r.title||'Item'),qty:qtyText(r),price:price}); used+=price;
+  });
+  if(items.length){ const last=items[items.length-1]; last.price=round2(last.price+round2(core-used)); used=round2(core); }
+  else { items.push({desc:job||'Work as described',qty:'',price:round2(core)}); used=round2(core); }
+  return {items:items,co:co,allow:al,total:round2(used+co+al)};
+}
+function quoteModel(){
+  const b=quoteBuild($('qJob').value.trim()); if(!b) return null;
+  const v=function(id){ return $(id).value.trim(); };
+  const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30)));
+  const d=new Date(), until=new Date(d.getTime()+days*864e5), f={month:'long',day:'numeric',year:'numeric'};
+  return Object.assign(b,{biz:v('qBiz'),contact:v('qContact'),customer:v('qCust'),job:v('qJob')||'Quote',notes:$('qNotes').value.trim(),show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
+}
+function quoteHTML(q){
+  const row=function(d,qty,pr){ return '<tr><td>'+esc(d)+'</td><td class="r">'+esc(qty)+'</td>'+(q.show?'<td class="r">'+(pr===null?'':usd2.format(pr))+'</td>':'')+'</tr>'; };
+  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div><div class="qsub">'+esc(q.contact)+'</div></div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
+  if(q.customer) h+='<div class="qfor"><span>Prepared for</span>'+esc(q.customer)+'</div>';
+  h+='<h3>'+esc(q.job)+'</h3><table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
+  q.items.forEach(function(i){ h+=row(i.desc,i.qty,i.price); });
+  if(q.co>0) h+=row('Approved change orders','',q.co);
+  if(q.allow>0) h+=row('Allowance for items you choose','',q.allow);
+  h+='</tbody></table><div class="qtotal"><span>Total</span><span>'+usd2.format(q.total)+'</span></div>';
+  if(q.notes) h+='<p class="qnote">'+esc(q.notes)+'</p>';
+  return h+'<p class="qvalid">This quote is valid until '+esc(q.until)+'.</p></div>';
+}
+function quoteText(q){
+  const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':''),'QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,''];
+  q.items.forEach(function(i){ L.push('- '+i.desc+(i.qty?' ('+i.qty+')':'')+(q.show?': '+usd2.format(i.price):'')); });
+  if(q.co>0) L.push('- Approved change orders'+(q.show?': '+usd2.format(q.co):''));
+  if(q.allow>0) L.push('- Allowance for items you choose'+(q.show?': '+usd2.format(q.allow):''));
+  L.push('','Total: '+usd2.format(q.total));
+  if(q.notes) L.push('',q.notes);
+  L.push('','Valid until '+q.until+'.');
+  return L.join('\n');
+}
+function renderQuote(){
+  const q=quoteModel(); $('qPreview').innerHTML=q?quoteHTML(q):'<p class="hint">Price at least one row first.</p>';
+  ['qEmail','qText','qShare','qCopy','qPrint'].forEach(function(id){ $(id).disabled=!q; });
+  return q;
+}
+$('quoteBtn').addEventListener('click',function(){
+  if(!quoteBuild()){ $('copyMsg').textContent='Price at least one row first, then create the quote.'; return; }
+  const pf=qprofLoad(); $('qBiz').value=pf.biz||$('qBiz').value; $('qContact').value=pf.contact||$('qContact').value;
+  if(pf.notes) $('qNotes').value=pf.notes;
+  $('qJob').value=$('bidName').value.trim()||$('qJob').value; $('qMsg').textContent='';
+  $('qShare').hidden=!navigator.share; renderQuote(); $('quoteDlg').showModal();
+});
+$('quoteDlg').addEventListener('input',function(){ qprofSave(); renderQuote(); });
+$('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
+$('qEmail').addEventListener('click',function(){
+  const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
+  window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.biz?' from '+q.biz:''))+'&body='+encodeURIComponent(quoteText(q));
+  $('qMsg').textContent='Opening your email app. Press send there.';
+});
+$('qText').addEventListener('click',function(){
+  const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
+  window.location.href='sms:'+(to&&to.indexOf('@')<0?to.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent(quoteText(q));
+  $('qMsg').textContent='Opening your messages app. Press send there.';
+});
+$('qShare').addEventListener('click',function(){
+  const q=renderQuote(); if(!q||!navigator.share) return;
+  navigator.share({title:'Quote: '+q.job,text:quoteText(q)}).catch(function(){});
+});
+$('qCopy').addEventListener('click',function(){
+  const q=renderQuote(); if(!q) return;
+  try{ navigator.clipboard.writeText(quoteText(q)).then(function(){ $('qMsg').textContent='Copied.'; },function(){ $('qMsg').textContent='Copy was blocked by this browser.'; }); }
+  catch(e){ $('qMsg').textContent='Copy was blocked by this browser.'; }
+});
+$('qPrint').addEventListener('click',function(){
+  const q=renderQuote(); if(!q) return;
+  $('quotePrint').innerHTML=quoteHTML(q); document.body.classList.add('qprint');
+  window.print();
+  setTimeout(function(){ document.body.classList.remove('qprint'); },800);
+});
+window.addEventListener('afterprint',function(){ document.body.classList.remove('qprint'); });
+
+// ===== Bid versus actual =====
+let actualId=null;
+function actualPreview(){
+  const b=bids.find(function(x){ return x.id===actualId; }); if(!b) return;
+  const N=evaluate(b).N, c=num($('aCost').value), r=num($('aRev').value);
+  if(c===null){ $('aOut').textContent=''; return; }
+  const rev=r!==null?r:N.rev, pr=rev-c, d=pr-N.profit;
+  $('aOut').textContent='Actual profit '+usd0.format(pr)+' ('+(rev>0?pctText(pr/rev):'—')+'), '+(d>=0?usd0.format(d)+' above':usd0.format(-d)+' below')+' your estimate.';
+}
+$('savedRows').addEventListener('click',function(e){
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  const b=bids.find(function(x){ return x.id===a.dataset.act; }); if(!b) return;
+  actualId=b.id; const N=evaluate(b).N;
+  $('aEst').textContent=b.name+': you estimated a cost of '+usd0.format(N.cost)+' and a bid total of '+usd0.format(N.rev)+' (profit '+usd0.format(N.profit)+').';
+  $('aCost').value=b.actual&&b.actual.cost!==null?b.actual.cost:''; $('aRev').value=b.actual&&b.actual.rev!==null?b.actual.rev:'';
+  actualPreview(); $('actualDlg').showModal();
+});
+$('actualDlg').addEventListener('input',actualPreview);
+$('aClose').addEventListener('click',function(){ $('actualDlg').close(); });
+function saveActual(clear){
+  const b=bids.find(function(x){ return x.id===actualId; }); if(!b) return;
+  b.actual={cost:clear?null:num($('aCost').value),rev:clear?null:num($('aRev').value)};
+  b.updatedAt=Date.now(); persist(); $('actualDlg').close(); renderSaved();
+  $('savedMsg').textContent=clear?'Actuals removed.':'Actuals saved.';
+}
+$('aSave').addEventListener('click',function(){ if(num($('aCost').value)===null){ $('aOut').textContent='Enter what the job cost you.'; return; } saveActual(false); });
+$('aClear').addEventListener('click',function(){ saveActual(true); });
 </script>
 </body>
 </html>
