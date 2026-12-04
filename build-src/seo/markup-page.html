@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markup vs Margin Calculator for Contractors (Free) | Bid Margin Scout</title>
+<meta name="description" content="Free markup vs margin calculator for contractors. Enter your cost and target margin or markup and see the selling price, profit and the equivalent percentage.">
+<link rel="canonical" href="https://bidmarginscout.com/markup-vs-margin-calculator">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bid Margin Scout">
+<meta property="og:title" content="Markup vs Margin Calculator for Contractors">
+<meta property="og:description" content="Free calculator: turn a markup into a margin (and back) and see your selling price and profit.">
+<meta property="og:url" content="https://bidmarginscout.com/markup-vs-margin-calculator">
+<meta property="og:image" content="https://bidmarginscout.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23EA580C'/%3E%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='%230B1220' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Markup vs Margin Calculator","url":"https://bidmarginscout.com/markup-vs-margin-calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Bid Margin Scout","url":"https://bidmarginscout.com"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#0b1220;border-bottom:3px solid #ea580c}header a{color:#f8fafc;text-decoration:none;font-weight:700;display:block;max-width:760px;margin:0 auto;padding:16px 20px}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 10px}h2{font-size:22px;margin:34px 0 8px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:20px 0}label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.out div{background:#f1f5f9;border-radius:10px;padding:12px}.out b{display:block;font-size:22px}.out span{font-size:13px;color:#475569}
+.cta{display:inline-block;background:#ea580c;color:#0b1220;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:10px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #e2e8f0;padding:8px;text-align:left}
+footer{max-width:760px;margin:0 auto;padding:0 20px 40px;color:#475569;font-size:14px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="/">Bid Margin Scout</a></header>
+<main>
+<h1>Markup vs margin calculator for contractors</h1>
+<p>Markup and margin are not the same number. Mixing them up is one of the most common ways a bid ends up making less than you planned. Enter your cost and one percentage to see the other.</p>
+<div class="card">
+<div class="row"><div><label for="cost">Your cost ($)</label><input id="cost" type="number" inputmode="decimal" value="10000" min="0"></div>
+<div><label for="mode">I know my target</label><select id="mode"><option value="margin">Margin %</option><option value="markup">Markup %</option></select></div></div>
+<label for="pct">Percent</label><input id="pct" type="number" inputmode="decimal" value="20" min="0">
+<div class="out" aria-live="polite"><div><b id="price">$0</b><span>Selling price</span></div><div><b id="profit">$0</b><span>Profit</span></div><div><b id="mgn">0%</b><span>Margin</span></div><div><b id="mku">0%</b><span>Markup</span></div></div>
+</div>
+<h2>The difference in one line</h2>
+<p><strong>Markup</strong> is profit divided by cost. <strong>Margin</strong> is profit divided by the selling price. A 25% markup on a $10,000 cost gives a $12,500 price and a 20% margin, not 25%.</p>
+<table><tr><th>Markup</th><th>Margin</th></tr><tr><td>10%</td><td>9.1%</td></tr><tr><td>15%</td><td>13.0%</td></tr><tr><td>20%</td><td>16.7%</td></tr><tr><td>25%</td><td>20.0%</td></tr><tr><td>30%</td><td>23.1%</td></tr><tr><td>50%</td><td>33.3%</td></tr></table>
+<h2>Formulas</h2>
+<p>Price from markup: cost × (1 + markup). Price from margin: cost ÷ (1 − margin). Margin from markup: markup ÷ (1 + markup). Markup from margin: margin ÷ (1 − margin).</p>
+<h2>This is only the start of a real bid</h2>
+<p>Labor burden, overhead, contingency, permits, waste and change orders all come out of your profit before it reaches you. Bid Margin Scout adds them up for you and then builds a clean customer quote that leaves your costs and profit out.</p>
+<p><a class="cta" href="/">Try Bid Margin Scout free for 7 days</a></p>
+</main>
+<footer>Estimates only, not accounting or legal advice. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></footer>
+<script>
+(function(){
+  var c=document.getElementById('cost'),m=document.getElementById('mode'),p=document.getElementById('pct');
+  function f(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:0})}
+  function run(){
+    var cost=Math.max(0,parseFloat(c.value)||0),x=Math.max(0,parseFloat(p.value)||0)/100,price;
+    if(m.value==='margin'){x=Math.min(x,.95);price=cost/(1-x)}else{price=cost*(1+x)}
+    var profit=price-cost;
+    document.getElementById('price').textContent=f(price);
+    document.getElementById('profit').textContent=f(profit);
+    document.getElementById('mgn').textContent=(price?profit/price*100:0).toFixed(1)+'%';
+    document.getElementById('mku').textContent=(cost?profit/cost*100:0).toFixed(1)+'%';
+  }
+  [c,m,p].forEach(function(e){e.addEventListener('input',run)});run();
+})();
+</script>
+</body>
+</html>

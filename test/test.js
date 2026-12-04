@@ -378,3 +378,19 @@ test('a session for a customer that no longer exists counts as not subscribed', 
   assert.equal(r.status, 200);
   assert.equal(j.pro, false);
 });
+
+test('SEO: sitemap lists calculator page, calculator page and og image are served', async () => {
+  const { createApp } = require('../app.js');
+  const env = { SESSION_SECRET: 'x'.repeat(40), STRIPE_PRICE_ID: 'price_test', BASE_URL: 'http://127.0.0.1:0', NODE_ENV: 'development' };
+  const server = createApp({ stripe: null, extractRows: async () => [], sendMail: async () => {}, env }).listen(0);
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const sm = await (await fetch(base + '/sitemap.xml')).text();
+  const pg = await fetch(base + '/markup-vs-margin-calculator');
+  const og = await fetch(base + '/og.png');
+  const home = await (await fetch(base + '/')).text();
+  server.close();
+  assert.ok(sm.includes('/markup-vs-margin-calculator'));
+  assert.equal(pg.status, 200);
+  assert.equal(og.status, 200);
+  assert.ok(home.includes('rel="canonical"') && home.includes('FAQPage'));
+});

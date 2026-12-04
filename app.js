@@ -302,8 +302,9 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
   app.get('/sitemap.xml', (req, res) => {
     const b = baseFor(req);
-    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/', '/terms', '/privacy'].map(p => '<url><loc>' + b + p + '</loc></url>').join('') + '</urlset>');
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/', '/markup-vs-margin-calculator', '/terms', '/privacy'].map(p => '<url><loc>' + b + p + '</loc><lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod></url>').join('') + '</urlset>');
   });
+  app.get('/markup-vs-margin-calculator', (req, res) => res.type('html').send(fs.readFileSync(path.join(PUB, 'markup-vs-margin-calculator.html'), 'utf8')));
   app.get('/terms', legal('terms.html'));
   app.get('/privacy', legal('privacy.html'));
   app.use(express.static(PUB, { index: false, extensions: [] }));
