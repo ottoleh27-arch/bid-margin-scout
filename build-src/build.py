@@ -11,11 +11,11 @@ head=tool[:tool.index('</style>')]+lcss+'</style>\n</head>\n<body>\n'
 import re as _re, json as _json
 _t0=head.index('<title>'); _t1=head.index('<link rel="icon"')
 _faq=[(_re.sub(r'<[^>]+>','',q).strip(),_re.sub(r'<[^>]+>','',a).strip()) for q,a in _re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>',land,_re.S)]
-_ld=[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bid Margin Scout","url":"https://bidmarginscout.com","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Bid calculator for contractors. See real profit and margin on government and private jobs, then send customers a professional quote.","offers":{"@type":"Offer","price":"20.00","priceCurrency":"USD","description":"7-day free trial, then $20 per month"}},
+_ld=[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bid Margin Scout","url":"https://bidmarginscout.com","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Bid calculator for contractors. See real profit and margin on government and private jobs, then send a professional quote and invoice the job.","offers":{"@type":"Offer","price":"20.00","priceCurrency":"USD","description":"7-day free trial, then $20 per month"}},
  {"@context":"https://schema.org","@type":"Organization","name":"Bid Margin Scout","url":"https://bidmarginscout.com"},
  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in _faq]}]
 _seo='''<title>Construction Bid Calculator: Profit &amp; Margin | Bid Margin Scout</title>
-<meta name="description" content="Bid calculator for contractors. See your real profit and margin on construction, trade and government bids, then send customers a clean quote. 7 days free.">
+<meta name="description" content="Bid calculator for contractors. See your real profit and margin on construction, trade and government bids, then send a clean quote and invoice. 7 days free.">
 <link rel="canonical" href="https://bidmarginscout.com/">
 <meta name="theme-color" content="#0b1220">
 <meta name="robots" content="index,follow,max-image-preview:large">
