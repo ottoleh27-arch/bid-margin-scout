@@ -222,6 +222,45 @@ button.del{padding:2px 8px;font-size:18px;line-height:1.2;color:var(--muted);bor
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--ink);color:var(--bg)}
 .sheet-head h2{color:var(--bg)} .sheet-head .hint{color:var(--bg);opacity:.7}
 .sheet-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+/* ===== Finish-setup panel ===== */
+.setupdock{position:fixed;right:18px;bottom:18px;z-index:40;width:350px;max-width:calc(100vw - 24px)}
+.setupdock[hidden]{display:none}
+.sp{background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.28);overflow:hidden}
+.sphead{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 10px}
+.sphead h2{margin:0;font-size:17px;line-height:1.25}
+.sphead p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.sphead .spx{margin-left:auto;flex:none;padding:6px 10px;font-size:13px;color:var(--ink);border-color:var(--line2)}
+.spbar{height:7px;background:var(--field);margin:0 14px 6px;border-radius:99px;overflow:hidden}
+.spbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.splist{list-style:none;margin:6px 0 0;padding:0 8px 10px;display:grid;gap:2px;max-height:min(54vh,430px);overflow:auto}
+.splist li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;align-items:start;padding:9px 8px;border-radius:9px}
+.splist li.now{background:var(--field);box-shadow:inset 3px 0 0 var(--accent)}
+.sptick{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.splist li.done .sptick{background:var(--good);border-color:var(--good);color:#fff}
+.splist li.skip .sptick{border-style:dashed;color:var(--muted)}
+.sptitle{font-weight:600;line-height:1.3;text-align:left;background:none;border:0;padding:0;color:var(--ink);font-size:15px;cursor:pointer;min-height:0}
+.splist li.done .sptitle,.splist li.skip .sptitle{font-weight:500;color:var(--muted);cursor:default}
+.splist li.done .sptitle{text-decoration:line-through}
+.spwhy{grid-column:2;margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.spacts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.spacts button.primary{padding:8px 14px;font-size:14px}
+.spacts .link{font-size:13px}
+.spnote{grid-column:2;font-size:12px;color:var(--muted)}
+.sppill{display:flex;align-items:center;gap:10px;margin-left:auto;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:11px 16px 11px 14px;font-weight:700;font-size:14px;box-shadow:0 10px 28px rgba(15,23,42,.35);cursor:pointer}
+.sppill .ring{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(148,163,184,.4) 0)}
+.sppill .ring b{width:19px;height:19px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-weight:700}
+.spdone{padding:4px 16px 16px}
+.spdone p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+.nudge{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion: no-preference){ .sp{animation:spin .25s ease-out} @keyframes spin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}} }
+@media (max-width:900px){ body[data-view="calc"] .setupdock{bottom:74px} }
+@media (max-width:720px){
+  .setupdock{left:10px;right:10px;bottom:10px;width:auto;max-width:none}
+  .splist{max-height:46vh}
+  .sppill{padding:10px 14px 10px 12px}
+}
+@media print{.setupdock{display:none !important}}
+
 .stampbox{min-height:104px;display:flex;align-items:center;justify-content:center}
 .stamp{font-weight:700;font-size:28px;letter-spacing:.07em;text-transform:uppercase;line-height:1;padding:8px 16px;border:3px solid currentColor;border-radius:3px;outline:2px solid currentColor;outline-offset:3px;transform:rotate(-4deg);text-align:center}
 .stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)} .stamp.bad{color:var(--bad)}

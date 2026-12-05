@@ -407,7 +407,7 @@ test('My business: company, licenses, legal terms library and saved customers sh
 
 test('app shell: left menu, + New menu, Home dashboard and Customers page ship in the app', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
-  ['side', 'newMenu', 'viewHome', 'homeKpis', 'homeRem', 'homeRecent', 'homeSetup', 'viewCustomers', 'custCount', 'bzCuAdd', 'bzCustomers', 'viewSaved', 'viewCompare', 'viewCalc', 'viewBiz', 'portalBtn', 'signOutBtn'].forEach((id) => {
+  ['side', 'newMenu', 'viewHome', 'homeKpis', 'homeRem', 'homeRecent', 'viewCustomers', 'custCount', 'bzCuAdd', 'bzCustomers', 'viewSaved', 'viewCompare', 'viewCalc', 'viewBiz', 'portalBtn', 'signOutBtn'].forEach((id) => {
     assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id);
   });
   ['home', 'calc', 'saved', 'compare', 'customers', 'biz'].forEach((v) => assert.ok(html.includes('data-view="' + v + '"'), 'missing menu item ' + v));
@@ -436,6 +436,16 @@ test('app: search, part payments, who-owes-you report, downloads and the first-r
   assert.ok(/function csvCell/.test(html) && /\^\[=\+\\-@/.test(html), 'csv cells should be escaped against formula injection');
   // saved data keys stay the same so earlier invoices keep loading
   assert.ok(html.includes('bms.inv.v1'));
+});
+
+test('app: the Finish setting up panel ships, keeps nagging until done, and is not printed', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  ['setupDock', 'setupLive', 'bzPay'].forEach((id) => assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id));
+  ['Finish setting up', 'Say how customers pay you', 'Add a license or insurance', 'Save your first customer', 'Price your first job', 'You are all set', 'setupSkip', 'setupDone'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  assert.ok(/@media print\{\.setupdock\{display:none/.test(html), 'panel must not print');
+  assert.ok(!html.includes('id="homeSetup"'), 'the old Home checklist card should be gone');
+  // payment details live with the company and start every new invoice
+  assert.ok(html.includes('company.pay||ui.invNote'));
 });
 
 test('home page: office preview, new FAQ answers and pricing are present and SEO basics are kept', () => {

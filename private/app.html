@@ -212,6 +212,45 @@ button.del{padding:2px 8px;font-size:18px;line-height:1.2;color:var(--muted);bor
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--ink);color:var(--bg)}
 .sheet-head h2{color:var(--bg)} .sheet-head .hint{color:var(--bg);opacity:.7}
 .sheet-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+/* ===== Finish-setup panel ===== */
+.setupdock{position:fixed;right:18px;bottom:18px;z-index:40;width:350px;max-width:calc(100vw - 24px)}
+.setupdock[hidden]{display:none}
+.sp{background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.28);overflow:hidden}
+.sphead{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 10px}
+.sphead h2{margin:0;font-size:17px;line-height:1.25}
+.sphead p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.sphead .spx{margin-left:auto;flex:none;padding:6px 10px;font-size:13px;color:var(--ink);border-color:var(--line2)}
+.spbar{height:7px;background:var(--field);margin:0 14px 6px;border-radius:99px;overflow:hidden}
+.spbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.splist{list-style:none;margin:6px 0 0;padding:0 8px 10px;display:grid;gap:2px;max-height:min(54vh,430px);overflow:auto}
+.splist li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;align-items:start;padding:9px 8px;border-radius:9px}
+.splist li.now{background:var(--field);box-shadow:inset 3px 0 0 var(--accent)}
+.sptick{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.splist li.done .sptick{background:var(--good);border-color:var(--good);color:#fff}
+.splist li.skip .sptick{border-style:dashed;color:var(--muted)}
+.sptitle{font-weight:600;line-height:1.3;text-align:left;background:none;border:0;padding:0;color:var(--ink);font-size:15px;cursor:pointer;min-height:0}
+.splist li.done .sptitle,.splist li.skip .sptitle{font-weight:500;color:var(--muted);cursor:default}
+.splist li.done .sptitle{text-decoration:line-through}
+.spwhy{grid-column:2;margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.spacts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.spacts button.primary{padding:8px 14px;font-size:14px}
+.spacts .link{font-size:13px}
+.spnote{grid-column:2;font-size:12px;color:var(--muted)}
+.sppill{display:flex;align-items:center;gap:10px;margin-left:auto;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:11px 16px 11px 14px;font-weight:700;font-size:14px;box-shadow:0 10px 28px rgba(15,23,42,.35);cursor:pointer}
+.sppill .ring{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(148,163,184,.4) 0)}
+.sppill .ring b{width:19px;height:19px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-weight:700}
+.spdone{padding:4px 16px 16px}
+.spdone p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+.nudge{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion: no-preference){ .sp{animation:spin .25s ease-out} @keyframes spin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}} }
+@media (max-width:900px){ body[data-view="calc"] .setupdock{bottom:74px} }
+@media (max-width:720px){
+  .setupdock{left:10px;right:10px;bottom:10px;width:auto;max-width:none}
+  .splist{max-height:46vh}
+  .sppill{padding:10px 14px 10px 12px}
+}
+@media print{.setupdock{display:none !important}}
+
 .stampbox{min-height:104px;display:flex;align-items:center;justify-content:center}
 .stamp{font-weight:700;font-size:28px;letter-spacing:.07em;text-transform:uppercase;line-height:1;padding:8px 16px;border:3px solid currentColor;border-radius:3px;outline:2px solid currentColor;outline-offset:3px;transform:rotate(-4deg);text-align:center}
 .stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)} .stamp.bad{color:var(--bad)}
@@ -562,10 +601,6 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <div><h1>Home</h1><p class="lede" id="homeLede" style="margin:6px 0 0">Here is where your bids stand.</p></div>
       <div class="toolrow"><button type="button" class="primary" data-new="bid">New bid</button><button type="button" data-new="customer">New customer</button></div>
     </div>
-    <section class="card setup" id="homeSetup" hidden aria-labelledby="homeSetupH">
-      <div class="bzhead"><div><h2 id="homeSetupH">Get set up</h2><p class="hint" style="margin:4px 0 0" id="homeSetupN"></p></div><button type="button" class="ghost" id="homeHide">Hide</button></div>
-      <ul class="checklist" id="homeSetupList"></ul>
-    </section>
     <section class="card welcome" id="homeWelcome" hidden aria-labelledby="homeWelcomeH">
       <h2 id="homeWelcomeH">Welcome. Your first bid takes about two minutes.</h2>
       <ol class="wsteps">
@@ -803,6 +838,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
           <div class="field"><label for="bzAddr">Business address</label><input type="text" id="bzAddr" maxlength="160" autocomplete="street-address"></div>
           <div class="field"><label for="bzWeb">Website</label><input type="text" id="bzWeb" maxlength="80" autocomplete="url"></div>
         </div>
+        <div class="field"><label for="bzPay">How customers pay you <em>(printed on every invoice)</em></label><textarea id="bzPay" class="qta" rows="3" maxlength="1500" placeholder="For example: Make checks payable to Your Company, Inc. Zelle to name@email.com. Bank transfer details on request."></textarea></div>
       </section>
       <section class="card" aria-labelledby="bzH2">
         <div class="bzhead"><div><h2 id="bzH2">Licenses, insurance and credentials</h2><p class="hint" style="margin:4px 0 0">Contractor licenses, insurance, bonds, DOT and MC numbers, SAM.gov registration and similar.</p></div><button type="button" class="primary" id="bzCredAdd">Add a license or credential</button></div>
@@ -842,6 +878,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   </footer>
 </div>
 </div>
+<aside class="setupdock" id="setupDock" aria-label="Finish setting up" hidden></aside>
+<div class="sr" id="setupLive" role="status" aria-live="polite"></div>
 <dialog id="quoteDlg" aria-labelledby="qTitle">
   <div class="dlg-head"><h2 id="qTitle">Customer quote</h2><button type="button" class="ghost" id="qClose">Close</button></div>
   <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
@@ -1612,11 +1650,11 @@ function qClean(t){
 }
 function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-\u2022*]+/,'').trim(); }).filter(Boolean); }
 function qparas(t){ return qClean(t).split(/\n{2,}/).map(function(x){ return x.trim(); }).filter(Boolean); }
-function bizBlank(){ return {company:{name:'',contact:'',address:'',website:''},creds:[],clauses:[],customers:[],last:''}; }
+function bizBlank(){ return {company:{name:'',contact:'',address:'',website:'',pay:''},creds:[],clauses:[],customers:[],last:''}; }
 function bizNormalize(o){
   const b=bizBlank(); if(!o||typeof o!=='object'||Array.isArray(o)) return b;
   const c=(o.company&&typeof o.company==='object')?o.company:{};
-  b.company={name:sstr(c.name,80),contact:sstr(c.contact,80),address:sstr(c.address,160),website:sstr(c.website,80)};
+  b.company={name:sstr(c.name,80),contact:sstr(c.contact,80),address:sstr(c.address,160),website:sstr(c.website,80),pay:sstr(c.pay,1500)};
   b.last=IND_KEYS.indexOf(o.last)>=0?o.last:'';
   const idOf=function(x){ return String((x&&x.id)||'').replace(/[^\w-]/g,'').slice(0,40)||uid(); };
   const arr=function(v,n){ return Array.isArray(v)?v.slice(0,n):[]; };
@@ -1637,7 +1675,7 @@ function bizNormalize(o){
 // Older versions kept one block of wording per trade. Turn that into library entries once.
 function bizFromOld(o){
   const b=bizBlank(); if(!o||typeof o!=='object') return b;
-  b.company={name:sstr(o.biz,80),contact:sstr(o.contact,80),address:sstr(o.addr,160),website:''};
+  b.company={name:sstr(o.biz,80),contact:sstr(o.contact,80),address:sstr(o.addr,160),website:'',pay:''};
   if(o.lic) b.creds.push({id:uid(),label:'License, registration and insurance',number:sstr(o.lic,120),expires:'',ind:'all'});
   const kinds=[['qual','qualifications','Qualifications'],['excl','exclusions','Standard exclusions'],['warr','warranty','Warranty'],['terms','terms','Terms and conditions'],['legal','legal','Legal notices and disclosures']];
   const put=function(ind,t){ kinds.forEach(function(r){ const txt=String(t[r[0]]||'').trim(); if(txt) b.clauses.push({id:uid(),title:r[2],kind:r[1],ind:ind,text:txt.slice(0,60000),updated:Date.now()}); }); };
@@ -1655,11 +1693,11 @@ function bizLoad(){
   if(old){ const m=bizNormalize(bizFromOld(old)); bizSave(m); return m; }
   return bizNormalize(bizMem);
 }
-function bizSave(b){ bizMem=b; let ok=true; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); }catch(e){ ok=false; } try{ updateNavCounts(); }catch(e){} return ok; }
+function bizSave(b){ bizMem=b; let ok=true; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); }catch(e){ ok=false; } try{ updateNavCounts(); }catch(e){} try{ setupRefresh(); }catch(e){} return ok; }
 // Merge a backup into this device: fill blanks and add items that are not here yet.
 function bizMerge(cur,inc){
   let added=0;
-  ['name','contact','address','website'].forEach(function(k){ if(!cur.company[k]&&inc.company[k]) cur.company[k]=inc.company[k]; });
+  ['name','contact','address','website','pay'].forEach(function(k){ if(!cur.company[k]&&inc.company[k]) cur.company[k]=inc.company[k]; });
   [['creds'],['clauses'],['customers']].forEach(function(r){ const k=r[0]; inc[k].forEach(function(x){ if(!cur[k].some(function(y){ return y.id===x.id; })){ cur[k].push(x); added++; } }); });
   return added;
 }
@@ -1750,6 +1788,7 @@ function loadBids(){
 function persist(){
   const raw=JSON.stringify(bids); memStore=raw;
   try{ localStorage.setItem(STORE_KEY,raw); storeOk=true; }catch(e){ storeOk=false; }
+  try{ setupRefresh(); }catch(e){}
   return storeOk;
 }
 function evaluate(b){
@@ -1828,6 +1867,7 @@ function showView(name){
   if(name==='reports') renderReports();
   if(name==='biz') renderBiz();
   updateNavCounts();
+  try{ setupRefresh(); if(name==='home') setupNudge(); }catch(e){}
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
@@ -2328,7 +2368,7 @@ let bzEdit={cred:null,cl:null,cu:null};
 function bzSaved(ok,msgEl){ if(msgEl){ msgEl.textContent=ok?'Saved on this device.':'This browser blocked saving. Use Export backup to keep your data.'; } }
 function renderBiz(){
   const b=bizLoad();
-  if(document.activeElement&&/^bzName|bzContact|bzAddr|bzWeb$/.test(document.activeElement.id||'')){} else { $('bzName').value=b.company.name; $('bzContact').value=b.company.contact; $('bzAddr').value=b.company.address; $('bzWeb').value=b.company.website; }
+  if(document.activeElement&&/^(bzName|bzContact|bzAddr|bzWeb|bzPay)$/.test(document.activeElement.id||'')){} else { $('bzName').value=b.company.name; $('bzContact').value=b.company.contact; $('bzAddr').value=b.company.address; $('bzWeb').value=b.company.website; $('bzPay').value=b.company.pay; }
   // credentials
   $('bzCreds').innerHTML=b.creds.length?b.creds.map(function(x){
     const st=credStatus(x.expires);
@@ -2354,9 +2394,9 @@ function bzCredSuggest(){
 function bzShow(form,on){ $(form).hidden=!on; if(on) $(form).scrollIntoView({block:'nearest'}); }
 $('bzCredInd').innerHTML=buildIndOptions(true); $('bzClInd').innerHTML=buildIndOptions(true);
 $('bzClKind').innerHTML=KINDS.map(function(k){ return '<option value="'+k.k+'">'+esc(k.l)+'</option>'; }).join('');
-['bzName','bzContact','bzAddr','bzWeb'].forEach(function(id){
+['bzName','bzContact','bzAddr','bzWeb','bzPay'].forEach(function(id){
   $(id).addEventListener('input',function(){
-    const b=bizLoad(); b.company={name:$('bzName').value.trim(),contact:$('bzContact').value.trim(),address:$('bzAddr').value.trim(),website:$('bzWeb').value.trim()};
+    const b=bizLoad(); b.company={name:$('bzName').value.trim(),contact:$('bzContact').value.trim(),address:$('bzAddr').value.trim(),website:$('bzWeb').value.trim(),pay:$('bzPay').value.trim()};
     bzSaved(bizSave(b),$('bzCoMsg'));
   });
 });
@@ -2436,19 +2476,6 @@ function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
 function renderHome(){
   const biz=bizLoad(), ui=uiLoad(), co=biz.company.name;
   $('homeLede').textContent=co?('Welcome back, '+co+'. Here is where your bids stand.'):'Here is where your bids stand.';
-  const steps=[
-    {done:Boolean(co),text:'Add your company name',go:'biz'},
-    {done:biz.creds.length>0,text:'Add a license or insurance',go:'biz'},
-    {done:biz.clauses.length>0,text:'Paste your legal terms',go:'biz'},
-    {done:biz.customers.length>0,text:'Save your first customer',go:'customers'},
-    {done:bids.length>0,text:'Save your first bid',go:'calc'}
-  ];
-  const left=steps.filter(function(x){ return !x.done; }).length;
-  $('homeSetup').hidden=left===0||ui.hideSetup===true;
-  $('homeSetupN').textContent=(steps.length-left)+' of '+steps.length+' done';
-  $('homeSetupList').innerHTML=steps.map(function(x){
-    return '<li class="'+(x.done?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.done?'✓':'')+'</span>'+(x.done?'<span>'+esc(x.text)+'</span>':'<button type="button" class="link" data-view="'+x.go+'">'+esc(x.text)+'</button>')+'</li>';
-  }).join('');
   const ev=bids.map(function(b){ return {b:b,e:evaluate(b)}; });
   let rev=0, profit=0, priced=0, fin=0, finProfit=0, finEst=0;
   ev.forEach(function(o){
@@ -2461,7 +2488,6 @@ function renderHome(){
   const invs=invLoad(), it=invTotals(invs);
   const fresh=!bids.length&&!biz.customers.length&&!invs.length&&!co;
   $('homeWelcome').hidden=!fresh; $('homeKpis').hidden=fresh; $('homeGrid').hidden=fresh;
-  if(fresh) $('homeSetup').hidden=true;
   $('homeKpis').innerHTML=[
     ['Saved bids',String(bids.length),priced+' with prices'],
     ['Total bid value',usd0.format(rev),'across '+plural(priced,'priced bid')],
@@ -2504,7 +2530,6 @@ $('viewHome').addEventListener('click',function(e){
   const o=e.target.closest('[data-hopen]'); if(!o) return;
   const b=bids.find(function(z){ return z.id===o.dataset.hopen; }); if(b&&confirmLeave()){ loadIntoCalc(b); showView('calc'); }
 });
-$('homeHide').addEventListener('click',function(){ const u=uiLoad(); u.hideSetup=true; uiSave(u); renderHome(); });
 let cuOpen=null;
 function renderCustomers(){
   const b=bizLoad(); updateNavCounts();
@@ -2540,6 +2565,7 @@ function newAction(k){
   else if(k==='invoice'){ showView('invoices'); $('invMsg').textContent=''; if(!openInvoice()) $('invMsg').textContent='Save a priced bid first, then create its invoice here.'; }
   else if(k==='license'){ showView('biz'); $('bzCredAdd').click(); }
   else if(k==='terms'){ showView('biz'); $('bzClAdd').click(); }
+  else if(k==='setup'){ if(uiLoad().setupDone!==true){ setupOpen=true; ssSet(SETUP_OPEN_KEY,'1'); setupHtml=''; setupRefresh(); } }
 }
 document.addEventListener('click',function(e){
   const n=e.target.closest('[data-new]');
@@ -2579,7 +2605,7 @@ function invLoad(){
   if(!raw) return [];
   try{ const a=JSON.parse(raw); return (Array.isArray(a)?a:[]).map(function(x){ try{ return cleanInv(x); }catch(e){ return null; } }).filter(Boolean); }catch(e){ return []; }
 }
-function invSave(a){ const raw=JSON.stringify(a); invMem=raw; try{ localStorage.setItem(INV_KEY,raw); return true; }catch(e){ return false; } }
+function invSave(a){ const raw=JSON.stringify(a); invMem=raw; let ok=true; try{ localStorage.setItem(INV_KEY,raw); }catch(e){ ok=false; } try{ setupRefresh(); }catch(e){} return ok; }
 function nextInvNo(list){ let max=0; list.forEach(function(i){ const m=/(\d+)\s*$/.exec(i.no); if(m) max=Math.max(max,+m[1]); }); return 'INV-'+String(max+1).padStart(4,'0'); }
 function invPayList(r,amount){
   if(r.pays&&r.pays.length) return r.pays;
@@ -2731,7 +2757,7 @@ function openInvoice(o){
     const ui=uiLoad(), list=invLoad();
     invEdit=null; invSnap=null;
     $('iType').value='full'; $('iDep').value=30; $('iNo').value=nextInvNo(list); $('iIssued').value=todayISO(); $('iTerms').value=String(ui.invTerms===undefined?30:ui.invTerms); invDueFromTerms();
-    $('iNote').value=ui.invNote||''; $('iDisc').value=''; $('iTax').value=ui.invTax||''; invPays=[];
+    $('iNote').value=bizLoad().company.pay||ui.invNote||''; $('iDisc').value=''; $('iTax').value=ui.invTax||''; invPays=[];
     invFillFromBid($('iBid').value);
   }
   $('iPayAmt').value=''; $('iPayOn').value=todayISO(); $('iPayNote').value='';
@@ -2880,9 +2906,106 @@ function renderReports(){
   $('repMoney').innerHTML=tile('Invoiced',usd0.format(inv.invoiced),'All invoices')+tile('Collected',usd0.format(inv.paid),'Paid')+tile('Owed to you',usd0.format(inv.owed),plural(inv.unpaidN,'unpaid invoice'))+tile('Overdue',usd0.format(inv.overdue),inv.overdueN?plural(inv.overdueN,'invoice')+' past due':'Nothing past due');
 }
 
+// ===== Finish-setup panel: a checklist that keeps coming back until the business is set up =====
+const SETUP_OPEN_KEY='bms.setupOpen', SETUP_AT_KEY='bms.setupAt';
+function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+function setupSteps(){
+  const biz=bizLoad(), ui=uiLoad(), c=biz.company, sk=Array.isArray(ui.setupSkip)?ui.setupSkip:[];
+  const L=[
+    {k:'co',t:'Add your company name and phone or email',why:'They print at the top of every quote and invoice, so customers know who it is from.',btn:'Add company details',done:Boolean(c.name&&c.contact),go:function(){ showView('biz'); setupFocus(c.name?'bzContact':'bzName'); }},
+    {k:'addr',t:'Add your business address',why:'Customers expect it on quotes and invoices. Working from home? You can skip this.',btn:'Add address',done:Boolean(c.address),skip:'Skip for now',go:function(){ showView('biz'); setupFocus('bzAddr'); }},
+    {k:'pay',t:'Say how customers pay you',why:'Check, Zelle, bank transfer or a card link. It prints on every invoice so you get paid faster.',btn:'Add payment details',done:Boolean(c.pay||ui.invNote),skip:'Skip for now',go:function(){ showView('biz'); setupFocus('bzPay'); }},
+    {k:'lic',t:'Add a license or insurance',why:'Your contractor license, insurance, DOT or MC number. We warn you before any of them expire.',btn:'Add a license',done:biz.creds.length>0,skip:'I do not have one',go:function(){ newAction('license'); }},
+    {k:'terms',t:'Add your terms and conditions',why:'Payment terms, warranty, exclusions. Paste them from Word once, then add them to any quote with one tick.',btn:'Add my terms',done:biz.clauses.length>0,skip:'Skip for now',go:function(){ newAction('terms'); }},
+    {k:'cust',t:'Save your first customer',why:'Their details fill in on quotes and invoices, and you see all their work in one place.',btn:'Add a customer',done:biz.customers.length>0,go:function(){ newAction('customer'); }},
+    {k:'bid',t:'Price your first job',why:'Enter your costs and see your profit before you bid. It takes about two minutes.',btn:'Start a bid',done:bids.length>0,go:function(){ newAction('bid'); }}
+  ];
+  L.forEach(function(x){ x.skipped=!x.done&&Boolean(x.skip)&&sk.indexOf(x.k)>=0; x.ok=x.done||x.skipped; });
+  const now=L.find(function(x){ return !x.ok; })||null;
+  return {list:L,total:L.length,okN:L.filter(function(x){ return x.ok; }).length,now:now,complete:!now};
+}
+function setupFocus(id){
+  setTimeout(function(){
+    const el=$(id); if(!el) return;
+    try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); }
+    el.scrollIntoView({block:'center'});
+    const w=el.closest('.field')||el; w.classList.add('nudge'); setTimeout(function(){ w.classList.remove('nudge'); },2600);
+  },30);
+}
+let setupAnn=null, setupHtml='', setupOpen=false, setupBoot=false;
+function setupTyping(){ const a=document.activeElement; return Boolean(a&&(/^(input|textarea)$/i.test(a.tagName)&&!/^(button|checkbox|radio|submit)$/i.test(a.type||''))&&!a.closest('#setupDock')); }
+function setupRefresh(){
+  const dock=$('setupDock'); if(!dock) return;
+  const st=setupSteps(), ui=uiLoad();
+  if(ui.setupDone===true){ dock.hidden=true; return; }
+  if(st.complete&&!ui.setupSeen){ ui.setupDone=true; uiSave(ui); dock.hidden=true; return; }   // set up before this panel existed
+  if(!st.complete&&!ui.setupSeen){ ui.setupSeen=true; uiSave(ui); }
+  const okKeys=st.list.filter(function(x){ return x.ok; }).map(function(x){ return x.k; });
+  if(!setupBoot){
+    setupBoot=true; setupAnn=okKeys.slice();
+    setupOpen=ssGet(SETUP_OPEN_KEY)==='0'?false:!window.matchMedia('(max-width:720px)').matches;
+  }
+  setupAnn=setupAnn.filter(function(k){ return okKeys.indexOf(k)>=0; });
+  const fresh=st.list.filter(function(x){ return x.ok&&setupAnn.indexOf(x.k)<0; });
+  if(fresh.length&&!setupTyping()){
+    setupAnn=okKeys.slice(); setupOpen=true; ssSet(SETUP_OPEN_KEY,'1');
+    const done=fresh[fresh.length-1];
+    $('setupLive').textContent=(done.skipped?'Skipped: ':'Done: ')+done.t+'.'+(st.now?' Next: '+st.now.t+'.':' Your setup is complete.');
+  }
+  if(st.complete) setupOpen=true;
+  const pct=Math.round(st.okN/st.total*100);
+  let h;
+  if(st.complete){
+    h='<div class="sp" role="group" aria-label="Setup complete"><div class="sphead"><div><h2>You are all set</h2><p>'+st.total+' of '+st.total+' done</p></div></div><div class="spbar"><i style="width:100%"></i></div><div class="spdone"><p>Your company, customers and terms are saved. Every quote and invoice will use them automatically.</p><div class="btnrow"><button type="button" class="primary" data-sp="close">Close</button><button type="button" data-sp="close" data-go="bid">Price a job</button></div></div></div>';
+  } else if(setupOpen){
+    h='<section class="sp" aria-labelledby="spH"><div class="sphead"><div><h2 id="spH">Finish setting up</h2><p>'+st.okN+' of '+st.total+' done. You can keep working, this stays until setup is finished.</p></div><button type="button" class="ghost spx" data-sp="min" aria-label="Minimize setup checklist">Minimize</button></div><div class="spbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+st.total+'" aria-valuenow="'+st.okN+'" aria-label="Setup progress"><i style="width:'+pct+'%"></i></div><ol class="splist">'+
+      st.list.map(function(x){
+        const isNow=st.now&&st.now.k===x.k;
+        if(x.done) return '<li class="done"><span class="sptick" aria-hidden="true">✓</span><span class="sptitle">'+esc(x.t)+'<span class="sr"> (done)</span></span></li>';
+        if(x.skipped) return '<li class="skip"><span class="sptick" aria-hidden="true">–</span><span class="sptitle">'+esc(x.t)+'<span class="sr"> (skipped)</span></span><span class="spacts"><button type="button" class="link" data-sp="go" data-k="'+x.k+'">Add it now</button></span></li>';
+        if(isNow) return '<li class="now"><span class="sptick" aria-hidden="true"></span><span class="sptitle">'+esc(x.t)+'</span><p class="spwhy">'+esc(x.why)+'</p><span class="spacts"><button type="button" class="primary" data-sp="go" data-k="'+x.k+'">'+esc(x.btn)+'</button>'+(x.skip?'<button type="button" class="link" data-sp="skip" data-k="'+x.k+'">'+esc(x.skip)+'</button>':'')+'</span></li>';
+        return '<li><span class="sptick" aria-hidden="true"></span><button type="button" class="sptitle" data-sp="go" data-k="'+x.k+'">'+esc(x.t)+'</button></li>';
+      }).join('')+'</ol></section>';
+  } else {
+    h='<button type="button" class="sppill" data-sp="open" aria-label="Finish setting up, '+st.okN+' of '+st.total+' done. Open the checklist."><span class="ring" style="--p:'+pct+'"><b>'+st.okN+'</b></span>Finish setting up</button>';
+  }
+  dock.hidden=false;
+  if(h!==setupHtml){
+    const hadFocus=dock.contains(document.activeElement), fk=hadFocus&&document.activeElement.dataset?document.activeElement.dataset.sp+'|'+(document.activeElement.dataset.k||''):'';
+    setupHtml=h; dock.innerHTML=h;
+    if(hadFocus){ const parts=fk.split('|'); const sel=dock.querySelector('[data-sp="'+parts[0]+'"]'+(parts[1]?'[data-k="'+parts[1]+'"]':'')); if(sel) sel.focus(); }
+  }
+}
+function setupMinimize(){ setupOpen=false; ssSet(SETUP_OPEN_KEY,'0'); ssSet(SETUP_AT_KEY,String(Date.now())); setupHtml=''; setupRefresh(); }
+$('setupDock').addEventListener('click',function(e){
+  const b=e.target.closest('[data-sp]'); if(!b) return;
+  const a=b.dataset.sp;
+  if(a==='min') setupMinimize();
+  else if(a==='open'){ setupOpen=true; ssSet(SETUP_OPEN_KEY,'1'); setupHtml=''; setupRefresh(); const f=$('setupDock').querySelector('.primary,[data-sp]'); if(f) f.focus(); }
+  else if(a==='skip'){ const u=uiLoad(); u.setupSkip=(Array.isArray(u.setupSkip)?u.setupSkip:[]).concat(b.dataset.k); uiSave(u); setupHtml=''; setupRefresh(); }
+  else if(a==='go'){
+    const x=setupSteps().list.find(function(y){ return y.k===b.dataset.k; }); if(!x) return;
+    if(window.matchMedia('(max-width:1500px)').matches){ setupOpen=false; ssSet(SETUP_OPEN_KEY,'0'); ssSet(SETUP_AT_KEY,String(Date.now())); }
+    if(x.skipped){ const u=uiLoad(); u.setupSkip=(u.setupSkip||[]).filter(function(k){ return k!==x.k; }); uiSave(u); }
+    setupHtml=''; x.go(); setupRefresh();
+  }
+  else if(a==='close'){ const u=uiLoad(); u.setupDone=true; uiSave(u); setupRefresh(); if(b.dataset.go) newAction(b.dataset.go); }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&setupOpen&&$('setupDock').contains(document.activeElement)){ e.preventDefault(); setupMinimize(); } });
+// The panel notices every change to your data: on page change, on saving, and when you click away from a field.
+document.addEventListener('focusout',function(){ setTimeout(setupRefresh,350); });
+window.addEventListener('storage',function(){ setupRefresh(); });
+// Coming back to Home after a while opens a minimized panel again.
+function setupNudge(){
+  const u=uiLoad(); if(u.setupDone===true||setupOpen) return;
+  const at=+ssGet(SETUP_AT_KEY)||0; if(at&&Date.now()-at<15*60*1000) return;
+  if(setupSteps().complete) return; setupOpen=true; ssSet(SETUP_OPEN_KEY,'1'); setupHtml=''; setupRefresh();
+}
+
 // ===== Search and spreadsheet downloads =====
 const GS_PAGES=[['home','Home'],['calc','Bid calculator'],['saved','Saved bids'],['compare','Compare bids'],['customers','Customers'],['invoices','Invoices'],['reports','Reports'],['biz','My business']];
-const GS_ACTS=[['bid','New bid'],['customer','New customer'],['invoice','New invoice'],['license','Add a license or insurance'],['terms','Add legal terms']];
+const GS_ACTS=[['bid','New bid'],['customer','New customer'],['invoice','New invoice'],['license','Add a license or insurance'],['terms','Add legal terms'],['setup','Open the setup checklist']];
 let gsSel=0, gsItems=[];
 function gsBuild(q){
   q=q.trim().toLowerCase(); const out=[];
@@ -3026,7 +3149,7 @@ $('lList').addEventListener('click',function(e){
     R().push(row); isExample=false; showBanner(); renderTable(); update(); touch(); $('lMsg').textContent='Added "'+x.desc+'". Set the quantity in the table.';
   } else if(de){ a.splice(+de.dataset.ldel,1); libStore(a); libRender(); }
 });
-updateNavCounts(); renderHome();
+updateNavCounts(); renderHome(); try{ setupRefresh(); }catch(e){}
 </script>
 </body>
 </html>
