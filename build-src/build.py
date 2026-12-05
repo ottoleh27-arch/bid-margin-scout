@@ -61,9 +61,9 @@ $('restoreForm').addEventListener('submit',async function(e){
     io.observe(el);
   }
   const q=new URLSearchParams(location.search);
-  if(q.get('canceled')) toast('Checkout canceled. You have not been charged.');
-  else if(q.get('claim')==='pending') toast('Your payment is still processing. Refresh in a minute.');
-  else if(q.get('claim')) toast('That link did not work. Subscribe below, or request a new sign-in link.');
+  if(q.get('canceled')) toast('Checkout was canceled. You have not been charged.');
+  else if(q.get('claim')==='pending') toast('Your payment is still processing. Please refresh this page in a minute.');
+  else if(q.get('claim')) toast('That sign-in link is invalid or has expired. Please request a new one below, or start your free trial.');
   if(q.toString()) history.replaceState(null,'',location.pathname);
 })();
 </script>

@@ -1035,7 +1035,7 @@ function saveCurrent(asCopy){
   const ok=persist();
   cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=now; isExample=false; showBanner();
   $('bidName').value=b.name; refreshStatus();
-  if(!ok){ const el=$('saveStatus'); el.className='status dirty'; el.textContent='This browser blocked saving. Use Export backup on the Saved bids page so you do not lose it.'; }
+  if(!ok){ const el=$('saveStatus'); el.className='status dirty'; el.textContent='This browser blocked saving. Use Export backup on the Saved bids page to avoid losing this bid.'; }
 }
 function confirmLeave(){
   return !dirty || !R().length || confirm('You have unsaved changes to this bid. Continue without saving?');
@@ -1370,7 +1370,7 @@ function renderQuote(){
   return q;
 }
 $('quoteBtn').addEventListener('click',function(){
-  if(!quoteBuild()){ $('copyMsg').textContent='Price at least one row first, then create the quote.'; return; }
+  if(!quoteBuild()){ $('copyMsg').textContent='Please price at least one row before creating the quote.'; return; }
   const pf=qprofLoad(); $('qBiz').value=pf.biz||$('qBiz').value; $('qContact').value=pf.contact||$('qContact').value;
   if(pf.notes) $('qNotes').value=pf.notes;
   $('qJob').value=$('bidName').value.trim()||$('qJob').value; $('qMsg').textContent='';
@@ -1381,12 +1381,12 @@ $('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
 $('qEmail').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
   window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.biz?' from '+q.biz:''))+'&body='+encodeURIComponent(quoteText(q));
-  $('qMsg').textContent='Opening your email app. Press send there.';
+  $('qMsg').textContent='Opening your email application. Review the message and send it from there.';
 });
 $('qText').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
   window.location.href='sms:'+(to&&to.indexOf('@')<0?to.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent(quoteText(q));
-  $('qMsg').textContent='Opening your messages app. Press send there.';
+  $('qMsg').textContent='Opening your messaging application. Review the message and send it from there.';
 });
 $('qShare').addEventListener('click',function(){
   const q=renderQuote(); if(!q||!navigator.share) return;
@@ -1430,7 +1430,7 @@ function saveActual(clear){
   b.updatedAt=Date.now(); persist(); $('actualDlg').close(); renderSaved();
   $('savedMsg').textContent=clear?'Actuals removed.':'Actuals saved.';
 }
-$('aSave').addEventListener('click',function(){ if(num($('aCost').value)===null){ $('aOut').textContent='Enter what the job cost you.'; return; } saveActual(false); });
+$('aSave').addEventListener('click',function(){ if(num($('aCost').value)===null){ $('aOut').textContent='Enter the actual cost of the job.'; return; } saveActual(false); });
 $('aClear').addEventListener('click',function(){ saveActual(true); });
 
 // ===== My price list (items and unit costs you reuse) =====
