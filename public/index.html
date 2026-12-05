@@ -515,7 +515,12 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .agetbl th:first-child,.agetbl td:first-child{text-align:left;white-space:normal}
 .agetbl tfoot td{font-weight:700;border-bottom:0}
 .agetbl .late{color:var(--bad,#b42318);font-weight:700}
-.leftline{font-size:12px;color:var(--muted)}
+.leftline{font-size:12px;color:var(--muted);margin:0 8px}
+@media (max-width:720px){.agetbl td{text-align:left !important}.agetbl td.nil{display:none}.agetbl tfoot tr{background:var(--bg)}}
+.lostlist{list-style:none;margin:0;padding:0}
+.lostlist li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lostlist li span{flex:1}
+.lostlist small{color:var(--muted)}
 .hrow>button,.hbtns button{white-space:nowrap}
 .hrow>button{flex:none}
 .hbtns{display:flex;gap:6px;flex:none}
