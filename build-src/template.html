@@ -66,7 +66,7 @@ h2{font-weight:600;font-size:19px;letter-spacing:-0.015em;margin:0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-0.02em;line-height:1}
 .brand svg{width:24px;height:24px;flex:none}
 .tabs{display:flex;gap:2px;margin-left:8px}
-.tab{border:0;background:transparent;color:var(--muted);font-weight:550;font-size:14px;padding:8px 12px;border-radius:4px;display:inline-flex;gap:8px;align-items:center}
+.tab{white-space:nowrap;border:0;background:transparent;color:var(--muted);font-weight:550;font-size:14px;padding:8px 12px;border-radius:4px;display:inline-flex;gap:8px;align-items:center}
 .tab:hover{color:var(--ink);background:var(--field);filter:none}
 .tab[aria-current="page"]{color:var(--ink);background:var(--field);box-shadow:inset 0 -2px 0 var(--ink);border-radius:4px 4px 0 0}
 .count{font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
@@ -153,7 +153,7 @@ td.cat{width:118px}
 
 /* controls */
 label{font-size:14px;font-weight:600}
-textarea,input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%;min-width:0}
+textarea,input[type=text],input[type=number],input[type=email],input[type=tel],input[type=search],input[type=date],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%;min-width:0}
 textarea{font-family:var(--mono);font-size:13px;line-height:1.55;resize:vertical}
 input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.drop:focus-visible,.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -285,12 +285,36 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .qsecd .field em{font-style:normal;font-weight:400;color:var(--muted)}
 .qadd{margin-top:6px;font-size:13px;padding:6px 10px}
 .qbig{min-height:140px}
+.qsetup{background:var(--info-bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:14px}
+.qrow{margin:-4px 0 10px}
+.qpick .prow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qpick .prow input{margin-top:3px;flex:none}
+.qpick .prow small{display:block;color:var(--muted);font-size:12px}
+.qpick h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
+.qpick .qempty{color:var(--muted);font-size:14px;margin:0 0 8px}
+.bzgrid{display:grid;gap:18px;max-width:980px}
+.bzhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.bzhead h2{margin:0}
+.bzcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.bzrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}
+.bzrow+.bzrow{margin-top:8px}
+.bzrow strong{font-weight:650}
+.bzbtns{display:flex;gap:6px;flex-shrink:0}
+.bzbtns button{padding:6px 10px;font-size:13px}
+.bzmeta{color:var(--muted);font-size:13px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bzprev{color:var(--muted);font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.bzform{border:1px dashed var(--line2);border-radius:8px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.bzgroup{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.bzempty{color:var(--muted);font-size:14px;margin:6px 0 0}
+@media(max-width:640px){.bzcols{grid-template-columns:1fr}.bzrow{flex-direction:column}}
 .qta{font-family:var(--body);font-size:14px;width:100%}
 .qdoc .qsec{margin-top:16px}
 .qdoc .qsec h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:0 0 4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .qdoc .qsec p{margin:0 0 6px;font-size:13.5px;white-space:pre-line}
 .qdoc .qsec ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}
 .qdoc .qlic{font-size:12px;color:#444;margin-top:2px}
+.qdoc .qparties{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:6px}.qdoc .qparties .qfor{margin-bottom:0}
+.qdoc .qlegal h5{font-size:12px;margin:12px 0 3px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .qdoc .qsign{display:flex;gap:28px;margin-top:34px}.qdoc .qsign div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:12px;color:#444}
 .qdoc .qlegal{margin-top:26px;padding-top:14px;border-top:2px solid #111}
 .qdoc .qlegal h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -363,6 +387,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <button type="button" class="tab" data-view="calc" aria-current="page">Calculator</button>
       <button type="button" class="tab" data-view="saved">Saved bids <span class="count" id="savedCount" data-n="0">0</span></button>
       <button type="button" class="tab" data-view="compare">Compare <span class="count" id="cmpCount" data-n="0">0</span></button>
+      <button type="button" class="tab" data-view="biz">My business</button>
     </nav>
     <div class="topright">
       <span class="pill good">Pro active</span>
@@ -506,7 +531,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <label class="filebtn" for="importIn">Import backup<input type="file" id="importIn" accept=".json,application/json"></label>
       <span class="hint" id="savedMsg" role="status"></span>
     </div>
-    <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer. The backup also carries your company details and contract wording.</p>
+    <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer. The backup also carries your company details, licenses, legal terms and saved customers.</p>
   </div>
 
   <!-- ===== Compare ===== -->
@@ -519,6 +544,69 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
     <div class="cmpwrap" id="cmpWrap"><table class="cmp" id="cmpTable"></table></div>
   </div>
 
+  <!-- ===== My business ===== -->
+  <div id="viewBiz" hidden>
+    <div class="viewhead">
+      <div><h1>My business</h1><p class="lede" style="margin:6px 0 0">Save your company details, licenses, legal terms and customers once. Add any of them to a quote with a tick.</p></div>
+      <div class="toolrow"><button type="button" class="primary" data-view="calc">Back to the calculator</button></div>
+    </div>
+    <div class="bzgrid">
+      <section class="card" aria-labelledby="bzH1">
+        <div class="bzhead"><h2 id="bzH1">Company</h2><span class="hint" id="bzCoMsg" role="status"></span></div>
+        <div class="bzcols">
+          <div class="field"><label for="bzName">Company name</label><input type="text" id="bzName" maxlength="80" autocomplete="organization"></div>
+          <div class="field"><label for="bzContact">Phone or email</label><input type="text" id="bzContact" maxlength="80"></div>
+          <div class="field"><label for="bzAddr">Business address</label><input type="text" id="bzAddr" maxlength="160" autocomplete="street-address"></div>
+          <div class="field"><label for="bzWeb">Website</label><input type="text" id="bzWeb" maxlength="80" autocomplete="url"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="bzH2">
+        <div class="bzhead"><div><h2 id="bzH2">Licenses, insurance and credentials</h2><p class="hint" style="margin:4px 0 0">Contractor licenses, insurance, bonds, DOT and MC numbers, SAM.gov registration and similar.</p></div><button type="button" class="primary" id="bzCredAdd">Add a license or credential</button></div>
+        <form class="bzform" id="bzCredForm" hidden>
+          <div class="bzcols">
+            <div class="field"><label for="bzCredInd">Applies to</label><select id="bzCredInd"></select></div>
+            <div class="field"><label for="bzCredLabel">What it is</label><input type="text" id="bzCredLabel" maxlength="80" list="bzCredList" placeholder="For example: Plumbing contractor license" required></div>
+            <div class="field"><label for="bzCredNum">Number or details</label><input type="text" id="bzCredNum" maxlength="120" placeholder="License number, policy number or code"></div>
+            <div class="field"><label for="bzCredExp">Expires (optional)</label><input type="date" id="bzCredExp"></div>
+          </div>
+          <datalist id="bzCredList"></datalist>
+          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzCredCancel">Cancel</button></div>
+        </form>
+        <div id="bzCreds"></div>
+      </section>
+      <section class="card" aria-labelledby="bzH3">
+        <div class="bzhead"><div><h2 id="bzH3">Legal terms library</h2><p class="hint" style="margin:4px 0 0">Paste terms and conditions, legal notices, warranties, exclusions and qualifications from Word. Choose which field each applies to.</p></div><button type="button" class="primary" id="bzClAdd">Add terms</button></div>
+        <form class="bzform" id="bzClForm" hidden>
+          <div class="bzcols">
+            <div class="field"><label for="bzClTitle">Title</label><input type="text" id="bzClTitle" maxlength="80" placeholder="For example: Payment terms" required></div>
+            <div class="field"><label for="bzClKind">Type</label><select id="bzClKind"></select></div>
+            <div class="field"><label for="bzClInd">Applies to</label><select id="bzClInd"></select></div>
+          </div>
+          <div class="field"><label for="bzClText">Text <em>(paste from Word)</em></label><textarea id="bzClText" class="qta qbig" rows="10" maxlength="60000" placeholder="Paste your wording here. Blank lines separate paragraphs. For exclusions, put one per line." required></textarea></div>
+          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzClCancel">Cancel</button><button type="button" class="ghost" id="bzClStarter" hidden>Fill with suggested exclusions</button></div>
+          <p class="hint">Suggested exclusions are general starting points, not legal advice. Use the wording your attorney or trade association approved for anything that protects your company.</p>
+        </form>
+        <div id="bzClauses"></div>
+      </section>
+      <section class="card" aria-labelledby="bzH4">
+        <div class="bzhead"><div><h2 id="bzH4">Customers</h2><p class="hint" style="margin:4px 0 0">Saved customers fill in their details on a new quote.</p></div><button type="button" class="primary" id="bzCuAdd">Add a customer</button></div>
+        <form class="bzform" id="bzCuForm" hidden>
+          <div class="bzcols">
+            <div class="field"><label for="bzCuName">Customer or company name</label><input type="text" id="bzCuName" maxlength="80" required></div>
+            <div class="field"><label for="bzCuEmail">Email</label><input type="email" id="bzCuEmail" maxlength="120"></div>
+            <div class="field"><label for="bzCuPhone">Phone</label><input type="tel" id="bzCuPhone" maxlength="40"></div>
+            <div class="field"><label for="bzCuAddr">Address</label><input type="text" id="bzCuAddr" maxlength="160"></div>
+          </div>
+          <div class="field"><label for="bzCuNotes">Notes (only you see these)</label><textarea id="bzCuNotes" class="qta" rows="2" maxlength="500"></textarea></div>
+          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzCuCancel">Cancel</button></div>
+        </form>
+        <div class="field" id="bzCuSearchWrap" hidden><label for="bzCuSearch">Search customers</label><input type="search" id="bzCuSearch" maxlength="60"></div>
+        <div id="bzCustomers"></div>
+      </section>
+    </div>
+    <p class="hint" style="margin-top:14px;max-width:70ch">Everything here is stored in this browser on this device. Use Export backup on the Saved bids page to keep a copy or move it to another computer.</p>
+  </div>
+
   <footer>
     <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
     <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
@@ -529,35 +617,31 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
   <div class="dlg-grid">
     <div class="dlg-form">
-      <details class="qsecd" open><summary>Your company <small>Saved on this device</small></summary>
-        <div class="field"><label for="qBiz">Company name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
-        <div class="field"><label for="qContact">Phone or email</label><input type="text" id="qContact" maxlength="80"></div>
-        <div class="field"><label for="qAddr">Business address (optional)</label><input type="text" id="qAddr" maxlength="120" autocomplete="street-address"></div>
-        <div class="field"><label for="qLic">Contractor license, registration and insurance (all trades)</label><input type="text" id="qLic" maxlength="200" placeholder="For example: CSLB #123456 · Insured and bonded"></div>
-      </details>
-      <details class="qsecd" open><summary>Your trade wording <small>Saved separately for each trade</small></summary>
-        <div class="field"><label for="qTrade">Trade for this quote</label><select id="qTrade"><option value="general">All trades or general contractor</option><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="concrete">Concrete and masonry</option><option value="hvac">Heating and air conditioning</option><option value="roofing">Roofing</option><option value="painting">Painting and coatings</option><option value="carpentry">Carpentry and framing</option><option value="flooring">Flooring and tile</option><option value="drywall">Drywall and plaster</option><option value="landscaping">Landscaping and irrigation</option><option value="excavation">Excavation and site work</option><option value="cleaning">Janitorial and cleaning</option><option value="government">Government contract or subcontract</option><option value="other">Other trade</option></select></div>
-        <p class="hint" id="qTradeHint"></p>
-        <div class="field"><label for="qTLic">License numbers for this trade</label><input type="text" id="qTLic" maxlength="200" placeholder="For example: Plumbing license #P-98765"></div>
-        <div class="field"><label for="qQual">Qualifications and experience</label><textarea id="qQual" class="qta" rows="3" maxlength="3000" placeholder="Years in business, certifications, trade memberships, relevant projects"></textarea></div>
-        <div class="field"><label for="qExcl">Standard exclusions for this trade</label><textarea id="qExcl" class="qta" rows="4" maxlength="5000" placeholder="One per line"></textarea><button type="button" class="ghost qadd" id="qAddExcl">Add suggested exclusions</button></div>
-        <div class="field"><label for="qWarr">Warranty</label><textarea id="qWarr" class="qta" rows="3" maxlength="3000" placeholder="Workmanship and materials warranty terms"></textarea></div>
-        <div class="field"><label for="qTerms">Terms and conditions <em>(paste from Word)</em></label><textarea id="qTerms" class="qta qbig" rows="7" maxlength="40000" placeholder="Paste your full contract terms here: payment schedule, change orders, delays, liability limits, indemnity, dispute resolution, cancellation, and so on. Printed on its own pages after the quote."></textarea></div>
-        <div class="field"><label for="qLegal">Legal notices, regulations and disclosures <em>(paste from Word)</em></label><textarea id="qLegal" class="qta qbig" rows="7" maxlength="40000" placeholder="Paste the notices your state and your attorney require: license law notice, lien rights, right to cancel, insurance and bonding statements, code and regulation references."></textarea></div>
-        <p class="hint">Starter exclusions are general suggestions, not legal advice. Use the wording your attorney or trade association approved for anything that protects your company.</p>
-      </details>
-      <details class="qsecd" open><summary>This customer <small>Saved with this bid</small></summary>
-        <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80"></div>
-        <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
+      <div class="qsetup" id="qSetup" hidden><strong>Set up your business once.</strong> Save your company details, licenses, legal terms and customers in My business and add them to any quote with a tick.<button type="button" class="primary" id="qSetupBtn">Open My business</button></div>
+      <details class="qsecd" open><summary>Customer and job site</summary>
+        <div class="field"><label for="qCustPick">Saved customers</label><select id="qCustPick"></select></div>
+        <div class="btnrow qrow"><button type="button" class="ghost" id="qNewCust">New customer</button><button type="button" class="ghost" id="qSaveCust">Save this customer</button></div>
+        <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80" autocomplete="off"></div>
+        <div class="field"><label for="qCEmail">Customer email</label><input type="email" id="qCEmail" maxlength="120" autocomplete="off"></div>
+        <div class="field"><label for="qCPhone">Customer phone</label><input type="tel" id="qCPhone" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label for="qCAddr">Customer address</label><input type="text" id="qCAddr" maxlength="160" autocomplete="off"></div>
+        <div class="field"><label for="qSite">Job site address</label><input type="text" id="qSite" maxlength="200" autocomplete="off" placeholder="Where the work will be done or delivered"><button type="button" class="ghost qadd" id="qSameAddr">Same as customer address</button></div>
         <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
-        <div class="field"><label for="qScope">Scope of work for this job</label><textarea id="qScope" class="qta" rows="4" maxlength="5000"></textarea><button type="button" class="ghost qadd" id="qAddScope">Add scope checklist</button></div>
+      </details>
+      <details class="qsecd" open><summary>Job details</summary>
+        <div class="field"><label for="qInd">Field or trade for this quote</label><select id="qInd"></select></div>
+        <div class="field"><label for="qScope">Scope of work</label><textarea id="qScope" class="qta" rows="4" maxlength="5000"></textarea><button type="button" class="ghost qadd" id="qAddScope">Add scope checklist</button></div>
+        <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="5000" placeholder="One per line"></textarea><button type="button" class="ghost qadd" id="qAddExcl">Add suggested exclusions</button></div>
         <div class="field"><label for="qTermsJob">Additional terms for this customer</label><textarea id="qTermsJob" class="qta" rows="3" maxlength="5000" placeholder="Payment schedule, start date, access, change order process"></textarea></div>
-        <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="5000" placeholder="One per line"></textarea></div>
         <div class="field"><label for="qDiscJob">Disclosures for this customer</label><textarea id="qDiscJob" class="qta" rows="3" maxlength="5000" placeholder="Anything specific to this property or agreement"></textarea></div>
         <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
         <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
         <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
         <div class="field check"><input type="checkbox" id="qSign" checked><label for="qSign">Add signature lines for acceptance</label></div>
+      </details>
+      <details class="qsecd" open><summary>From My business <small>Untick to leave out of this quote</small></summary>
+        <div id="qLibPick"></div>
+        <button type="button" class="ghost qadd" id="qOpenBiz">Add or edit in My business</button>
       </details>
     </div>
     <div class="dlg-prev"><div id="qPreview"></div></div>
@@ -989,68 +1073,104 @@ $('copyBtn').addEventListener('click',function(){
 });
 
 // ===== Saved bids =====
-// ----- Quote profile and trade wording (defined early: saved bids use cleanQuote when they load) -----
-const TRADES=[{"k": "general", "l": "All trades or general contractor", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work", "Testing and removal of hazardous materials such as asbestos, lead or mold"], "scope": ["Work area and the finished result", "Materials and brands included", "Expected start and finish dates", "Site access, parking, power and water supplied by the customer", "Cleanup and debris removal"]}, {"k": "plumbing", "l": "Plumbing", "excl": ["Repair or replacement of concealed, corroded or non-code piping found after work begins", "Patching and painting of walls, floors and ceilings unless listed", "Fixtures, appliances and fittings not supplied by us", "Water damage, mold or sewage remediation", "Excavation, trenching and restoration of landscaping or paving", "Permit and inspection fees unless listed"], "scope": ["Fixtures and fittings to be installed (make and model)", "Supply, drain, waste and vent work included", "Shutoff valves and supply lines", "Water heater type, size and venting", "Pressure and leak testing", "Permit and inspection, and who pulls them"]}, {"k": "electrical", "l": "Electrical", "excl": ["Drywall patching, painting and finish repairs", "Utility company fees, service upgrades and meter work", "Upgrades to existing wiring or panels that are not listed, including aluminum or knob-and-tube wiring", "Fixtures, devices and equipment not supplied by us", "Low-voltage, data, security and audio-video wiring", "Permit and inspection fees unless listed"], "scope": ["Panel size and any service upgrade", "Circuits, outlets, switches and fixtures included (count and location)", "Who supplies fixtures and devices", "Load calculation and code requirements", "Permit, inspection and utility coordination", "Panel labeling and testing"]}, {"k": "concrete", "l": "Concrete and masonry", "excl": ["Soil testing, compaction and sub-base correction beyond what is listed", "Removal of unsuitable soil, rock, roots or buried debris", "Locating utilities and repairing lines that were not marked", "Reinforcement, thickness or strength beyond what is listed", "Cold or hot weather protection beyond normal practice", "Color variation, hairline cracking and finish differences that are normal to concrete", "Permits, surveys and engineering"], "scope": ["Area (square feet), thickness and slab or footing type", "Concrete strength (PSI) and reinforcement (rebar, mesh or fiber)", "Forming, grading and sub-base preparation", "Finish and sealer", "Demolition and haul-off of existing concrete", "Curing, control joints and cleanup"]}, {"k": "hvac", "l": "Heating and air conditioning", "excl": ["Ductwork, electrical or gas line changes that are not listed", "Existing equipment or ductwork found damaged or out of code", "Drywall, painting and finish repairs", "Thermostats or controls not listed", "Permit and inspection fees unless listed", "Repair of pre-existing refrigerant leaks beyond what is listed"], "scope": ["Equipment make, model and capacity", "Ductwork, vents and line sets included", "Thermostat and controls", "Load calculation", "Startup, testing and balancing", "Equipment and labor warranty"]}, {"k": "roofing", "l": "Roofing", "excl": ["Repair of rotted decking or framing found after tear-off, priced per sheet or per foot", "Interior damage or water intrusion that pre-dates our work", "Gutters, skylights, chimneys and solar equipment unless listed", "Permit and inspection fees unless listed", "Color or shade variation between old and new materials", "Protection of landscaping beyond normal care"], "scope": ["Roof area (squares), pitch and layers to remove", "Underlayment, flashing, vents and ridge included", "Shingle or material brand and color", "Decking replacement price per sheet", "Cleanup and magnetic sweep", "Manufacturer and workmanship warranty"]}, {"k": "painting", "l": "Painting and coatings", "excl": ["Repair of drywall, wood rot or water damage beyond normal preparation", "Lead-safe work on pre-1978 buildings unless listed", "Moving or covering furniture and wall hangings, which the customer does", "Wallpaper removal unless listed", "Color changes after materials are ordered", "Wood staining and specialty finishes unless listed"], "scope": ["Surfaces and rooms to be painted", "Preparation: cleaning, scraping, sanding, caulking and priming", "Paint brand, product line, sheen and number of coats", "Colors selected by the customer", "Protection of floors and furnishings", "Touch-ups and cleanup"]}, {"k": "carpentry", "l": "Carpentry and framing", "excl": ["Structural engineering or architectural design unless listed", "Hidden framing, rot or pest damage found after opening walls", "Painting, staining and finish coatings unless listed", "Electrical, plumbing and mechanical work", "Permit and inspection fees unless listed", "Customer-supplied materials and their defects"], "scope": ["Dimensions, locations and materials (species and grade)", "Framing, trim, doors and hardware included", "Fasteners and finish", "Demolition and disposal", "Delivery and storage of materials", "Cleanup"]}, {"k": "flooring", "l": "Flooring and tile", "excl": ["Subfloor repair, leveling and moisture mitigation beyond what is listed", "Removal and disposal of existing flooring unless listed", "Moving furniture and appliances", "Baseboards, transitions and trim unless listed", "Natural variation in material color and grain", "Permit fees where required"], "scope": ["Rooms and square footage", "Material, brand, color and pattern", "Underlayment, adhesive and transitions", "Removal and disposal of old flooring", "Subfloor preparation included", "Overage and waste allowance"]}, {"k": "drywall", "l": "Drywall and plaster", "excl": ["Texture matching beyond normal blending", "Painting and priming unless listed", "Water, mold or pest damage repairs", "Structural framing repairs", "Dust containment beyond normal protection", "Permit fees where required"], "scope": ["Rooms and square footage", "Board thickness and type (standard, moisture-resistant or fire-rated)", "Finish level (taping, mudding and sanding)", "Texture type", "Removal and disposal", "Cleanup"]}, {"k": "landscaping", "l": "Landscaping and irrigation", "excl": ["Plant replacement after the care period unless a plant warranty is listed", "Repair of existing irrigation lines that were not marked", "Underground utilities that were not marked", "Soil testing and amendments beyond what is listed", "Tree removal and work near utility lines", "Permits and association approvals"], "scope": ["Areas and square footage", "Plants, sod, trees and materials (sizes and quantities)", "Irrigation zones and controller", "Hardscape materials and layout", "Grading and drainage", "Watering and maintenance instructions"]}, {"k": "excavation", "l": "Excavation and site work", "excl": ["Rock, groundwater or unsuitable soil beyond what is listed", "Underground utilities that were not marked or located by the owner", "Handling of hazardous or contaminated soil", "Haul-off and disposal fees beyond what is listed", "Surveying, geotechnical work and engineering", "Permits and erosion control unless listed"], "scope": ["Scope and depth of excavation", "Quantities (cubic yards) and haul distance", "Grading and compaction", "Fill material source", "Erosion control and site protection", "Equipment and mobilization"]}, {"k": "cleaning", "l": "Janitorial and cleaning", "excl": ["Biohazard, mold or hazardous material cleanup", "Moving furniture or heavy equipment", "Exterior windows above reach unless listed", "Areas that are not accessible on the scheduled day", "Removal of stains or damage that cannot be fully restored", "Supplies and consumables unless listed"], "scope": ["Areas and square footage", "Service frequency and schedule", "Tasks included in each visit", "Supplies and equipment provided", "Access, keys and alarm procedures", "Insurance and background checks"]}, {"k": "government", "l": "Government contract or subcontract", "excl": ["Work outside the statement of work or solicitation", "Changes not approved by a written contract modification", "Delays in government-furnished property or information", "Items the solicitation does not require us to price", "Travel, permits or fees not stated in the solicitation", "Price assumptions stated in this bid"], "scope": ["Solicitation or contract number", "Statement of work paragraphs addressed", "Period of performance and delivery schedule", "Place of performance", "Required certifications and representations", "Subcontractors and teaming partners"]}, {"k": "other", "l": "Other trade", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work"], "scope": ["Work area and the finished result", "Materials included", "Expected start and finish dates", "Site access supplied by the customer", "Cleanup and debris removal"]}];
-const QPROF_KEY='bms.quote.profile.v1';
-const QCO={biz:'qBiz',contact:'qContact',addr:'qAddr',lic:'qLic'};
-const QTR={lic:'qTLic',qual:'qQual',excl:'qExcl',warr:'qWarr',terms:'qTerms',legal:'qLegal'};
-const QMAX={lic:200,qual:3000,excl:5000,warr:3000,terms:40000,legal:40000};
-const TRADE_KEYS=TRADES.map(function(t){ return t.k; });
-function tradeOf(k){ return TRADES.find(function(t){ return t.k===k; })||TRADES[0]; }
+// ----- Business library: company, licenses, legal terms and customers. Defined early because saved bids use cleanQuote when they load. -----
+const INDUSTRIES=[{"k": "general", "l": "General contractor or several trades", "g": "construction", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work", "Testing and removal of hazardous materials such as asbestos, lead or mold"], "scope": ["Work area and the finished result", "Materials and brands included", "Expected start and finish dates", "Site access, parking, power and water supplied by the customer", "Cleanup and debris removal"], "creds": ["Contractor license (state)", "Business license", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)", "OSHA safety training card", "SAM.gov UEI", "CAGE code"]}, {"k": "plumbing", "l": "Plumbing", "g": "construction", "excl": ["Repair or replacement of concealed, corroded or non-code piping found after work begins", "Patching and painting of walls, floors and ceilings unless listed", "Fixtures, appliances and fittings not supplied by us", "Water damage, mold or sewage remediation", "Excavation, trenching and restoration of landscaping or paving", "Permit and inspection fees unless listed"], "scope": ["Fixtures and fittings to be installed (make and model)", "Supply, drain, waste and vent work included", "Shutoff valves and supply lines", "Water heater type, size and venting", "Pressure and leak testing", "Permit and inspection, and who pulls them"], "creds": ["Plumbing contractor license", "Backflow tester certification", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "electrical", "l": "Electrical", "g": "construction", "excl": ["Drywall patching, painting and finish repairs", "Utility company fees, service upgrades and meter work", "Upgrades to existing wiring or panels that are not listed, including aluminum or knob-and-tube wiring", "Fixtures, devices and equipment not supplied by us", "Low-voltage, data, security and audio-video wiring", "Permit and inspection fees unless listed"], "scope": ["Panel size and any service upgrade", "Circuits, outlets, switches and fixtures included (count and location)", "Who supplies fixtures and devices", "Load calculation and code requirements", "Permit, inspection and utility coordination", "Panel labeling and testing"], "creds": ["Electrical contractor license", "Journeyman or master electrician card", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "concrete", "l": "Concrete and masonry", "g": "construction", "excl": ["Soil testing, compaction and sub-base correction beyond what is listed", "Removal of unsuitable soil, rock, roots or buried debris", "Locating utilities and repairing lines that were not marked", "Reinforcement, thickness or strength beyond what is listed", "Cold or hot weather protection beyond normal practice", "Color variation, hairline cracking and finish differences that are normal to concrete", "Permits, surveys and engineering"], "scope": ["Area (square feet), thickness and slab or footing type", "Concrete strength (PSI) and reinforcement (rebar, mesh or fiber)", "Forming, grading and sub-base preparation", "Finish and sealer", "Demolition and haul-off of existing concrete", "Curing, control joints and cleanup"], "creds": ["Contractor license (state)", "Concrete or masonry specialty license", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "hvac", "l": "Heating and air conditioning", "g": "construction", "excl": ["Ductwork, electrical or gas line changes that are not listed", "Existing equipment or ductwork found damaged or out of code", "Drywall, painting and finish repairs", "Thermostats or controls not listed", "Permit and inspection fees unless listed", "Repair of pre-existing refrigerant leaks beyond what is listed"], "scope": ["Equipment make, model and capacity", "Ductwork, vents and line sets included", "Thermostat and controls", "Load calculation", "Startup, testing and balancing", "Equipment and labor warranty"], "creds": ["HVAC contractor license", "EPA refrigerant certification", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "roofing", "l": "Roofing", "g": "construction", "excl": ["Repair of rotted decking or framing found after tear-off, priced per sheet or per foot", "Interior damage or water intrusion that pre-dates our work", "Gutters, skylights, chimneys and solar equipment unless listed", "Permit and inspection fees unless listed", "Color or shade variation between old and new materials", "Protection of landscaping beyond normal care"], "scope": ["Roof area (squares), pitch and layers to remove", "Underlayment, flashing, vents and ridge included", "Shingle or material brand and color", "Decking replacement price per sheet", "Cleanup and magnetic sweep", "Manufacturer and workmanship warranty"], "creds": ["Roofing contractor license", "Manufacturer installer certification", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "painting", "l": "Painting and coatings", "g": "construction", "excl": ["Repair of drywall, wood rot or water damage beyond normal preparation", "Lead-safe work on pre-1978 buildings unless listed", "Moving or covering furniture and wall hangings, which the customer does", "Wallpaper removal unless listed", "Color changes after materials are ordered", "Wood staining and specialty finishes unless listed"], "scope": ["Surfaces and rooms to be painted", "Preparation: cleaning, scraping, sanding, caulking and priming", "Paint brand, product line, sheen and number of coats", "Colors selected by the customer", "Protection of floors and furnishings", "Touch-ups and cleanup"], "creds": ["Painting contractor license", "EPA lead-safe certification", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "carpentry", "l": "Carpentry and framing", "g": "construction", "excl": ["Structural engineering or architectural design unless listed", "Hidden framing, rot or pest damage found after opening walls", "Painting, staining and finish coatings unless listed", "Electrical, plumbing and mechanical work", "Permit and inspection fees unless listed", "Customer-supplied materials and their defects"], "scope": ["Dimensions, locations and materials (species and grade)", "Framing, trim, doors and hardware included", "Fasteners and finish", "Demolition and disposal", "Delivery and storage of materials", "Cleanup"], "creds": ["Contractor license (state)", "Business license", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)", "OSHA safety training card", "SAM.gov UEI", "CAGE code"]}, {"k": "flooring", "l": "Flooring and tile", "g": "construction", "excl": ["Subfloor repair, leveling and moisture mitigation beyond what is listed", "Removal and disposal of existing flooring unless listed", "Moving furniture and appliances", "Baseboards, transitions and trim unless listed", "Natural variation in material color and grain", "Permit fees where required"], "scope": ["Rooms and square footage", "Material, brand, color and pattern", "Underlayment, adhesive and transitions", "Removal and disposal of old flooring", "Subfloor preparation included", "Overage and waste allowance"], "creds": ["Contractor license (state)", "Business license", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)", "OSHA safety training card", "SAM.gov UEI", "CAGE code"]}, {"k": "drywall", "l": "Drywall and plaster", "g": "construction", "excl": ["Texture matching beyond normal blending", "Painting and priming unless listed", "Water, mold or pest damage repairs", "Structural framing repairs", "Dust containment beyond normal protection", "Permit fees where required"], "scope": ["Rooms and square footage", "Board thickness and type (standard, moisture-resistant or fire-rated)", "Finish level (taping, mudding and sanding)", "Texture type", "Removal and disposal", "Cleanup"], "creds": ["Contractor license (state)", "Business license", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)", "OSHA safety training card", "SAM.gov UEI", "CAGE code"]}, {"k": "landscaping", "l": "Landscaping and irrigation", "g": "construction", "excl": ["Plant replacement after the care period unless a plant warranty is listed", "Repair of existing irrigation lines that were not marked", "Underground utilities that were not marked", "Soil testing and amendments beyond what is listed", "Tree removal and work near utility lines", "Permits and association approvals"], "scope": ["Areas and square footage", "Plants, sod, trees and materials (sizes and quantities)", "Irrigation zones and controller", "Hardscape materials and layout", "Grading and drainage", "Watering and maintenance instructions"], "creds": ["Landscape contractor license", "Pesticide applicator license", "Irrigation certification", "Workers’ compensation insurance", "General liability insurance"]}, {"k": "excavation", "l": "Excavation and site work", "g": "construction", "excl": ["Rock, groundwater or unsuitable soil beyond what is listed", "Underground utilities that were not marked or located by the owner", "Handling of hazardous or contaminated soil", "Haul-off and disposal fees beyond what is listed", "Surveying, geotechnical work and engineering", "Permits and erosion control unless listed"], "scope": ["Scope and depth of excavation", "Quantities (cubic yards) and haul distance", "Grading and compaction", "Fill material source", "Erosion control and site protection", "Equipment and mobilization"], "creds": ["Contractor license (state)", "Hazardous materials certification", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "specialty", "l": "Mechanical, elevator and specialty", "g": "construction", "excl": ["Hidden conditions in existing equipment, shafts or ceilings", "Work outside the equipment and floors described", "Permit, inspection and certification fees unless listed", "Electrical, structural and finish work by other trades", "After-hours and shutdown fees unless listed", "Worn or damaged parts found after work begins that are not listed"], "scope": ["Equipment and locations covered", "Parts and labor included", "Shutdown windows and site access", "Testing and code inspection", "Permits and certifications", "Warranty and service plan"], "creds": ["Specialty contractor license", "Elevator or mechanical certifications", "Workers’ compensation insurance", "General liability insurance", "Bond (bid, performance or payment)"]}, {"k": "supplies", "l": "Office and medical supplies", "g": "supplies", "excl": ["Sales tax and duties unless listed", "Installation, assembly or setup unless listed", "Items out of stock beyond the manufacturer lead time", "Returns of opened, custom or special-order items", "Freight to locations other than the delivery address listed", "Manufacturer price changes after the quote expires"], "scope": ["Item descriptions with brand, part or model numbers", "Quantities and units of measure", "Delivery address, dock or inside delivery, and delivery date", "Packaging, labeling and shipping method", "Warranty and returns policy", "Whether substitutions are allowed"], "creds": ["SAM.gov UEI", "CAGE code", "NAICS codes", "GSA schedule or contract number", "Business license", "Resale certificate", "Small business certification", "Authorized dealer letter"]}, {"k": "furniture", "l": "Furniture and equipment", "g": "supplies", "excl": ["Installation, assembly and removal of old furniture unless listed", "Electrical, data or structural work needed for installation", "Floor protection and after-hours access fees unless listed", "Delivery above the first floor or loading dock unless listed", "Fabric, finish or color variation within manufacturer tolerance", "Storage of goods before the installation date"], "scope": ["Item list with model, finish and fabric", "Quantities and floor locations", "Delivery and installation schedule", "Removal and disposal of old furniture", "Site access, elevator and dock requirements", "Warranty"], "creds": ["SAM.gov UEI", "CAGE code", "NAICS codes", "GSA schedule or contract number", "Business license", "Authorized dealer letter", "Small business certification"]}, {"k": "printing", "l": "Printing and promotional", "g": "supplies", "excl": ["Changes after proof approval", "Artwork, design and file preparation unless listed", "Color differences between screen proofs and printed pieces", "Production overruns and shortages within normal trade tolerance", "Storage after completion beyond the days listed", "Rush production unless listed"], "scope": ["Product, finished size and page count", "Paper stock and weight", "Colors, coatings and finishing (fold, bind, trim)", "Quantity and versions", "Proof process and approval", "Packaging, delivery address and date"], "creds": ["Business license", "SAM.gov UEI", "CAGE code", "Reseller permit", "Printing industry certification", "Small business certification"]}, {"k": "cleaning", "l": "Janitorial and cleaning", "g": "labor", "excl": ["Biohazard, mold or hazardous material cleanup", "Moving furniture or heavy equipment", "Exterior windows above reach unless listed", "Areas that are not accessible on the scheduled day", "Removal of stains or damage that cannot be fully restored", "Supplies and consumables unless listed"], "scope": ["Areas and square footage", "Service frequency and schedule", "Tasks included in each visit", "Supplies and equipment provided", "Access, keys and alarm procedures", "Insurance and background checks"], "creds": ["Business license", "Workers’ compensation insurance", "General liability insurance", "Janitorial bond", "SAM.gov UEI", "CAGE code", "Safety training certification"]}, {"k": "security", "l": "Security services", "g": "labor", "excl": ["Armed posts unless listed", "Holiday and overtime premiums unless listed", "Alarm monitoring and security equipment unless listed", "Duties outside the written post orders", "Investigations and reports beyond those described in the post orders", "Posts and sites not listed"], "scope": ["Post locations and hours covered", "Number of officers per shift", "Armed or unarmed posts", "Post orders and reporting", "Uniforms, vehicles and equipment", "Training and licensing requirements"], "creds": ["Security company license (state)", "Guard card numbers", "Armed services permit", "Workers’ compensation insurance", "General liability insurance", "SAM.gov UEI"]}, {"k": "it", "l": "IT and technical services", "g": "labor", "excl": ["Hardware, software licenses and subscriptions unless listed", "Data recovery beyond the stated scope", "Work on systems that are undocumented or inaccessible", "After-hours and on-site support unless listed", "Outages caused by third-party vendors", "Training beyond the hours listed"], "scope": ["Systems, users and locations covered", "Services included (help desk, monitoring, projects)", "Response and resolution times", "Hours of coverage", "Reporting and meetings", "Security and compliance requirements"], "creds": ["Business license", "SAM.gov UEI", "CAGE code", "Cybersecurity certification (for example CMMC or ISO 27001)", "Professional liability insurance", "Vendor partner certifications"]}, {"k": "staffing", "l": "Staffing and temporary labor", "g": "labor", "excl": ["Overtime, holiday and shift premiums unless listed", "Benefits beyond those required by law", "Background, drug and credential checks beyond those listed", "Replacement of staff outside the guarantee period", "Travel and per diem unless listed", "Direct-hire conversion fees unless listed"], "scope": ["Positions and number of staff", "Hours and schedule", "Bill rates and overtime rates", "Screening and credential checks included", "Start date and contract length", "Replacement guarantee"], "creds": ["Staffing agency license (state)", "Workers’ compensation insurance", "General liability insurance", "E-Verify participation", "SAM.gov UEI"]}, {"k": "consulting", "l": "Engineering and consulting", "g": "labor", "excl": ["Construction administration unless listed", "Surveying, geotechnical work and testing", "Permit and agency fees", "Revisions beyond the review rounds included", "Expert witness services and testimony", "Work outside the deliverables described"], "scope": ["Deliverables and formats", "Phases and milestones", "Meetings and site visits included", "Review rounds included", "Schedule and due dates", "Assumptions and customer responsibilities"], "creds": ["Professional license (PE, RA or other)", "Firm registration", "Professional liability insurance", "SAM.gov UEI", "Business license"]}, {"k": "training", "l": "Training", "g": "labor", "excl": ["Materials beyond those listed", "Travel, lodging and venue costs unless listed", "Certification and exam fees", "Make-up sessions", "Participants above the stated class size", "Recording or reuse of course content"], "scope": ["Course topics and learning objectives", "Session length and number of sessions", "Class size", "Location or online platform", "Materials and certificates", "Instructor qualifications"], "creds": ["Business license", "Instructor certifications", "Accreditation or approvals", "General liability insurance", "SAM.gov UEI"]}, {"k": "trucking", "l": "Trucking and hauling", "g": "freight", "excl": ["Detention, layover and waiting time unless listed", "Fuel surcharge changes beyond the stated rate", "Loading and unloading unless listed", "Liftgate, inside delivery and appointment fees unless listed", "Cargo not described at booking, including hazardous or oversize loads", "Delays from weather, road closures or customs", "Cargo value above the stated coverage"], "scope": ["Origin, destination and stops", "Commodity, weight and dimensions", "Equipment type", "Pickup and delivery windows", "Transit time and tracking", "Accessorial charges that are included", "Cargo insurance coverage"], "creds": ["USDOT number", "MC (operating authority) number", "Cargo insurance", "Auto liability insurance", "Broker bond (BMC-84)", "Hazmat registration or endorsement", "SCAC code", "SAM.gov UEI"]}, {"k": "courier", "l": "Courier and delivery", "g": "freight", "excl": ["Items that are not packed for transit", "Prohibited and hazardous items", "Delivery attempts beyond those listed", "Signature or identification checks unless requested", "Delays caused by incorrect addresses or closed locations", "Declared value above the stated coverage"], "scope": ["Pickup and delivery addresses", "Service level and delivery windows", "Package size and weight limits", "Proof of delivery", "Number of delivery attempts", "Coverage for loss or damage"], "creds": ["Business license", "Auto liability insurance", "Cargo insurance", "Workers’ compensation insurance", "SAM.gov UEI", "Background-check program"]}, {"k": "moving", "l": "Moving", "g": "freight", "excl": ["Items of extraordinary value unless declared in writing", "Disassembly and reassembly unless listed", "Stairs, long carries and elevator fees unless listed", "Packing materials and packing labor unless listed", "Damage to items packed by the customer", "Storage beyond the days listed"], "scope": ["Origin and destination addresses", "Inventory or room-by-room list", "Crew size and truck size", "Packing and unpacking included", "Date, time window and access", "Valuation and insurance coverage"], "creds": ["USDOT number", "Mover or household goods license (state)", "Cargo insurance", "Workers’ compensation insurance", "General liability insurance"]}, {"k": "warehouse", "l": "Warehousing and supply chain", "g": "freight", "excl": ["Storage beyond the stated term", "Handling of items not on the receiving report", "Hazardous, perishable or regulated goods unless agreed", "Insurance on stored goods unless purchased", "Inventory differences within normal tolerance", "Rush or after-hours handling unless listed"], "scope": ["Space or pallet positions", "Receiving, put-away and picking services", "Storage term and rates", "Inventory reporting", "Shipping and cut-off times", "Insurance and security"], "creds": ["Warehouse license or registration", "General liability insurance", "Warehouse legal liability insurance", "Fire and safety certification", "C-TPAT or similar security program", "SAM.gov UEI"]}, {"k": "government", "l": "Government contract or subcontract", "g": "any", "excl": ["Work outside the statement of work or solicitation", "Changes not approved by a written contract modification", "Delays in government-furnished property or information", "Items the solicitation does not require us to price", "Travel, permits or fees not stated in the solicitation", "Price assumptions stated in this bid"], "scope": ["Solicitation or contract number", "Statement of work paragraphs addressed", "Period of performance and delivery schedule", "Place of performance", "Required certifications and representations", "Subcontractors and teaming partners"], "creds": ["SAM.gov UEI", "CAGE code", "NAICS codes", "Small business certification", "GSA schedule or contract number", "Business license"]}, {"k": "other", "l": "Other field", "g": "any", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work"], "scope": ["Work area and the finished result", "Materials included", "Expected start and finish dates", "Site access supplied by the customer", "Cleanup and debris removal"], "creds": ["Business license", "General liability insurance", "Workers’ compensation insurance", "SAM.gov UEI"]}];
+const GROUPS=[{k:'construction',l:'Construction & trades'},{k:'supplies',l:'Supplies & printing'},{k:'labor',l:'Labor & services'},{k:'freight',l:'Freight & logistics'},{k:'any',l:'Any field'}];
+const KINDS=[{k:'terms',l:'Terms and conditions'},{k:'legal',l:'Legal notices and disclosures'},{k:'warranty',l:'Warranty'},{k:'exclusions',l:'Standard exclusions'},{k:'qualifications',l:'Qualifications'}];
+const IND_KEYS=INDUSTRIES.map(function(x){ return x.k; }), KIND_KEYS=KINDS.map(function(x){ return x.k; });
+const BIZ_KEY='bms.biz.v1', OLD_PROF_KEY='bms.quote.profile.v1';
+let bizMem=null;
+function indOf(k){ return INDUSTRIES.find(function(t){ return t.k===k; })||null; }
+function groupLabel(k){ const g=GROUPS.find(function(x){ return x.k===k; }); return g?g.l:''; }
+function indLabel(ind){ if(ind==='all') return 'All fields'; if(/^g:/.test(ind)) return 'All '+groupLabel(ind.slice(2)).toLowerCase(); const i=indOf(ind); return i?i.l:'All fields'; }
+function validInd(v){ v=String(v||''); return v==='all'||(/^g:/.test(v)&&GROUPS.some(function(g){ return g.k===v.slice(2); }))||IND_KEYS.indexOf(v)>=0; }
+function appliesTo(ind,qInd){ if(ind==='all') return true; if(/^g:/.test(ind)){ const i=indOf(qInd); return Boolean(i&&i.g===ind.slice(2)); } return ind===qInd; }
+function defaultIndFor(modelKey,last){ const c=INDUSTRIES.filter(function(x){ return x.g===modelKey; }); if(last&&c.some(function(x){ return x.k===last; })) return last; return c.length?c[0].k:'general'; }
+function sstr(v,n){ return String(v===null||v===undefined?'':v).slice(0,n); }
 function qClean(t){
   return String(t==null?'':t).replace(/\r\n?/g,'\n').replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u2028\u2029]/g,'\n').replace(/\u0000/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-\u2022*]+/,'').trim(); }).filter(Boolean); }
 function qparas(t){ return qClean(t).split(/\n{2,}/).map(function(x){ return x.trim(); }).filter(Boolean); }
-// Saved company profile: company details plus one block of wording for each trade.
-function qprofNormalize(o){
-  if(!o||typeof o!=='object'||Array.isArray(o)) o={};
-  const out={biz:String(o.biz||''),contact:String(o.contact||''),addr:String(o.addr||''),lic:String(o.lic||''),last:TRADE_KEYS.indexOf(o.last)>=0?o.last:'general',trades:{}};
+function bizBlank(){ return {company:{name:'',contact:'',address:'',website:''},creds:[],clauses:[],customers:[],last:''}; }
+function bizNormalize(o){
+  const b=bizBlank(); if(!o||typeof o!=='object'||Array.isArray(o)) return b;
+  const c=(o.company&&typeof o.company==='object')?o.company:{};
+  b.company={name:sstr(c.name,80),contact:sstr(c.contact,80),address:sstr(c.address,160),website:sstr(c.website,80)};
+  b.last=IND_KEYS.indexOf(o.last)>=0?o.last:'';
+  const idOf=function(x){ return String((x&&x.id)||'').replace(/[^\w-]/g,'').slice(0,40)||uid(); };
+  const arr=function(v,n){ return Array.isArray(v)?v.slice(0,n):[]; };
+  arr(o.creds,100).forEach(function(x){
+    if(!x||typeof x!=='object') return; const label=sstr(x.label,80).trim(); if(!label) return;
+    b.creds.push({id:idOf(x),label:label,number:sstr(x.number,120),expires:/^\d{4}-\d{2}-\d{2}$/.test(String(x.expires||''))?x.expires:'',ind:validInd(x.ind)?x.ind:'all'});
+  });
+  arr(o.clauses,200).forEach(function(x){
+    if(!x||typeof x!=='object') return; const text=sstr(x.text,60000); if(!text.trim()) return;
+    b.clauses.push({id:idOf(x),title:sstr(x.title,80).trim()||'Untitled',kind:KIND_KEYS.indexOf(x.kind)>=0?x.kind:'terms',ind:validInd(x.ind)?x.ind:'all',text:text,updated:Number(x.updated)||0});
+  });
+  arr(o.customers,1000).forEach(function(x){
+    if(!x||typeof x!=='object') return; const name=sstr(x.name,80).trim(); if(!name) return;
+    b.customers.push({id:idOf(x),name:name,email:sstr(x.email,120),phone:sstr(x.phone,40),address:sstr(x.address,160),notes:sstr(x.notes,500),updated:Number(x.updated)||0});
+  });
+  return b;
+}
+// Older versions kept one block of wording per trade. Turn that into library entries once.
+function bizFromOld(o){
+  const b=bizBlank(); if(!o||typeof o!=='object') return b;
+  b.company={name:sstr(o.biz,80),contact:sstr(o.contact,80),address:sstr(o.addr,160),website:''};
+  if(o.lic) b.creds.push({id:uid(),label:'License, registration and insurance',number:sstr(o.lic,120),expires:'',ind:'all'});
+  const kinds=[['qual','qualifications','Qualifications'],['excl','exclusions','Standard exclusions'],['warr','warranty','Warranty'],['terms','terms','Terms and conditions'],['legal','legal','Legal notices and disclosures']];
+  const put=function(ind,t){ kinds.forEach(function(r){ const txt=String(t[r[0]]||'').trim(); if(txt) b.clauses.push({id:uid(),title:r[2],kind:r[1],ind:ind,text:txt.slice(0,60000),updated:Date.now()}); }); };
   const tr=(o.trades&&typeof o.trades==='object'&&!Array.isArray(o.trades))?o.trades:null;
-  if(tr){ TRADE_KEYS.forEach(function(k){ if(tr[k]&&typeof tr[k]==='object'){ const t={}; Object.keys(QTR).forEach(function(f){ t[f]=String(tr[k][f]||'').slice(0,QMAX[f]); }); out.trades[k]=t; } }); }
-  else if(o.qual||o.notes||o.excl||o.disc){ out.trades.general={lic:'',qual:String(o.qual||'').slice(0,QMAX.qual),excl:String(o.excl||'').slice(0,QMAX.excl),warr:'',terms:String(o.notes||'').slice(0,QMAX.terms),legal:String(o.disc||'').slice(0,QMAX.legal)}; }
-  return out;
+  if(tr){ Object.keys(tr).forEach(function(k){
+    if(IND_KEYS.indexOf(k)<0||!tr[k]||typeof tr[k]!=='object') return; const ind=(k==='general')?'all':k;
+    if(tr[k].lic) b.creds.push({id:uid(),label:'License',number:sstr(tr[k].lic,120),expires:'',ind:ind}); put(ind,tr[k]); }); }
+  else put('all',{qual:o.qual,excl:o.excl,terms:o.notes,legal:o.disc});
+  return b;
 }
-function qprofLoad(){ let o={}; try{ o=JSON.parse(localStorage.getItem(QPROF_KEY)||'{}'); }catch(e){ o={}; } return qprofNormalize(o); }
-let qTradeCur='general';
-function qprofSave(){
-  try{
-    const o=qprofLoad();
-    Object.keys(QCO).forEach(function(k){ o[k]=$(QCO[k]).value; });
-    const t={}; Object.keys(QTR).forEach(function(f){ t[f]=$(QTR[f]).value; }); o.trades[qTradeCur]=t; o.last=qTradeCur;
-    localStorage.setItem(QPROF_KEY,JSON.stringify(o));
-  }catch(e){}
+function bizLoad(){
+  let raw=null; try{ raw=localStorage.getItem(BIZ_KEY); }catch(e){ return bizNormalize(bizMem); }
+  if(raw){ try{ return bizNormalize(JSON.parse(raw)); }catch(e){ return bizBlank(); } }
+  let old=null; try{ const r=localStorage.getItem(OLD_PROF_KEY); if(r) old=JSON.parse(r); }catch(e){ old=null; }
+  if(old){ const m=bizNormalize(bizFromOld(old)); bizSave(m); return m; }
+  return bizNormalize(bizMem);
 }
-function qLoadTrade(k){
-  qTradeCur=TRADE_KEYS.indexOf(k)>=0?k:'general'; $('qTrade').value=qTradeCur;
-  const pf=qprofLoad(), t=pf.trades[qTradeCur]||{}, tr=tradeOf(qTradeCur);
-  Object.keys(QTR).forEach(function(f){ $(QTR[f]).value=t[f]||''; });
-  $('qExcl').placeholder='One per line. For example:\n'+tr.excl.slice(0,2).join('\n');
-  $('qScope').placeholder='Describe the work for this customer. Consider: '+tr.scope.slice(0,4).join('; ').toLowerCase()+'.';
-  const generic=(qTradeCur==='general'||qTradeCur==='other');
-  $('qTradeHint').textContent=generic?'This wording is used whenever no specific trade is chosen. Choose a trade to keep a separate set for it.':'The wording below is saved for '+tr.l.toLowerCase()+' only. Choose another trade to keep a separate set.';
-  $('qAddExcl').textContent=generic?'Add suggested exclusions':'Add suggested '+tr.l.toLowerCase()+' exclusions';
+function bizSave(b){ bizMem=b; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); return true; }catch(e){ return false; } }
+// Merge a backup into this device: fill blanks and add items that are not here yet.
+function bizMerge(cur,inc){
+  let added=0;
+  ['name','contact','address','website'].forEach(function(k){ if(!cur.company[k]&&inc.company[k]) cur.company[k]=inc.company[k]; });
+  [['creds'],['clauses'],['customers']].forEach(function(r){ const k=r[0]; inc[k].forEach(function(x){ if(!cur[k].some(function(y){ return y.id===x.id; })){ cur[k].push(x); added++; } }); });
+  return added;
 }
-function qLoadCompany(){ const pf=qprofLoad(); Object.keys(QCO).forEach(function(k){ $(QCO[k]).value=pf[k]; }); return pf; }
 // Per-customer contract details travel with each saved bid.
-const QJOB_IDS={cust:'qCust',to:'qTo',job:'qJob',scope:'qScope',terms:'qTermsJob',excl:'qExclJob',disc:'qDiscJob'};
 function cleanQuote(o){
   o=(o&&typeof o==='object')?o:{};
-  const t=function(k,n){ return String(o[k]===undefined||o[k]===null?'':o[k]).slice(0,n); };
+  const t=function(k,n){ return sstr(o[k],n); };
   const v=num(o.valid), d=num(o.dep);
-  return {trade:TRADE_KEYS.indexOf(o.trade)>=0?o.trade:'',cust:t('cust',80),to:t('to',80),job:t('job',100),scope:t('scope',5000),terms:t('terms',5000),excl:t('excl',5000),disc:t('disc',5000),
-    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false,sign:o.sign!==false};
+  let email=t('email',120), phone=t('phone',40);
+  if(!email&&!phone&&o.to){ const to=String(o.to).trim(); if(to.indexOf('@')>0) email=to.slice(0,120); else phone=to.slice(0,40); }
+  const ind=IND_KEYS.indexOf(o.ind)>=0?o.ind:(IND_KEYS.indexOf(o.trade)>=0?o.trade:'');
+  return {ind:ind,custId:t('custId',40).replace(/[^\w-]/g,''),cust:t('cust',80),email:email,phone:phone,addr:t('addr',160),site:t('site',200),job:t('job',100),
+    scope:t('scope',5000),terms:t('terms',5000),excl:t('excl',5000),disc:t('disc',5000),
+    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false,sign:o.sign!==false,
+    off:(Array.isArray(o.off)?o.off:[]).slice(0,300).map(function(x){ return String(x).replace(/[^\w-]/g,'').slice(0,40); }).filter(Boolean)};
 }
+const QJOB_IDS={cust:'qCust',email:'qCEmail',phone:'qCPhone',addr:'qCAddr',site:'qSite',job:'qJob',scope:'qScope',terms:'qTermsJob',excl:'qExclJob',disc:'qDiscJob'};
+let qOff=[], qIndSet=false;
 function qGet(){
   const o={}; Object.keys(QJOB_IDS).forEach(function(k){ o[k]=$(QJOB_IDS[k]).value; });
-  o.trade=$('qTrade').value; o.valid=$('qValid').value; o.dep=$('qDep').value; o.show=$('qShow').checked; o.sign=$('qSign').checked;
+  o.ind=qIndSet?$('qInd').value:''; o.custId=$('qCustPick').value;
+  o.valid=$('qValid').value; o.dep=$('qDep').value; o.show=$('qShow').checked; o.sign=$('qSign').checked; o.off=qOff.slice();
   return cleanQuote(o);
 }
 function qSet(o){
-  const c=cleanQuote(o), pf=qprofLoad();
+  const c=cleanQuote(o);
   Object.keys(QJOB_IDS).forEach(function(k){ $(QJOB_IDS[k]).value=c[k]; });
   $('qValid').value=c.valid; $('qDep').value=c.dep; $('qShow').checked=c.show; $('qSign').checked=c.sign;
-  qLoadCompany(); qLoadTrade(c.trade||pf.last);
+  qOff=c.off.slice(); qIndSet=Boolean(c.ind);
+  $('qInd').value=c.ind||defaultIndFor(model,bizLoad().last);
+  renderCustPick(c.custId); renderLibPick();
 }
 const STORE_KEY='bms.bids.v1';
 let memStore=null, bids=[], cur={id:null,createdAt:null}, selArr=[], savedAt=null, storeOk=true;
@@ -1166,7 +1286,7 @@ function newBid(){
 }
 
 // ===== Views =====
-const VIEWS={calc:'viewCalc',saved:'viewSaved',compare:'viewCompare'};
+const VIEWS={calc:'viewCalc',saved:'viewSaved',compare:'viewCompare',biz:'viewBiz'};
 function showView(name){
   if(!VIEWS[name]) name='calc';
   Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden=(k!==name); });
@@ -1174,6 +1294,7 @@ function showView(name){
   document.body.dataset.view=name;
   if(name==='saved') renderSaved();
   if(name==='compare') renderCompare();
+  if(name==='biz') renderBiz();
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
@@ -1245,9 +1366,9 @@ $('cmpBtn').addEventListener('click',function(){ showView('compare'); });
 $('cmpPick').addEventListener('click',function(){ showView('saved'); });
 $('cmpPrint').addEventListener('click',function(){ window.print(); });
 $('exportBtn').addEventListener('click',function(){
-  const pf=qprofLoad(), hasPf=Boolean(pf.biz||pf.contact||pf.addr||pf.lic||Object.keys(pf.trades).length);
-  if(!bids.length&&!hasPf){ $('savedMsg').textContent='Nothing to export yet.'; return; }
-  const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:3,bids:bids,contractProfile:hasPf?pf:null},null,2)],{type:'application/json'});
+  const biz=bizLoad(), hasBiz=Boolean(biz.company.name||biz.company.contact||biz.company.address||biz.creds.length||biz.clauses.length||biz.customers.length);
+  if(!bids.length&&!hasBiz){ $('savedMsg').textContent='Nothing to export yet.'; return; }
+  const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:4,bids:bids,business:hasBiz?biz:null},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='bid-margin-scout-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
@@ -1268,14 +1389,9 @@ $('importIn').addEventListener('change',function(e){
         else skipped++;
       });
       bids=bids.slice(0,300); persist(); renderSaved();
-      let pfNote=''; const ip=d&&!Array.isArray(d)&&d.contractProfile;
-      if(ip&&typeof ip==='object'){
-        try{
-          const inc=qprofNormalize(ip), cur=qprofLoad(); let n=0;
-          ['biz','contact','addr','lic'].forEach(function(k){ if(!cur[k]&&inc[k]) cur[k]=inc[k]; });
-          Object.keys(inc.trades).forEach(function(k){ if(!cur.trades[k]){ cur.trades[k]=inc.trades[k]; n++; } });
-          localStorage.setItem(QPROF_KEY,JSON.stringify(cur)); pfNote=' Your company and contract wording was restored'+(n?' for '+n+' '+(n===1?'trade':'trades'):'')+'.';
-        }catch(e2){}
+      let pfNote=''; const ib=d&&!Array.isArray(d)&&d.business;
+      if(ib&&typeof ib==='object'){
+        try{ const cur=bizLoad(), n=bizMerge(cur,bizNormalize(ib)); bizSave(cur); pfNote=' Your company details, licenses, legal terms and customers were restored'+(n?' ('+n+' added)':'')+'.'; }catch(e2){}
       }
       $('savedMsg').textContent='Imported '+added+' new'+(updated?', updated '+updated:'')+(skipped?', skipped '+skipped+' already here':'')+'.'+pfNote;
     }catch(err){ $('savedMsg').textContent='That file is not a Bid Margin Scout backup.'; }
@@ -1443,22 +1559,36 @@ function quoteBuild(job){
 }
 function quoteModel(){
   const b=quoteBuild($('qJob').value.trim()); if(!b) return null;
+  const biz=bizLoad(), ind=$('qInd').value;
   const v=function(id){ return $(id).value.trim(); }, cl=function(id){ return qClean($(id).value); };
   const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30))), dep=clamp(num($('qDep').value)||0,0,100);
   const d=new Date(), until=new Date(d.getTime()+days*864e5), f={month:'long',day:'numeric',year:'numeric'};
-  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),addr:v('qAddr'),
-    lic:[v('qLic'),v('qTLic')].filter(Boolean),qual:cl('qQual'),warr:cl('qWarr'),
-    scope:cl('qScope'),excl:qLines(cl('qExcl')).concat(qLines(cl('qExclJob'))),jobTerms:cl('qTermsJob'),jobDisc:cl('qDiscJob'),
-    terms:cl('qTerms'),legal:cl('qLegal'),sign:$('qSign').checked,
-    customer:v('qCust'),job:v('qJob')||'Quote',show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
+  const use=function(x){ return appliesTo(x.ind,ind)&&qOff.indexOf(x.id)<0; };
+  const cs=biz.clauses.filter(use), of=function(kind){ return cs.filter(function(c){ return c.kind===kind; }); };
+  const seen={}, excl=[];
+  of('exclusions').map(function(c){ return qLines(qClean(c.text)); }).concat([qLines(cl('qExclJob'))]).forEach(function(list){ list.forEach(function(x){ const k=x.toLowerCase(); if(!seen[k]){ seen[k]=1; excl.push(x); } }); });
+  const blk=function(c){ return {title:c.title,text:qClean(c.text)}; };
+  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),company:biz.company,
+    creds:biz.creds.filter(use).map(function(c){ return c.number?c.label+': '+c.number:c.label; }),
+    excl:excl,qual:of('qualifications').map(function(c){ return qClean(c.text); }),warr:of('warranty').map(function(c){ return qClean(c.text); }),
+    terms:of('terms').map(blk),legal:of('legal').map(blk),
+    scope:cl('qScope'),jobTerms:cl('qTermsJob'),jobDisc:cl('qDiscJob'),sign:$('qSign').checked,
+    customer:{name:v('qCust'),email:v('qCEmail'),phone:v('qCPhone'),addr:v('qCAddr')},site:v('qSite'),
+    job:v('qJob')||'Quote',show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
 }
 function quoteHTML(q){
   const row=function(d,qty,pr){ return '<tr><td>'+esc(d)+'</td><td class="r">'+esc(qty)+'</td>'+(q.show?'<td class="r">'+(pr===null?'':usd2.format(pr))+'</td>':'')+'</tr>'; };
   const paras=function(t){ return qparas(t).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join(''); };
   const sec=function(t,body){ return body?'<div class="qsec"><h4>'+t+'</h4>'+body+'</div>':''; };
-  const loc=[q.addr,q.contact].filter(Boolean).join(' · ');
-  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div>'+(loc?'<div class="qsub">'+esc(loc)+'</div>':'')+(q.lic.length?'<div class="qlic">'+esc(q.lic.join(' · '))+'</div>':'')+'</div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
-  if(q.customer) h+='<div class="qfor"><span>Prepared for</span>'+esc(q.customer)+'</div>';
+  const co=q.company, loc=[co.address,co.contact,co.website].filter(Boolean).join(' · ');
+  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(co.name||'Your business')+'</div>'+(loc?'<div class="qsub">'+esc(loc)+'</div>':'')+(q.creds.length?'<div class="qlic">'+esc(q.creds.join(' · '))+'</div>':'')+'</div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
+  const c=q.customer, cl2=[c.addr,[c.email,c.phone].filter(Boolean).join(' · ')].filter(Boolean);
+  if(c.name||cl2.length||q.site){
+    h+='<div class="qparties">';
+    if(c.name||cl2.length) h+='<div class="qfor"><span>Prepared for</span>'+esc(c.name)+cl2.map(function(x){ return '<div style="font-size:13px;color:#444">'+esc(x)+'</div>'; }).join('')+'</div>';
+    if(q.site) h+='<div class="qfor"><span>Job site</span>'+esc(q.site)+'</div>';
+    h+='</div>';
+  }
   h+='<h3>'+esc(q.job)+'</h3>';
   h+=sec('Scope of work',paras(q.scope));
   h+='<table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
@@ -1473,22 +1603,27 @@ function quoteHTML(q){
   if(q.dep>0) h+='<div class="qdep"><span>Deposit due to schedule the work ('+q.dep+'%)</span><span>'+usd2.format(q.depAmt)+'</span></div><div class="qdep"><span>Balance due on completion</span><span>'+usd2.format(round2(q.total-q.depAmt))+'</span></div>';
   h+=sec('Exclusions',q.excl.length?'<ul>'+q.excl.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'');
   h+=sec('Terms for this job',paras(q.jobTerms));
-  h+=sec('Qualifications',paras(q.qual));
-  h+=sec('Warranty',paras(q.warr));
+  h+=sec('Qualifications',q.qual.map(paras).join(''));
+  h+=sec('Warranty',q.warr.map(paras).join(''));
   h+=sec('Disclosures for this job',paras(q.jobDisc));
   h+='<p class="qvalid" style="margin-top:14px">This quote is valid until '+esc(q.until)+'.</p>';
   if(q.sign) h+='<div class="qsign"><div>Customer signature and date</div><div>Contractor signature and date</div></div>';
-  if(q.terms||q.legal){
-    h+='<div class="qlegal">'+(q.terms?'<h4>Terms and conditions</h4>'+paras(q.terms):'')+(q.legal?'<h4>Legal notices and disclosures</h4>'+paras(q.legal):'')+'</div>';
+  if(q.terms.length||q.legal.length){
+    const blocks=function(a){ return a.map(function(x){ return '<h5>'+esc(x.title)+'</h5>'+paras(x.text); }).join(''); };
+    h+='<div class="qlegal">'+(q.terms.length?'<h4>Terms and conditions</h4>'+blocks(q.terms):'')+(q.legal.length?'<h4>Legal notices and disclosures</h4>'+blocks(q.legal):'')+'</div>';
   }
   return h+'</div>';
 }
 // full=false leaves out the long legal text so the message stays short enough for an email or text link.
 function quoteText(q,full){
-  const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':'')];
-  if(q.addr) L.push(q.addr);
-  if(q.lic.length) L.push(q.lic.join(' · '));
-  L.push('QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,'');
+  const co=q.company, c=q.customer;
+  const L=[(co.name||'Quote')+(co.contact?' ('+co.contact+')':'')];
+  if(co.address) L.push(co.address);
+  if(q.creds.length) L.push(q.creds.join(' · '));
+  L.push('QUOTE: '+q.job+(c.name?' for '+c.name:''),q.date);
+  if(c.addr) L.push('Customer address: '+c.addr);
+  if(q.site) L.push('Job site: '+q.site);
+  L.push('');
   if(q.scope) L.push('SCOPE OF WORK',q.scope,'');
   let ts=null;
   q.items.forEach(function(i){ if(i.sec&&i.sec!==ts){ L.push('',i.sec.toUpperCase()); } ts=i.sec; L.push('- '+i.desc+(i.qty?' ('+i.qty+')':'')+(q.show?': '+usd2.format(i.price):'')); });
@@ -1498,15 +1633,16 @@ function quoteText(q,full){
   if(q.dep>0) L.push('Deposit due to schedule the work ('+q.dep+'%): '+usd2.format(q.depAmt),'Balance due on completion: '+usd2.format(round2(q.total-q.depAmt)));
   if(q.excl.length){ L.push('','EXCLUSIONS'); q.excl.forEach(function(x){ L.push('- '+x); }); }
   if(q.jobTerms) L.push('','TERMS FOR THIS JOB',q.jobTerms);
-  if(q.qual) L.push('','QUALIFICATIONS',q.qual);
-  if(q.warr) L.push('','WARRANTY',q.warr);
+  if(q.qual.length) L.push('','QUALIFICATIONS',q.qual.join('\n\n'));
+  if(q.warr.length) L.push('','WARRANTY',q.warr.join('\n\n'));
   if(q.jobDisc) L.push('','DISCLOSURES FOR THIS JOB',q.jobDisc);
   L.push('','Valid until '+q.until+'.');
   if(q.sign) L.push('','Customer signature and date: ____________________','Contractor signature and date: ____________________');
-  if(q.terms||q.legal){
+  if(q.terms.length||q.legal.length){
     if(full){
-      if(q.terms) L.push('','TERMS AND CONDITIONS',q.terms);
-      if(q.legal) L.push('','LEGAL NOTICES AND DISCLOSURES',q.legal);
+      const blocks=function(a){ return a.map(function(x){ return x.title+'\n'+x.text; }).join('\n\n'); };
+      if(q.terms.length) L.push('','TERMS AND CONDITIONS',blocks(q.terms));
+      if(q.legal.length) L.push('','LEGAL NOTICES AND DISCLOSURES',blocks(q.legal));
     } else L.push('','The full terms and conditions and legal notices are in the attached quote PDF.');
   }
   return L.join('\n');
@@ -1516,36 +1652,102 @@ function renderQuote(){
   ['qEmail','qText','qShare','qCopy','qPrint'].forEach(function(id){ $(id).disabled=!q; });
   return q;
 }
+// ----- Quote dialog: saved customers and the My business checklist -----
+function buildIndOptions(withAll){
+  let h=withAll?'<option value="all">All fields</option>':'';
+  GROUPS.forEach(function(g){
+    const items=INDUSTRIES.filter(function(x){ return x.g===g.k; });
+    h+='<optgroup label="'+esc(g.l)+'">'+(withAll&&g.k!=='any'?'<option value="g:'+g.k+'">All '+esc(g.l.toLowerCase())+'</option>':'')+items.map(function(x){ return '<option value="'+x.k+'">'+esc(x.l)+'</option>'; }).join('')+'</optgroup>';
+  });
+  return h;
+}
+function renderCustPick(sel){
+  const biz=bizLoad(), cur=sel===undefined?$('qCustPick').value:sel;
+  $('qCustPick').innerHTML='<option value="">'+(biz.customers.length?'Choose a saved customer':'No saved customers yet')+'</option>'+biz.customers.slice().sort(function(a,b){ return a.name.localeCompare(b.name); }).map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join('');
+  $('qCustPick').value=biz.customers.some(function(c){ return c.id===cur; })?cur:'';
+  $('qSaveCust').textContent=$('qCustPick').value?'Update saved customer':'Save this customer';
+}
+function credStatus(x){
+  if(!x) return null; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x); if(!m) return null;
+  const days=Math.ceil((new Date(+m[1],+m[2]-1,+m[3]).getTime()-Date.now())/864e5);
+  const dt=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(days<0) return {level:'bad',text:'Expired '+dt};
+  if(days<=60) return {level:'warn',text:'Expires in '+days+(days===1?' day':' days')};
+  return {level:'info',text:'Expires '+dt};
+}
+function renderLibPick(){
+  const biz=bizLoad(), ind=$('qInd').value, el=$('qLibPick');
+  const creds=biz.creds.filter(function(x){ return appliesTo(x.ind,ind); }), cls=biz.clauses.filter(function(x){ return appliesTo(x.ind,ind); });
+  const row=function(id,title,sub){ return '<label class="prow"><input type="checkbox" data-lib="'+esc(id)+'"'+(qOff.indexOf(id)<0?' checked':'')+'><span>'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></label>'; };
+  let h='';
+  if(creds.length) h+='<h4>Licenses and credentials</h4>'+creds.map(function(x){ const st=credStatus(x.expires); return row(x.id,x.label+(x.number?': '+x.number:''),st&&st.level!=='info'?st.text:''); }).join('');
+  KINDS.forEach(function(k){
+    const list=cls.filter(function(x){ return x.kind===k.k; });
+    if(list.length) h+='<h4>'+esc(k.l)+'</h4>'+list.map(function(x){ return row(x.id,x.title,qClean(x.text).replace(/\s+/g,' ').slice(0,90)); }).join('');
+  });
+  el.className='qpick';
+  el.innerHTML=h||'<p class="qempty">Nothing saved for '+esc((indOf(ind)||{l:'this field'}).l.toLowerCase())+' yet. Add your licenses and legal terms in My business and they will appear here.</p>';
+  const empty=!biz.company.name&&!biz.creds.length&&!biz.clauses.length&&!biz.customers.length;
+  $('qSetup').hidden=!empty;
+}
+function qOpenBiz(){ $('quoteDlg').close(); showView('biz'); }
+$('qInd').innerHTML=buildIndOptions(false);
 $('quoteBtn').addEventListener('click',function(){
   if(!quoteBuild()){ $('copyMsg').textContent='Please price at least one row before creating the quote.'; return; }
-  qLoadCompany(); qLoadTrade($('qTrade').value||qprofLoad().last);
-  if(!$('qJob').value.trim()) $('qJob').value=$('bidName').value.trim(); $('qMsg').textContent='';
+  if(!qIndSet) $('qInd').value=defaultIndFor(model,bizLoad().last);
+  if(!$('qJob').value.trim()) $('qJob').value=$('bidName').value.trim();
+  renderCustPick(); renderLibPick(); $('qMsg').textContent='';
   $('qShare').hidden=!navigator.share; renderQuote(); $('quoteDlg').showModal();
 });
-const QPROF_FIELDS={}; Object.keys(QCO).forEach(function(k){ QPROF_FIELDS[QCO[k]]=1; }); Object.keys(QTR).forEach(function(k){ QPROF_FIELDS[QTR[k]]=1; });
-$('quoteDlg').addEventListener('input',function(e){ qprofSave(); if(!QPROF_FIELDS[e.target.id]) touch(); renderQuote(); });
-$('qTrade').addEventListener('change',function(){ qLoadTrade($('qTrade').value); qprofSave(); renderQuote(); });
+$('quoteDlg').addEventListener('input',function(e){ if(e.target.id==='qCustPick'||e.target.dataset.lib) return; touch(); renderQuote(); });
+$('qInd').addEventListener('change',function(){
+  qIndSet=true; const b=bizLoad(); b.last=$('qInd').value; bizSave(b); renderLibPick(); touch(); renderQuote();
+});
+$('qLibPick').addEventListener('change',function(e){
+  const id=e.target.dataset&&e.target.dataset.lib; if(!id) return;
+  qOff=qOff.filter(function(x){ return x!==id; }); if(!e.target.checked) qOff.push(id);
+  touch(); renderQuote();
+});
+$('qCustPick').addEventListener('change',function(){
+  const c=bizLoad().customers.find(function(x){ return x.id===$('qCustPick').value; });
+  if(c){ $('qCust').value=c.name; $('qCEmail').value=c.email; $('qCPhone').value=c.phone; $('qCAddr').value=c.address; $('qMsg').textContent='Filled in the details for '+c.name+'.'; }
+  $('qSaveCust').textContent=c?'Update saved customer':'Save this customer'; touch(); renderQuote();
+});
+$('qNewCust').addEventListener('click',function(){
+  ['qCust','qCEmail','qCPhone','qCAddr','qSite'].forEach(function(id){ $(id).value=''; }); $('qCustPick').value=''; $('qSaveCust').textContent='Save this customer';
+  $('qMsg').textContent='Cleared the customer details.'; $('qCust').focus(); touch(); renderQuote();
+});
+$('qSaveCust').addEventListener('click',function(){
+  const name=$('qCust').value.trim(); if(!name){ $('qMsg').textContent='Enter the customer name first.'; $('qCust').focus(); return; }
+  const b=bizLoad(), id=$('qCustPick').value, i=b.customers.findIndex(function(x){ return x.id===id; });
+  const rec={id:i>=0?id:uid(),name:name,email:$('qCEmail').value.trim(),phone:$('qCPhone').value.trim(),address:$('qCAddr').value.trim(),notes:i>=0?b.customers[i].notes:'',updated:Date.now()};
+  if(i>=0) b.customers[i]=rec; else b.customers.push(rec);
+  const ok=bizSave(b); renderCustPick(rec.id); touch();
+  $('qMsg').textContent=ok?(i>=0?'Updated '+name+'.':'Saved '+name+'. Choose them from the list on your next quote.'):'This browser blocked saving. Use Export backup to keep your data.';
+});
+$('qSameAddr').addEventListener('click',function(){ $('qSite').value=$('qCAddr').value; touch(); renderQuote(); });
+$('qOpenBiz').addEventListener('click',qOpenBiz); $('qSetupBtn').addEventListener('click',qOpenBiz);
 $('qAddExcl').addEventListener('click',function(){
-  const tr=tradeOf(qTradeCur), have=qLines($('qExcl').value).map(function(x){ return x.toLowerCase(); });
+  const tr=indOf($('qInd').value)||INDUSTRIES[0], have=qLines($('qExclJob').value).map(function(x){ return x.toLowerCase(); });
   const add=tr.excl.filter(function(x){ return have.indexOf(x.toLowerCase())<0; });
-  if(add.length) $('qExcl').value=(qClean($('qExcl').value)?qClean($('qExcl').value)+'\n':'')+add.join('\n');
-  qprofSave(); renderQuote(); $('qMsg').textContent=add.length?'Added '+add.length+' suggested '+(add.length===1?'exclusion':'exclusions')+'. Edit or delete any line.':'Those suggestions are already in the list.';
+  if(add.length) $('qExclJob').value=(qClean($('qExclJob').value)?qClean($('qExclJob').value)+'\n':'')+add.join('\n');
+  touch(); renderQuote(); $('qMsg').textContent=add.length?'Added '+add.length+' suggested '+(add.length===1?'exclusion':'exclusions')+'. Edit or delete any line.':'Those suggestions are already in the list.';
 });
 $('qAddScope').addEventListener('click',function(){
-  const tr=tradeOf($('qTrade').value), cur=qClean($('qScope').value);
+  const tr=indOf($('qInd').value)||INDUSTRIES[0], cur=qClean($('qScope').value);
   $('qScope').value=(cur?cur+'\n\n':'')+'Work included:\n'+tr.scope.map(function(x){ return '- '+x+': '; }).join('\n');
   touch(); renderQuote(); $('qMsg').textContent='Checklist added. Complete each line or delete the ones that do not apply.';
 });
 $('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
 $('qEmail').addEventListener('click',function(){
-  const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
-  window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.biz?' from '+q.biz:''))+'&body='+encodeURIComponent(quoteText(q,false));
-  $('qMsg').textContent='Opening your email application. '+((q.terms||q.legal)?'Use Print or save PDF and attach it so your full terms go with the message.':'Review the message and send it from there.');
+  const q=renderQuote(); if(!q) return; const to=q.customer.email;
+  window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.company.name?' from '+q.company.name:''))+'&body='+encodeURIComponent(quoteText(q,false));
+  $('qMsg').textContent='Opening your email application. '+((q.terms.length||q.legal.length)?'Use Print or save PDF and attach it so your full terms go with the message.':'Review the message and send it from there.');
 });
 $('qText').addEventListener('click',function(){
-  const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
-  window.location.href='sms:'+(to&&to.indexOf('@')<0?to.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent(quoteText(q,false));
-  $('qMsg').textContent='Opening your messaging application. '+((q.terms||q.legal)?'Send the PDF as well so your full terms go with the message.':'Review the message and send it from there.');
+  const q=renderQuote(); if(!q) return; const to=q.customer.phone.replace(/[^\d+]/g,'');
+  window.location.href='sms:'+to+'?&body='+encodeURIComponent(quoteText(q,false));
+  $('qMsg').textContent='Opening your messaging application. '+((q.terms.length||q.legal.length)?'Send the PDF as well so your full terms go with the message.':'Review the message and send it from there.');
 });
 $('qShare').addEventListener('click',function(){
   const q=renderQuote(); if(!q||!navigator.share) return;
@@ -1563,6 +1765,93 @@ $('qPrint').addEventListener('click',function(){
   setTimeout(function(){ document.body.classList.remove('qprint'); },800);
 });
 window.addEventListener('afterprint',function(){ document.body.classList.remove('qprint'); });
+
+// ===== My business: company, licenses, legal terms and customers =====
+let bzEdit={cred:null,cl:null,cu:null};
+function bzSaved(ok,msgEl){ if(msgEl){ msgEl.textContent=ok?'Saved on this device.':'This browser blocked saving. Use Export backup to keep your data.'; } }
+function renderBiz(){
+  const b=bizLoad();
+  if(document.activeElement&&/^bzName|bzContact|bzAddr|bzWeb$/.test(document.activeElement.id||'')){} else { $('bzName').value=b.company.name; $('bzContact').value=b.company.contact; $('bzAddr').value=b.company.address; $('bzWeb').value=b.company.website; }
+  // credentials
+  $('bzCreds').innerHTML=b.creds.length?b.creds.map(function(x){
+    const st=credStatus(x.expires);
+    return '<div class="bzrow"><div><strong>'+esc(x.label)+'</strong>'+(x.number?' <span>'+esc(x.number)+'</span>':'')+'<div class="bzmeta"><span>Applies to: '+esc(indLabel(x.ind))+'</span>'+(st?'<span class="pill '+st.level+'">'+esc(st.text)+'</span>':'')+'</div></div><div class="bzbtns"><button type="button" data-bz="cred-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" class="danger" data-bz="cred-del" data-id="'+esc(x.id)+'">Delete</button></div></div>';
+  }).join(''):'<p class="bzempty">No licenses or credentials saved yet. Add your contractor license, insurance, bonds, DOT and MC numbers or SAM.gov registration once.</p>';
+  // clauses grouped by type
+  let h='';
+  KINDS.forEach(function(k){
+    const list=b.clauses.filter(function(x){ return x.kind===k.k; });
+    if(!list.length) return;
+    h+='<div class="bzgroup">'+esc(k.l)+' ('+list.length+')</div>'+list.map(function(x){
+      return '<div class="bzrow"><div><strong>'+esc(x.title)+'</strong><div class="bzmeta"><span class="pill info">'+esc(indLabel(x.ind))+'</span><span>'+qClean(x.text).split(/\s+/).filter(Boolean).length.toLocaleString('en-US')+' words</span></div><div class="bzprev">'+esc(qClean(x.text))+'</div></div><div class="bzbtns"><button type="button" data-bz="cl-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" class="danger" data-bz="cl-del" data-id="'+esc(x.id)+'">Delete</button></div></div>';
+    }).join('');
+  });
+  $('bzClauses').innerHTML=h||'<p class="bzempty">No legal terms saved yet. Paste your terms and conditions, legal notices, warranty and exclusions from Word. Each one can apply to every field or just one trade.</p>';
+  // customers
+  const q=$('bzCuSearch').value.trim().toLowerCase();
+  $('bzCuSearchWrap').hidden=b.customers.length<6;
+  const list=b.customers.filter(function(c){ return !q||[c.name,c.email,c.phone,c.address].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){ return x.name.localeCompare(y.name); });
+  $('bzCustomers').innerHTML=list.length?list.map(function(c){
+    return '<div class="bzrow"><div><strong>'+esc(c.name)+'</strong><div class="bzmeta">'+[c.email,c.phone,c.address].filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>'+(c.notes?'<div class="bzprev">'+esc(c.notes)+'</div>':'')+'</div><div class="bzbtns"><button type="button" data-bz="cu-edit" data-id="'+esc(c.id)+'">Edit</button><button type="button" class="danger" data-bz="cu-del" data-id="'+esc(c.id)+'">Delete</button></div></div>';
+  }).join(''):(b.customers.length?'<p class="bzempty">No customers match that search.</p>':'<p class="bzempty">No customers saved yet. Save one from a quote or add one here, and their details fill in next time.</p>');
+}
+function bzCredSuggest(){
+  const ind=$('bzCredInd').value; let list=[];
+  const i=indOf(ind); if(i) list=i.creds; else if(/^g:/.test(ind)){ const f=INDUSTRIES.find(function(x){ return x.g===ind.slice(2); }); list=f?f.creds:[]; } else list=['Business license','Contractor license (state)','General liability insurance','Workers’ compensation insurance','SAM.gov UEI','CAGE code','USDOT number','MC (operating authority) number'];
+  $('bzCredList').innerHTML=list.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('');
+}
+function bzShow(form,on){ $(form).hidden=!on; if(on) $(form).scrollIntoView({block:'nearest'}); }
+$('bzCredInd').innerHTML=buildIndOptions(true); $('bzClInd').innerHTML=buildIndOptions(true);
+$('bzClKind').innerHTML=KINDS.map(function(k){ return '<option value="'+k.k+'">'+esc(k.l)+'</option>'; }).join('');
+['bzName','bzContact','bzAddr','bzWeb'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    const b=bizLoad(); b.company={name:$('bzName').value.trim(),contact:$('bzContact').value.trim(),address:$('bzAddr').value.trim(),website:$('bzWeb').value.trim()};
+    bzSaved(bizSave(b),$('bzCoMsg'));
+  });
+});
+$('bzCredInd').addEventListener('change',bzCredSuggest);
+$('bzCredAdd').addEventListener('click',function(){ bzEdit.cred=null; $('bzCredForm').reset(); $('bzCredInd').value='all'; bzCredSuggest(); bzShow('bzCredForm',true); $('bzCredLabel').focus(); });
+$('bzCredCancel').addEventListener('click',function(){ bzShow('bzCredForm',false); });
+$('bzCredForm').addEventListener('submit',function(e){
+  e.preventDefault(); const b=bizLoad(), label=$('bzCredLabel').value.trim(); if(!label) return;
+  const rec={id:bzEdit.cred||uid(),label:label,number:$('bzCredNum').value.trim(),expires:$('bzCredExp').value,ind:$('bzCredInd').value};
+  const i=b.creds.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.creds[i]=rec; else b.creds.push(rec);
+  bizSave(b); bzShow('bzCredForm',false); renderBiz();
+});
+$('bzClKind').addEventListener('change',function(){ $('bzClStarter').hidden=$('bzClKind').value!=='exclusions'; });
+$('bzClAdd').addEventListener('click',function(){ bzEdit.cl=null; $('bzClForm').reset(); $('bzClInd').value='all'; $('bzClStarter').hidden=true; bzShow('bzClForm',true); $('bzClTitle').focus(); });
+$('bzClCancel').addEventListener('click',function(){ bzShow('bzClForm',false); });
+$('bzClStarter').addEventListener('click',function(){
+  const ind=$('bzClInd').value, i=indOf(ind)||(/^g:/.test(ind)?INDUSTRIES.find(function(x){ return x.g===ind.slice(2); }):null)||INDUSTRIES[0];
+  const have=qLines($('bzClText').value).map(function(x){ return x.toLowerCase(); });
+  const add=i.excl.filter(function(x){ return have.indexOf(x.toLowerCase())<0; });
+  $('bzClText').value=(qClean($('bzClText').value)?qClean($('bzClText').value)+'\n':'')+add.join('\n');
+  if(!$('bzClTitle').value.trim()) $('bzClTitle').value='Standard exclusions';
+});
+$('bzClForm').addEventListener('submit',function(e){
+  e.preventDefault(); const b=bizLoad(), text=$('bzClText').value, title=$('bzClTitle').value.trim(); if(!title||!text.trim()) return;
+  const rec={id:bzEdit.cl||uid(),title:title,kind:$('bzClKind').value,ind:$('bzClInd').value,text:text.slice(0,60000),updated:Date.now()};
+  const i=b.clauses.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.clauses[i]=rec; else b.clauses.push(rec);
+  bizSave(b); bzShow('bzClForm',false); renderBiz();
+});
+$('bzCuAdd').addEventListener('click',function(){ bzEdit.cu=null; $('bzCuForm').reset(); bzShow('bzCuForm',true); $('bzCuName').focus(); });
+$('bzCuCancel').addEventListener('click',function(){ bzShow('bzCuForm',false); });
+$('bzCuForm').addEventListener('submit',function(e){
+  e.preventDefault(); const b=bizLoad(), name=$('bzCuName').value.trim(); if(!name) return;
+  const rec={id:bzEdit.cu||uid(),name:name,email:$('bzCuEmail').value.trim(),phone:$('bzCuPhone').value.trim(),address:$('bzCuAddr').value.trim(),notes:$('bzCuNotes').value.trim(),updated:Date.now()};
+  const i=b.customers.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.customers[i]=rec; else b.customers.push(rec);
+  bizSave(b); bzShow('bzCuForm',false); renderBiz();
+});
+$('bzCuSearch').addEventListener('input',renderBiz);
+$('viewBiz').addEventListener('click',function(e){
+  const t=e.target.closest('[data-bz]'); if(!t) return; const act=t.dataset.bz, id=t.dataset.id, b=bizLoad();
+  if(act==='cred-edit'){ const x=b.creds.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cred=id; $('bzCredInd').value=x.ind; $('bzCredLabel').value=x.label; $('bzCredNum').value=x.number; $('bzCredExp').value=x.expires; bzCredSuggest(); bzShow('bzCredForm',true); $('bzCredLabel').focus(); }
+  else if(act==='cred-del'){ const x=b.creds.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.label+'"? Quotes will no longer include it.')){ b.creds=b.creds.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
+  else if(act==='cl-edit'){ const x=b.clauses.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cl=id; $('bzClTitle').value=x.title; $('bzClKind').value=x.kind; $('bzClInd').value=x.ind; $('bzClText').value=x.text; $('bzClStarter').hidden=x.kind!=='exclusions'; bzShow('bzClForm',true); $('bzClTitle').focus(); }
+  else if(act==='cl-del'){ const x=b.clauses.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.title+'"? Quotes will no longer include it.')){ b.clauses=b.clauses.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
+  else if(act==='cu-edit'){ const x=b.customers.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cu=id; $('bzCuName').value=x.name; $('bzCuEmail').value=x.email; $('bzCuPhone').value=x.phone; $('bzCuAddr').value=x.address; $('bzCuNotes').value=x.notes; bzShow('bzCuForm',true); $('bzCuName').focus(); }
+  else if(act==='cu-del'){ const x=b.customers.find(function(y){ return y.id===id; }); if(x&&confirm('Delete '+x.name+' from your saved customers? Bids you already saved keep their details.')){ b.customers=b.customers.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
+});
 
 // ===== Bid versus actual =====
 let actualId=null;

@@ -395,12 +395,14 @@ test('SEO: sitemap lists calculator page, calculator page and og image are serve
   assert.ok(home.includes('rel="canonical"') && home.includes('FAQPage'));
 });
 
-test('customer quote: company profile, trade wording and per-customer contract fields ship in the app', () => {
+test('My business: company, licenses, legal terms library and saved customers ship in the app', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
-  ['qBiz', 'qAddr', 'qLic', 'qTrade', 'qTLic', 'qQual', 'qExcl', 'qWarr', 'qTerms', 'qLegal', 'qScope', 'qTermsJob', 'qExclJob', 'qDiscJob', 'qSign'].forEach((id) => {
-    assert.ok(html.includes('id="' + id + '"'), 'missing field ' + id);
+  ['viewBiz', 'bzName', 'bzCredLabel', 'bzClText', 'bzCuName', 'qCustPick', 'qCEmail', 'qCPhone', 'qCAddr', 'qSite', 'qInd', 'qLibPick', 'qScope', 'qTermsJob', 'qSign'].forEach((id) => {
+    assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id);
   });
-  ['Plumbing', 'Electrical', 'Concrete and masonry', 'Terms and conditions', 'Legal notices and disclosures'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  ['My business', 'Legal terms library', 'Terms and conditions', 'Legal notices and disclosures'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  // every field the calculator covers has industries with starter exclusions
+  ['Plumbing', 'Electrical', 'Concrete and masonry', 'Office and medical supplies', 'Printing and promotional', 'Janitorial and cleaning', 'Security services', 'Trucking and hauling', 'Courier and delivery', 'Moving', 'Warehousing and supply chain', 'Government contract or subcontract'].forEach((t) => assert.ok(html.includes(t), 'missing industry ' + t));
 });
 
 test('sign-in email: the mail provider error is logged with its reason', async () => {
