@@ -121,7 +121,7 @@ table.cmp td.best{background:var(--field);box-shadow:inset 3px 0 0 var(--ink);fo
 .mini{font-size:12px;color:var(--muted)}
 .toolrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media print{
-  .topbar,.bar,.toolrow,.viewhead button,footer,.colacts{display:none !important}
+  .topbar,.side,.bar,.toolrow,.viewhead button,footer,.colacts{display:none !important}
   body{background:#fff}
   .cmpwrap{border:0}
 }
@@ -376,28 +376,130 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .bar a{color:#fdba74 !important}
 dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .l-eyebrow{margin-bottom:22px}
+
+/* ---- app shell: left menu, home dashboard, customers ---- */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;align-items:start}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:18px 12px 14px;color:#e2e8f0;background-color:#0b1220;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px),radial-gradient(280px 240px at 100% 0%,rgba(234,88,12,.28),transparent 70%);background-size:32px 32px,32px 32px,auto;border-right:3px solid var(--accent)}
+.side .brand{color:#f8fafc;padding:2px 8px 4px}
+.newmenu{position:relative}
+.newbtn{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 12px;font-weight:700;font-family:var(--display);font-size:15px;user-select:none}
+.newbtn::-webkit-details-marker{display:none}
+.newbtn::after,.newmenu[open]>.newbtn::after{content:none}
+.newbtn{justify-content:center}
+.newbtn:hover{filter:brightness(1.07)}
+.newbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.newlist{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.4);padding:6px;display:grid;gap:2px}
+.newlist button{text-align:left;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:6px;font-weight:550;font-size:14px}
+.newlist button:hover{background:var(--field);filter:none}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav .grp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;padding:14px 10px 4px;font-weight:600}
+.snav .tab{width:100%;justify-content:flex-start;color:#cbd5e1;padding:9px 10px;border-radius:6px}
+.snav .tab svg{width:17px;height:17px;flex:none;opacity:.85}
+.snav .tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.snav .tab[aria-current="page"]{color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 var(--accent);border-radius:6px}
+.snav .count{margin-left:auto;background:rgba(255,255,255,.16);color:#fff}
+.snav .count[data-n="0"]{background:rgba(255,255,255,.07);color:#94a3b8}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.sfoot .pill.good{align-self:flex-start;background:rgba(74,222,128,.16);color:#86efac}
+.sfoot .ghost{width:100%;color:#f8fafc;border-color:rgba(255,255,255,.3);background:transparent}
+.sfoot .ghost:hover{background:rgba(255,255,255,.1)}
+.shell .wrap{width:100%;max-width:1180px;margin:0 auto;padding:30px 28px 96px}
+.bzhead{gap:12px;align-items:center}
+.bzbtns{flex-wrap:wrap;justify-content:flex-end}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi b{font-family:var(--display);font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
+.kpi small{color:var(--muted);font-size:13px}
+.homegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.hrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}
+.hrow small{display:block}
+.hrow .hfig{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-variant-numeric:tabular-nums;font-weight:600}
+.hrow .hname{min-width:0;overflow-wrap:anywhere}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checklist li{display:flex;align-items:center;gap:10px}
+.checklist .tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.checklist li.done .tick{background:var(--good);border-color:var(--good);color:#fff}
+.checklist li.done>span:last-child{color:var(--muted);text-decoration:line-through}
+.cuhist{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.setup{border-left:3px solid var(--accent)}
+@media (max-width:1100px){
+  .shell{display:block}
+  .side{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand foot" "new nav";align-items:center;gap:8px 10px;padding:10px 12px;border-right:0;border-bottom:3px solid var(--accent)}
+  .side .brand{grid-area:brand;padding:0}
+  .newmenu{grid-area:new}
+  .newbtn{padding:8px 16px}
+  .newlist{left:0;right:auto;width:210px}
+  .snav{grid-area:nav;flex-direction:row;overflow-x:auto;min-width:0;gap:2px}
+  .snav .grp{display:none}
+  .snav .tab{width:auto;flex:none}
+  .snav .tab[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--accent)}
+  .sfoot{grid-area:foot;margin-top:0;padding:0;border-top:0;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px}
+  .sfoot .pill{display:none}
+  .sfoot .ghost{width:auto;padding:6px 9px;font-size:13px}
+  .shell .wrap{padding:20px 16px 96px}
+}
+@media (max-width:760px){
+  .homegrid{grid-template-columns:minmax(0,1fr)}
+  .side{padding:10px}
+  .side .brand{font-size:15px}
+}
+@media print{.side{display:none !important}.shell{display:block}.shell .wrap{padding:0;max-width:none}}
 </style>
 </head>
-<body data-view="calc">
+<body data-view="home">
+<div class="shell">
+<aside class="side" id="side" aria-label="Main menu">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</div>
+  <details class="newmenu" id="newMenu">
+    <summary class="newbtn"><span aria-hidden="true">+</span> New</summary>
+    <div class="newlist">
+      <button type="button" data-new="bid">New bid</button>
+      <button type="button" data-new="customer">New customer</button>
+      <button type="button" data-new="license">Add a license</button>
+      <button type="button" data-new="terms">Add legal terms</button>
+    </div>
+  </details>
+  <nav class="snav" aria-label="Views">
+    <span class="grp">Work</span>
+    <button type="button" class="tab" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" class="tab" data-view="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Bid calculator</button>
+    <button type="button" class="tab" data-view="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg>Saved bids <span class="count" id="savedCount" data-n="0">0</span></button>
+    <button type="button" class="tab" data-view="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>Compare <span class="count" id="cmpCount" data-n="0">0</span></button>
+    <span class="grp">Records</span>
+    <button type="button" class="tab" data-view="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.8 2.5 3.1 5.2"/></svg>Customers <span class="count" id="custCount" data-n="0">0</span></button>
+    <span class="grp">Setup</span>
+    <button type="button" class="tab" data-view="biz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>My business</button>
+  </nav>
+  <div class="sfoot">
+    <span class="pill good">Pro active</span>
+    <button id="portalBtn" type="button" class="ghost">Manage billing</button>
+    <button id="signOutBtn" type="button" class="ghost">Sign out</button>
+  </div>
+</aside>
 <div class="wrap">
   <!--PREVIEW-->
-  <div class="topbar">
-    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</div>
-    <nav class="tabs" aria-label="Views">
-      <button type="button" class="tab" data-view="calc" aria-current="page">Calculator</button>
-      <button type="button" class="tab" data-view="saved">Saved bids <span class="count" id="savedCount" data-n="0">0</span></button>
-      <button type="button" class="tab" data-view="compare">Compare <span class="count" id="cmpCount" data-n="0">0</span></button>
-      <button type="button" class="tab" data-view="biz">My business</button>
-    </nav>
-    <div class="topright">
-      <span class="pill good">Pro active</span>
-      <button id="portalBtn" type="button" class="ghost">Manage billing</button>
-      <button id="signOutBtn" type="button" class="ghost">Sign out</button>
+
+  <!-- ===== Home ===== -->
+  <div id="viewHome">
+    <div class="viewhead">
+      <div><h1>Home</h1><p class="lede" id="homeLede" style="margin:6px 0 0">Here is where your bids stand.</p></div>
+      <div class="toolrow"><button type="button" class="primary" data-new="bid">New bid</button><button type="button" data-new="customer">New customer</button></div>
+    </div>
+    <section class="card setup" id="homeSetup" hidden aria-labelledby="homeSetupH">
+      <div class="bzhead"><div><h2 id="homeSetupH">Get set up</h2><p class="hint" style="margin:4px 0 0" id="homeSetupN"></p></div><button type="button" class="ghost" id="homeHide">Hide</button></div>
+      <ul class="checklist" id="homeSetupList"></ul>
+    </section>
+    <div class="kpis" id="homeKpis"></div>
+    <div class="homegrid">
+      <section class="card" aria-labelledby="homeRemH"><h2 id="homeRemH">Needs your attention</h2><div id="homeRem"></div></section>
+      <section class="card" aria-labelledby="homeRecH"><div class="bzhead"><h2 id="homeRecH">Recent bids</h2><button type="button" class="ghost" data-view="saved">View all</button></div><div id="homeRecent"></div></section>
     </div>
   </div>
 
   <!-- ===== Calculator ===== -->
-  <div id="viewCalc">
+  <div id="viewCalc" hidden>
   <h1 class="sr">Bid profit calculator</h1>
   <div class="bidhead">
     <div class="nm">
@@ -534,6 +636,29 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
     <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer. The backup also carries your company details, licenses, legal terms and saved customers.</p>
   </div>
 
+  <!-- ===== Customers ===== -->
+  <div id="viewCustomers" hidden>
+    <div class="viewhead">
+      <div><h1>Customers</h1><p class="lede" style="margin:6px 0 0">Everyone you bid for, with their details and bid history.</p></div>
+      <div class="toolrow"><button type="button" class="primary" id="bzCuAdd">Add a customer</button></div>
+    </div>
+  <section class="card" aria-labelledby="bzH4">
+    <div class="bzhead"><div><h2 id="bzH4">All customers</h2><p class="hint" style="margin:4px 0 0">Saved customers fill in their details on a new quote. Open a customer to see every bid you have written for them.</p></div></div>
+    <form class="bzform" id="bzCuForm" hidden>
+      <div class="bzcols">
+        <div class="field"><label for="bzCuName">Customer or company name</label><input type="text" id="bzCuName" maxlength="80" required></div>
+        <div class="field"><label for="bzCuEmail">Email</label><input type="email" id="bzCuEmail" maxlength="120"></div>
+        <div class="field"><label for="bzCuPhone">Phone</label><input type="tel" id="bzCuPhone" maxlength="40"></div>
+        <div class="field"><label for="bzCuAddr">Address</label><input type="text" id="bzCuAddr" maxlength="160"></div>
+      </div>
+      <div class="field"><label for="bzCuNotes">Notes (only you see these)</label><textarea id="bzCuNotes" class="qta" rows="2" maxlength="500"></textarea></div>
+      <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzCuCancel">Cancel</button></div>
+    </form>
+    <div class="field" id="bzCuSearchWrap" hidden><label for="bzCuSearch">Search customers</label><input type="search" id="bzCuSearch" maxlength="60"></div>
+    <div id="bzCustomers"></div>
+  </section>
+  </div>
+
   <!-- ===== Compare ===== -->
   <div id="viewCompare" hidden>
     <div class="viewhead">
@@ -547,7 +672,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <!-- ===== My business ===== -->
   <div id="viewBiz" hidden>
     <div class="viewhead">
-      <div><h1>My business</h1><p class="lede" style="margin:6px 0 0">Save your company details, licenses, legal terms and customers once. Add any of them to a quote with a tick.</p></div>
+      <div><h1>My business</h1><p class="lede" style="margin:6px 0 0">Save your company details, licenses and legal terms once. Add any of them to a quote with a tick. Customers have their own page in the menu.</p></div>
       <div class="toolrow"><button type="button" class="primary" data-view="calc">Back to the calculator</button></div>
     </div>
     <div class="bzgrid">
@@ -588,21 +713,6 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
         </form>
         <div id="bzClauses"></div>
       </section>
-      <section class="card" aria-labelledby="bzH4">
-        <div class="bzhead"><div><h2 id="bzH4">Customers</h2><p class="hint" style="margin:4px 0 0">Saved customers fill in their details on a new quote.</p></div><button type="button" class="primary" id="bzCuAdd">Add a customer</button></div>
-        <form class="bzform" id="bzCuForm" hidden>
-          <div class="bzcols">
-            <div class="field"><label for="bzCuName">Customer or company name</label><input type="text" id="bzCuName" maxlength="80" required></div>
-            <div class="field"><label for="bzCuEmail">Email</label><input type="email" id="bzCuEmail" maxlength="120"></div>
-            <div class="field"><label for="bzCuPhone">Phone</label><input type="tel" id="bzCuPhone" maxlength="40"></div>
-            <div class="field"><label for="bzCuAddr">Address</label><input type="text" id="bzCuAddr" maxlength="160"></div>
-          </div>
-          <div class="field"><label for="bzCuNotes">Notes (only you see these)</label><textarea id="bzCuNotes" class="qta" rows="2" maxlength="500"></textarea></div>
-          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzCuCancel">Cancel</button></div>
-        </form>
-        <div class="field" id="bzCuSearchWrap" hidden><label for="bzCuSearch">Search customers</label><input type="search" id="bzCuSearch" maxlength="60"></div>
-        <div id="bzCustomers"></div>
-      </section>
     </div>
     <p class="hint" style="margin-top:14px;max-width:70ch">Everything here is stored in this browser on this device. Use Export backup on the Saved bids page to keep a copy or move it to another computer.</p>
   </div>
@@ -611,6 +721,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
     <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
     <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
   </footer>
+</div>
 </div>
 <dialog id="quoteDlg" aria-labelledby="qTitle">
   <div class="dlg-head"><h2 id="qTitle">Customer quote</h2><button type="button" class="ghost" id="qClose">Close</button></div>
@@ -1135,7 +1246,7 @@ function bizLoad(){
   if(old){ const m=bizNormalize(bizFromOld(old)); bizSave(m); return m; }
   return bizNormalize(bizMem);
 }
-function bizSave(b){ bizMem=b; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); return true; }catch(e){ return false; } }
+function bizSave(b){ bizMem=b; let ok=true; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); }catch(e){ ok=false; } try{ updateNavCounts(); }catch(e){} return ok; }
 // Merge a backup into this device: fill blanks and add items that are not here yet.
 function bizMerge(cur,inc){
   let added=0;
@@ -1286,15 +1397,19 @@ function newBid(){
 }
 
 // ===== Views =====
-const VIEWS={calc:'viewCalc',saved:'viewSaved',compare:'viewCompare',biz:'viewBiz'};
+const VIEWS={home:'viewHome',calc:'viewCalc',saved:'viewSaved',compare:'viewCompare',customers:'viewCustomers',biz:'viewBiz'};
 function showView(name){
-  if(!VIEWS[name]) name='calc';
+  if(!VIEWS[name]) name='home';
+  closeNew();
   Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden=(k!==name); });
   document.querySelectorAll('.tab').forEach(function(tb){ if(tb.dataset.view===name) tb.setAttribute('aria-current','page'); else tb.removeAttribute('aria-current'); });
   document.body.dataset.view=name;
+  if(name==='home') renderHome();
   if(name==='saved') renderSaved();
   if(name==='compare') renderCompare();
+  if(name==='customers') renderCustomers();
   if(name==='biz') renderBiz();
+  updateNavCounts();
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
@@ -1368,6 +1483,7 @@ $('cmpPrint').addEventListener('click',function(){ window.print(); });
 $('exportBtn').addEventListener('click',function(){
   const biz=bizLoad(), hasBiz=Boolean(biz.company.name||biz.company.contact||biz.company.address||biz.creds.length||biz.clauses.length||biz.customers.length);
   if(!bids.length&&!hasBiz){ $('savedMsg').textContent='Nothing to export yet.'; return; }
+  { const u=uiLoad(); u.lastBackup=Date.now(); uiSave(u); }
   const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:4,bids:bids,business:hasBiz?biz:null},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='bid-margin-scout-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1787,13 +1903,7 @@ function renderBiz(){
     }).join('');
   });
   $('bzClauses').innerHTML=h||'<p class="bzempty">No legal terms saved yet. Paste your terms and conditions, legal notices, warranty and exclusions from Word. Each one can apply to every field or just one trade.</p>';
-  // customers
-  const q=$('bzCuSearch').value.trim().toLowerCase();
-  $('bzCuSearchWrap').hidden=b.customers.length<6;
-  const list=b.customers.filter(function(c){ return !q||[c.name,c.email,c.phone,c.address].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){ return x.name.localeCompare(y.name); });
-  $('bzCustomers').innerHTML=list.length?list.map(function(c){
-    return '<div class="bzrow"><div><strong>'+esc(c.name)+'</strong><div class="bzmeta">'+[c.email,c.phone,c.address].filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>'+(c.notes?'<div class="bzprev">'+esc(c.notes)+'</div>':'')+'</div><div class="bzbtns"><button type="button" data-bz="cu-edit" data-id="'+esc(c.id)+'">Edit</button><button type="button" class="danger" data-bz="cu-del" data-id="'+esc(c.id)+'">Delete</button></div></div>';
-  }).join(''):(b.customers.length?'<p class="bzempty">No customers match that search.</p>':'<p class="bzempty">No customers saved yet. Save one from a quote or add one here, and their details fill in next time.</p>');
+  renderCustomers();
 }
 function bzCredSuggest(){
   const ind=$('bzCredInd').value; let list=[];
@@ -1842,8 +1952,8 @@ $('bzCuForm').addEventListener('submit',function(e){
   const i=b.customers.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.customers[i]=rec; else b.customers.push(rec);
   bizSave(b); bzShow('bzCuForm',false); renderBiz();
 });
-$('bzCuSearch').addEventListener('input',renderBiz);
-$('viewBiz').addEventListener('click',function(e){
+$('bzCuSearch').addEventListener('input',renderCustomers);
+function bzClick(e){
   const t=e.target.closest('[data-bz]'); if(!t) return; const act=t.dataset.bz, id=t.dataset.id, b=bizLoad();
   if(act==='cred-edit'){ const x=b.creds.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cred=id; $('bzCredInd').value=x.ind; $('bzCredLabel').value=x.label; $('bzCredNum').value=x.number; $('bzCredExp').value=x.expires; bzCredSuggest(); bzShow('bzCredForm',true); $('bzCredLabel').focus(); }
   else if(act==='cred-del'){ const x=b.creds.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.label+'"? Quotes will no longer include it.')){ b.creds=b.creds.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
@@ -1851,7 +1961,118 @@ $('viewBiz').addEventListener('click',function(e){
   else if(act==='cl-del'){ const x=b.clauses.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.title+'"? Quotes will no longer include it.')){ b.clauses=b.clauses.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
   else if(act==='cu-edit'){ const x=b.customers.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cu=id; $('bzCuName').value=x.name; $('bzCuEmail').value=x.email; $('bzCuPhone').value=x.phone; $('bzCuAddr').value=x.address; $('bzCuNotes').value=x.notes; bzShow('bzCuForm',true); $('bzCuName').focus(); }
   else if(act==='cu-del'){ const x=b.customers.find(function(y){ return y.id===id; }); if(x&&confirm('Delete '+x.name+' from your saved customers? Bids you already saved keep their details.')){ b.customers=b.customers.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
+  else if(act==='cu-hist'){ cuOpen=(cuOpen===id)?null:id; renderCustomers(); }
+  else if(act==='cu-open'){ const x=bids.find(function(y){ return y.id===id; }); if(x&&confirmLeave()){ loadIntoCalc(x); showView('calc'); } }
+  else if(act==='cu-bid'){
+    const c=b.customers.find(function(y){ return y.id===id; }); if(!c||!confirmLeave()) return;
+    resetBid(); qSet({custId:c.id,cust:c.name,email:c.email,phone:c.phone,addr:c.address});
+    $('bidName').value='Bid for '+c.name; showView('calc'); $('bidName').focus(); $('bidName').select();
+  }
+}
+$('viewBiz').addEventListener('click',bzClick); $('viewCustomers').addEventListener('click',bzClick);
+
+
+// ===== Home dashboard, customers and the left menu =====
+const UI_KEY='bms.ui.v1';
+function uiLoad(){ try{ const o=JSON.parse(localStorage.getItem(UI_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function uiSave(o){ try{ localStorage.setItem(UI_KEY,JSON.stringify(o)); }catch(e){} }
+function updateNavCounts(){ const el=$('custCount'); if(!el) return; const n=bizLoad().customers.length; el.textContent=n; el.dataset.n=n; }
+function closeNew(){ const m=$('newMenu'); if(m) m.removeAttribute('open'); }
+function custBids(c){
+  const nm=String(c.name||'').trim().toLowerCase();
+  return bids.filter(function(b){ const q=b.quote||{}; return q.custId===c.id||(nm&&String(q.cust||'').trim().toLowerCase()===nm); });
+}
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
+function renderHome(){
+  const biz=bizLoad(), ui=uiLoad(), co=biz.company.name;
+  $('homeLede').textContent=co?('Welcome back, '+co+'. Here is where your bids stand.'):'Here is where your bids stand.';
+  const steps=[
+    {done:Boolean(co),text:'Add your company name',go:'biz'},
+    {done:biz.creds.length>0,text:'Add a license or insurance',go:'biz'},
+    {done:biz.clauses.length>0,text:'Paste your legal terms',go:'biz'},
+    {done:biz.customers.length>0,text:'Save your first customer',go:'customers'},
+    {done:bids.length>0,text:'Save your first bid',go:'calc'}
+  ];
+  const left=steps.filter(function(x){ return !x.done; }).length;
+  $('homeSetup').hidden=left===0||ui.hideSetup===true;
+  $('homeSetupN').textContent=(steps.length-left)+' of '+steps.length+' done';
+  $('homeSetupList').innerHTML=steps.map(function(x){
+    return '<li class="'+(x.done?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.done?'✓':'')+'</span>'+(x.done?'<span>'+esc(x.text)+'</span>':'<button type="button" class="link" data-view="'+x.go+'">'+esc(x.text)+'</button>')+'</li>';
+  }).join('');
+  const ev=bids.map(function(b){ return {b:b,e:evaluate(b)}; });
+  let rev=0, profit=0, priced=0, fin=0, finProfit=0, finEst=0;
+  ev.forEach(function(o){
+    const N=o.e.N; if(!N.priced) return;
+    priced++; rev+=N.rev; profit+=N.profit;
+    const a=o.b.actual;
+    if(a&&a.cost!==null&&a.cost!==undefined){ fin++; finProfit+=((a.rev!==null&&a.rev!==undefined)?a.rev:N.rev)-a.cost; finEst+=N.profit; }
+  });
+  $('homeKpis').innerHTML=[
+    ['Saved bids',String(bids.length),priced+' with prices'],
+    ['Total bid value',usd0.format(rev),'across '+plural(priced,'priced bid')],
+    ['Estimated profit',usd0.format(profit),rev>0?pctText(profit/rev)+' overall margin':'Add prices to see this'],
+    ['Finished jobs',String(fin),fin?'Actual profit '+usd0.format(finProfit)+' vs '+usd0.format(finEst)+' estimated':'Enter real costs on a saved bid']
+  ].map(function(k){ return '<div class="kpi"><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b><small>'+esc(k[2])+'</small></div>'; }).join('');
+  // reminders
+  const rem=[];
+  biz.creds.forEach(function(x){ const st=credStatus(x.expires); if(st&&(st.level==='bad'||st.level==='warn')) rem.push({level:st.level,text:x.label+': '+st.text,go:'biz',btn:'Update'}); });
+  rem.sort(function(x,y){ return (x.level==='bad'?0:1)-(y.level==='bad'?0:1); });
+  const unpriced=ev.filter(function(o){ return !o.e.N.priced; }).length;
+  if(unpriced) rem.push({level:'info',text:plural(unpriced,'saved bid')+' still '+(unpriced===1?'has':'have')+' no prices.',go:'saved',btn:'Open bids'});
+  const thin=ev.filter(function(o){ return o.e.v&&o.e.v.level==='bad'; }).length;
+  if(thin) rem.push({level:'warn',text:plural(thin,'saved bid')+' '+(thin===1?'has':'have')+' a margin flagged as too thin.',go:'saved',btn:'Review'});
+  const old=ev.filter(function(o){ const a=o.b.actual; return o.e.N.priced&&!(a&&a.cost!==null&&a.cost!==undefined)&&Date.now()-o.b.updatedAt>30*864e5; }).length;
+  if(old) rem.push({level:'info',text:plural(old,'bid')+' from over a month ago '+(old===1?'has':'have')+' no real costs entered yet.',go:'saved',btn:'Open bids'});
+  if((bids.length||biz.customers.length||biz.clauses.length)&&(!ui.lastBackup||Date.now()-ui.lastBackup>30*864e5)) rem.push({level:'info',text:'Your data is stored in this browser only. Export a backup to keep a copy.',go:'saved',btn:'Back up'});
+  $('homeRem').innerHTML=rem.length?rem.slice(0,6).map(function(r){
+    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div><button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button></div>';
+  }).join(''):'<p class="bzempty">Nothing needs your attention right now.</p>';
+  // recent bids
+  const recent=ev.slice().sort(function(x,y){ return y.b.updatedAt-x.b.updatedAt; }).slice(0,5);
+  $('homeRecent').innerHTML=recent.length?recent.map(function(o){
+    const b=o.b, N=o.e.N;
+    return '<div class="hrow"><div class="hname"><button type="button" class="link" data-hopen="'+esc(b.id)+'">'+esc(b.name)+'</button><small class="mini">'+esc(MODELS[b.model].label)+' · '+fmtDate(b.updatedAt)+'</small></div><div class="hfig">'+(N.priced?usd0.format(N.rev):'—')+' '+pillFor(o.e.v)+'</div></div>';
+  }).join(''):'<div class="note-empty" style="padding:20px 8px"><strong>No bids yet</strong><span>Price a job in the calculator and press Save bid. It shows up here.</span><button type="button" class="primary" data-new="bid">Start a bid</button></div>';
+  updateNavCounts();
+}
+$('viewHome').addEventListener('click',function(e){
+  const o=e.target.closest('[data-hopen]'); if(!o) return;
+  const b=bids.find(function(z){ return z.id===o.dataset.hopen; }); if(b&&confirmLeave()){ loadIntoCalc(b); showView('calc'); }
 });
+$('homeHide').addEventListener('click',function(){ const u=uiLoad(); u.hideSetup=true; uiSave(u); renderHome(); });
+let cuOpen=null;
+function renderCustomers(){
+  const b=bizLoad(); updateNavCounts();
+  const q=$('bzCuSearch').value.trim().toLowerCase();
+  $('bzCuSearchWrap').hidden=b.customers.length<5;
+  const list=b.customers.filter(function(c){ return !q||[c.name,c.email,c.phone,c.address].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){ return x.name.localeCompare(y.name); });
+  $('bzCustomers').innerHTML=list.length?list.map(function(c){
+    const cb=custBids(c).sort(function(x,y){ return y.updatedAt-x.updatedAt; });
+    let tot=0; cb.forEach(function(x){ const N=evaluate(x).N; if(N.priced) tot+=N.rev; });
+    const open=cuOpen===c.id;
+    const hist=open?(cb.length?'<div class="cuhist">'+cb.map(function(x){
+      const e=evaluate(x);
+      return '<div class="hrow"><div class="hname"><button type="button" class="link" data-bz="cu-open" data-id="'+esc(x.id)+'">'+esc(x.name)+'</button><small class="mini">'+fmtDate(x.updatedAt)+'</small></div><div class="hfig">'+(e.N.priced?usd0.format(e.N.rev):'—')+' '+pillFor(e.v)+'</div></div>';
+    }).join('')+'</div>':'<p class="bzempty">No bids for this customer yet. Use New bid to start one.</p>'):'';
+    return '<div class="bzrow"><div style="min-width:0;flex:1"><strong>'+esc(c.name)+'</strong>'+
+      '<div class="bzmeta">'+[c.email,c.phone,c.address].filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>'+
+      '<div class="bzmeta"><span class="pill info">'+plural(cb.length,'bid')+'</span>'+(tot?'<span>'+usd0.format(tot)+' quoted</span>':'')+'</div>'+
+      (c.notes?'<div class="bzprev">'+esc(c.notes)+'</div>':'')+hist+'</div>'+
+      '<div class="bzbtns"><button type="button" class="primary" data-bz="cu-bid" data-id="'+esc(c.id)+'">New bid</button><button type="button" data-bz="cu-hist" data-id="'+esc(c.id)+'" aria-expanded="'+open+'">'+(open?'Hide bids':'Bids')+'</button><button type="button" data-bz="cu-edit" data-id="'+esc(c.id)+'">Edit</button><button type="button" class="ghost danger" data-bz="cu-del" data-id="'+esc(c.id)+'">Delete</button></div></div>';
+  }).join(''):(b.customers.length?'<p class="bzempty">No customers match that search.</p>':'<div class="note-empty" style="padding:28px 8px"><strong>No customers yet</strong><span>Add a customer here or save one from a quote. Their details then fill in on any new bid.</span></div>');
+}
+function newAction(k){
+  if(k==='bid'){ newBid(); }
+  else if(k==='customer'){ showView('customers'); bzEdit.cu=null; $('bzCuForm').reset(); bzShow('bzCuForm',true); $('bzCuName').focus(); }
+  else if(k==='license'){ showView('biz'); $('bzCredAdd').click(); }
+  else if(k==='terms'){ showView('biz'); $('bzClAdd').click(); }
+}
+document.addEventListener('click',function(e){
+  const n=e.target.closest('[data-new]');
+  if(n){ closeNew(); newAction(n.dataset.new); return; }
+  if(!e.target.closest('#newMenu')) closeNew();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeNew(); });
 
 // ===== Bid versus actual =====
 let actualId=null;
@@ -1915,6 +2136,7 @@ $('lList').addEventListener('click',function(e){
     R().push(row); isExample=false; showBanner(); renderTable(); update(); touch(); $('lMsg').textContent='Added "'+x.desc+'". Set the quantity in the table.';
   } else if(de){ a.splice(+de.dataset.ldel,1); libStore(a); libRender(); }
 });
+updateNavCounts(); renderHome();
 </script>
 </body>
 </html>

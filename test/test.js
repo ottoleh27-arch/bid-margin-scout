@@ -405,6 +405,18 @@ test('My business: company, licenses, legal terms library and saved customers sh
   ['Plumbing', 'Electrical', 'Concrete and masonry', 'Office and medical supplies', 'Printing and promotional', 'Janitorial and cleaning', 'Security services', 'Trucking and hauling', 'Courier and delivery', 'Moving', 'Warehousing and supply chain', 'Government contract or subcontract'].forEach((t) => assert.ok(html.includes(t), 'missing industry ' + t));
 });
 
+test('app shell: left menu, + New menu, Home dashboard and Customers page ship in the app', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  ['side', 'newMenu', 'viewHome', 'homeKpis', 'homeRem', 'homeRecent', 'homeSetup', 'viewCustomers', 'custCount', 'bzCuAdd', 'bzCustomers', 'viewSaved', 'viewCompare', 'viewCalc', 'viewBiz', 'portalBtn', 'signOutBtn'].forEach((id) => {
+    assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id);
+  });
+  ['home', 'calc', 'saved', 'compare', 'customers', 'biz'].forEach((v) => assert.ok(html.includes('data-view="' + v + '"'), 'missing menu item ' + v));
+  ['New bid', 'New customer', 'Add a license', 'Add legal terms'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  // opens on Home, and the saved-data keys are unchanged so existing bids, customers and terms keep loading
+  assert.ok(html.includes('<body data-view="home">'));
+  ['bms.bids.v1', 'bms.biz.v1'].forEach((k) => assert.ok(html.includes(k), 'storage key changed: ' + k));
+});
+
 test('sign-in email: the mail provider error is logged with its reason', async () => {
   const { createApp } = require('../app.js');
   const env = { SESSION_SECRET: 'x'.repeat(40), STRIPE_PRICE_ID: 'price_test', BASE_URL: 'http://127.0.0.1:0', NODE_ENV: 'development', RESEND_API_KEY: 're_test' };
