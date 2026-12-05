@@ -505,7 +505,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .agetbl th:first-child,.agetbl td:first-child{text-align:left;white-space:normal}
 .agetbl tfoot td{font-weight:700;border-bottom:0}
 .agetbl .late{color:var(--bad,#b42318);font-weight:700}
-.leftline{font-size:12px;color:var(--muted)}
+.leftline{font-size:12px;color:var(--muted);margin:0 8px}
+@media (max-width:720px){.agetbl td{text-align:left !important}.agetbl td.nil{display:none}.agetbl tfoot tr{background:var(--bg)}}
 .lostlist{list-style:none;margin:0;padding:0}
 .lostlist li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .lostlist li span{flex:1}
@@ -2606,7 +2607,7 @@ function renderReports(){
   }).join(''):'<p class="bzempty">Save priced bids and mark them Open, Won or Lost on the Saved bids page. Your pipeline by field shows up here.</p>';
   $('repTable').innerHTML='<thead><tr><th>Field</th><th class="fig">Open</th><th class="fig">Won</th><th class="fig">Lost</th><th class="fig">Win rate</th><th class="fig">Avg margin</th></tr></thead><tbody>'+rows.map(function(r){
     const dn=r.w.n+r.l.n;
-    return '<tr><td>'+esc(r.label)+'</td><td class="fig">'+r.o.n+' · '+usd0.format(r.o.v)+'</td><td class="fig">'+r.w.n+' · '+usd0.format(r.w.v)+'</td><td class="fig">'+r.l.n+' · '+usd0.format(r.l.v)+'</td><td class="fig">'+(dn?Math.round(r.w.n/dn*100)+'%':'—')+'</td><td class="fig">'+(r.a.rev>0?pctText(r.a.profit/r.a.rev):'—')+'</td></tr>';
+    return '<tr><td data-label="Field">'+esc(r.label)+'</td><td class="fig" data-label="Open">'+r.o.n+' · '+usd0.format(r.o.v)+'</td><td class="fig" data-label="Won">'+r.w.n+' · '+usd0.format(r.w.v)+'</td><td class="fig" data-label="Lost">'+r.l.n+' · '+usd0.format(r.l.v)+'</td><td class="fig" data-label="Win rate">'+(dn?Math.round(r.w.n/dn*100)+'%':'—')+'</td><td class="fig" data-label="Avg margin">'+(r.a.rev>0?pctText(r.a.profit/r.a.rev):'—')+'</td></tr>';
   }).join('')+'</tbody>';
   // estimate accuracy
   let fin=0, est=0, act=0;
@@ -2629,10 +2630,11 @@ function renderReports(){
     });
     const rows=Array.from(m.values()).sort(function(x,y){ return y.tot-x.tot; });
     const sum=function(k){ return rows.reduce(function(t,x){ return t+x[k]; },0); };
-    const cell=function(v,late){ return '<td'+(late&&v>0?' class="late"':'')+'>'+(v>0?usd0.format(v):'—')+'</td>'; };
+    const labs=['','Not due yet','1 to 30 days late','31 to 60 days late','Over 60 days late'];
+    const cell=function(v,late,i){ return '<td data-label="'+labs[i]+'" class="'+(late&&v>0?'late ':'')+(v>0?'':'nil')+'">'+(v>0?usd0.format(v):'—')+'</td>'; };
     $('repAging').innerHTML=any?'<div class="tablewrap"><table class="agetbl"><thead><tr><th>Customer</th><th>Not due yet</th><th>1 to 30 days late</th><th>31 to 60 days late</th><th>Over 60 days late</th><th>Total</th></tr></thead><tbody>'+rows.map(function(x){
-      return '<tr><td>'+esc(x.name)+'</td>'+cell(x.cur)+cell(x.a,1)+cell(x.b,1)+cell(x.c,1)+'<td><b>'+usd0.format(x.tot)+'</b></td></tr>';
-    }).join('')+'</tbody><tfoot><tr><td>Total</td>'+cell(sum('cur'))+cell(sum('a'),1)+cell(sum('b'),1)+cell(sum('c'),1)+'<td>'+usd0.format(sum('tot'))+'</td></tr></tfoot></table></div>':'<p class="bzempty">'+(invLoad().length?'Nobody owes you anything right now.':'Create invoices and the people who owe you show up here.')+'</p>';
+      return '<tr><td data-label="Customer">'+esc(x.name)+'</td>'+cell(x.cur,0,1)+cell(x.a,1,2)+cell(x.b,1,3)+cell(x.c,1,4)+'<td data-label="Total owed"><b>'+usd0.format(x.tot)+'</b></td></tr>';
+    }).join('')+'</tbody><tfoot><tr><td data-label="All customers">Total</td>'+cell(sum('cur'),0,1)+cell(sum('a'),1,2)+cell(sum('b'),1,3)+cell(sum('c'),1,4)+'<td data-label="Total owed">'+usd0.format(sum('tot'))+'</td></tr></tfoot></table></div>':'<p class="bzempty">'+(invLoad().length?'Nobody owes you anything right now.':'Create invoices and the people who owe you show up here.')+'</p>';
   })();
   $('repMoney').innerHTML=tile('Invoiced',usd0.format(inv.invoiced),'All invoices')+tile('Collected',usd0.format(inv.paid),'Paid')+tile('Owed to you',usd0.format(inv.owed),plural(inv.unpaidN,'unpaid invoice'))+tile('Overdue',usd0.format(inv.overdue),inv.overdueN?plural(inv.overdueN,'invoice')+' past due':'Nothing past due');
 }
