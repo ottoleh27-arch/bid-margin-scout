@@ -430,8 +430,8 @@ test('invoices, bid status and reports ship in the app', () => {
 
 test('app: search, part payments, who-owes-you report, downloads and the first-run welcome ship', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
-  ['searchOpen', 'searchDlg', 'gsIn', 'gsList', 'repAging', 'csvMsg', 'homeWelcome', 'homeGrid'].forEach((id) => assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id));
-  ['data-csv="invoices"', 'data-csv="bids"', 'data-csv="customers"', 'Record payment', 'Who owes you', 'Download your data', 'Follow up on'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  ['searchOpen', 'searchDlg', 'gsIn', 'gsList', 'repAging', 'csvMsg', 'homeWelcome', 'homeGrid', 'repLost'].forEach((id) => assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id));
+  ['data-csv="invoices"', 'data-csv="bids"', 'data-csv="customers"', 'Record payment', 'Who owes you', 'Download your data', 'Follow up on', 'Why bids were lost', 'sentAt', 'Email a reminder'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
   // spreadsheet downloads must neutralise formulas that start with = + - @
   assert.ok(/function csvCell/.test(html) && /\^\[=\+\\-@/.test(html), 'csv cells should be escaped against formula injection');
   // saved data keys stay the same so earlier invoices keep loading

@@ -506,6 +506,10 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .agetbl tfoot td{font-weight:700;border-bottom:0}
 .agetbl .late{color:var(--bad,#b42318);font-weight:700}
 .leftline{font-size:12px;color:var(--muted)}
+.lostlist{list-style:none;margin:0;padding:0}
+.lostlist li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lostlist li span{flex:1}
+.lostlist small{color:var(--muted)}
 .hrow>button,.hbtns button{white-space:nowrap}
 .hrow>button{flex:none}
 .hbtns{display:flex;gap:6px;flex:none}
@@ -768,6 +772,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <section class="card" aria-labelledby="repH2"><h2 id="repH2">How close were your estimates</h2><div id="repAcc"></div></section>
       <section class="card" aria-labelledby="repH3"><h2 id="repH3">Money</h2><div class="kpis" id="repMoney" style="margin:0"></div></section>
     </div>
+    <section class="card" style="margin-top:16px" aria-labelledby="repH6"><h2 id="repH6">Why bids were lost</h2><p class="hint" style="margin:0 0 8px">Pick a reason on the Saved bids page when you mark a bid Lost.</p><div id="repLost"></div></section>
     <section class="card" style="margin-top:16px" aria-labelledby="repH4"><h2 id="repH4">Who owes you</h2><p class="hint" style="margin:0 0 8px">What each customer still owes, by how late it is.</p><div id="repAging"></div></section>
     <section class="card" style="margin-top:16px" aria-labelledby="repH5"><h2 id="repH5">Download your data</h2><p class="hint" style="margin:0 0 10px">Spreadsheet files (CSV) that open in Excel or Google Sheets. Handy for your accountant.</p><div class="btnrow"><button type="button" data-csv="invoices">Invoices</button><button type="button" data-csv="bids">Bids</button><button type="button" data-csv="customers">Customers</button><span class="hint" id="csvMsg" role="status"></span></div></section>
   </div>
@@ -1705,6 +1710,7 @@ function cleanRows(m,arr){
     return o;
   });
 }
+const LOST_WHY={price:'Price too high',timing:'Timing',competitor:'Chose a competitor',nodecision:'No decision',passed:'I passed (no bid)'};
 function cleanBid(b){
   if(!b||typeof b!=='object') return null;
   const m=MODELS[b.model]?b.model:'supplies';
@@ -1729,6 +1735,8 @@ function cleanBid(b){
     params:p,
     quote:cleanQuote(b.quote),
     status:(b.status==='won'||b.status==='lost')?b.status:'open',
+    sentAt:(Number(b.sentAt)>0&&Number(b.sentAt)<4e12)?Math.round(Number(b.sentAt)):0,
+    lostWhy:(b.status==='lost'&&LOST_WHY[b.lostWhy])?b.lostWhy:'',
     actual:{cost:(b.actual&&num(b.actual.cost)!==null)?clamp(num(b.actual.cost),0,1e10):null,rev:(b.actual&&num(b.actual.rev)!==null)?clamp(num(b.actual.rev),0,1e10):null}
   };
 }
@@ -1769,7 +1777,9 @@ function saveCurrent(asCopy){
     createdAt:(!cur.id||asCopy)?now:cur.createdAt,
     updatedAt:now, rows:R(), params:params(), quote:qGet(),
     actual:asCopy?null:(bids.find(function(x){ return x.id===cur.id; })||{}).actual,
-    status:asCopy?'open':((bids.find(function(x){ return x.id===cur.id; })||{}).status||'open')
+    status:asCopy?'open':((bids.find(function(x){ return x.id===cur.id; })||{}).status||'open'),
+    sentAt:asCopy?0:((bids.find(function(x){ return x.id===cur.id; })||{}).sentAt||0),
+    lostWhy:asCopy?'':((bids.find(function(x){ return x.id===cur.id; })||{}).lostWhy||'')
   });
   if(asCopy&&cur.id&&b.name===(bids.find(function(x){ return x.id===cur.id; })||{}).name) b.name=b.name+' (copy)';
   const i=bids.findIndex(function(x){ return x.id===b.id; });
@@ -1846,7 +1856,7 @@ function renderSaved(){
     const b=o.b, N=o.e.N, has=N.priced, on=selArr.indexOf(b.id)>=0;
     return '<tr data-id="'+esc(b.id)+'">'+
       '<td class="sel"><input type="checkbox" data-sel="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.name)+' for comparison"></td>'+
-      '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+' · updated '+fmtDate(b.updatedAt)+' · '+b.rows.length+' row'+(b.rows.length===1?'':'s')+'</small>'+actualLine(b,N)+'<select class="stsel st-'+b.status+'" data-status="'+esc(b.id)+'" aria-label="Status of '+esc(b.name)+'"><option value="open"'+(b.status==='open'?' selected':'')+'>Open</option><option value="won"'+(b.status==='won'?' selected':'')+'>Won</option><option value="lost"'+(b.status==='lost'?' selected':'')+'>Lost</option></select></td>'+
+      '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+' · updated '+fmtDate(b.updatedAt)+(b.sentAt?' · quote sent '+fmtDate(b.sentAt)+(quoteExpired(b)?' (expired)':''):'')+' · '+b.rows.length+' row'+(b.rows.length===1?'':'s')+'</small>'+actualLine(b,N)+'<select class="stsel st-'+b.status+'" data-status="'+esc(b.id)+'" aria-label="Status of '+esc(b.name)+'"><option value="open"'+(b.status==='open'?' selected':'')+'>Open</option><option value="won"'+(b.status==='won'?' selected':'')+'>Won</option><option value="lost"'+(b.status==='lost'?' selected':'')+'>Lost</option></select>'+(b.status==='lost'?'<select class="stsel" data-why="'+esc(b.id)+'" aria-label="Why was '+esc(b.name)+' lost?"><option value="">Why? (optional)</option>'+Object.keys(LOST_WHY).map(function(k){ return '<option value="'+k+'"'+(b.lostWhy===k?' selected':'')+'>'+esc(LOST_WHY[k])+'</option>'; }).join('')+'</select>':'')+'</td>'+
       '<td class="fig" data-label="Bid total">'+(has?usd0.format(N.rev):'—')+'</td>'+
       '<td class="fig" data-label="Profit">'+(has?usd0.format(N.profit):'—')+'</td>'+
       '<td class="fig" data-label="Margin">'+pctText(N.margin)+'</td>'+
@@ -1862,7 +1872,12 @@ $('statusSel').addEventListener('change',renderSaved);
 $('savedRows').addEventListener('change',function(e){
   const t=e.target.closest('[data-status]'); if(!t) return;
   const b=bids.find(function(x){ return x.id===t.dataset.status; }); if(!b) return;
-  b.status=(t.value==='won'||t.value==='lost')?t.value:'open'; b.updatedAt=Date.now(); persist(); renderSaved();
+  b.status=(t.value==='won'||t.value==='lost')?t.value:'open'; if(b.status!=='lost') b.lostWhy=''; b.updatedAt=Date.now(); persist(); renderSaved();
+});
+$('savedRows').addEventListener('change',function(e){
+  const w=e.target.closest('[data-why]'); if(!w) return;
+  const b=bids.find(function(x){ return x.id===w.dataset.why; }); if(!b) return;
+  b.lostWhy=LOST_WHY[w.value]?w.value:''; persist();
 });
 $('savedRows').addEventListener('click',function(e){
   const t=e.target.closest('[data-inv]'); if(!t) return; openInvoice({bidId:t.dataset.inv});
@@ -2274,15 +2289,21 @@ $('qAddScope').addEventListener('click',function(){
   touch(); renderQuote(); $('qMsg').textContent='Checklist added. Complete each line or delete the ones that do not apply.';
 });
 $('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
+function markSent(){
+  const b=cur.id?bids.find(function(x){ return x.id===cur.id; }):null;
+  if(!b) return 'Save the bid first so Home can remind you to follow up.';
+  b.sentAt=Date.now(); persist();
+  return 'Marked as sent today. Home will remind you to follow up if there is no answer.';
+}
 $('qEmail').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=q.customer.email;
   window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.company.name?' from '+q.company.name:''))+'&body='+encodeURIComponent(quoteText(q,false));
-  $('qMsg').textContent='Opening your email application. '+((q.terms.length||q.legal.length)?'Use Print or save PDF and attach it so your full terms go with the message.':'Review the message and send it from there.');
+  $('qMsg').textContent='Opening your email application. '+((q.terms.length||q.legal.length)?'Use Print or save PDF and attach it so your full terms go with the message. ':'Review the message and send it from there. ')+markSent();
 });
 $('qText').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=q.customer.phone.replace(/[^\d+]/g,'');
   window.location.href='sms:'+to+'?&body='+encodeURIComponent(quoteText(q,false));
-  $('qMsg').textContent='Opening your messaging application. '+((q.terms.length||q.legal.length)?'Send the PDF as well so your full terms go with the message.':'Review the message and send it from there.');
+  $('qMsg').textContent='Opening your messaging application. '+((q.terms.length||q.legal.length)?'Send the PDF as well so your full terms go with the message. ':'Review the message and send it from there. ')+markSent();
 });
 $('qShare').addEventListener('click',function(){
   const q=renderQuote(); if(!q||!navigator.share) return;
@@ -2368,7 +2389,11 @@ $('bzCuCancel').addEventListener('click',function(){ bzShow('bzCuForm',false); }
 $('bzCuForm').addEventListener('submit',function(e){
   e.preventDefault(); const b=bizLoad(), name=$('bzCuName').value.trim(); if(!name) return;
   const rec={id:bzEdit.cu||uid(),name:name,email:$('bzCuEmail').value.trim(),phone:$('bzCuPhone').value.trim(),address:$('bzCuAddr').value.trim(),notes:$('bzCuNotes').value.trim(),updated:Date.now()};
-  const i=b.customers.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.customers[i]=rec; else b.customers.push(rec);
+  const i=b.customers.findIndex(function(x){ return x.id===rec.id; });
+  const digits=function(t){ return String(t||'').replace(/\D/g,''); };
+  const twin=b.customers.find(function(x){ return x.id!==rec.id&&(x.name.trim().toLowerCase()===rec.name.toLowerCase()||(rec.email&&x.email.trim().toLowerCase()===rec.email.toLowerCase())||(digits(rec.phone).length>=7&&digits(x.phone)===digits(rec.phone))); });
+  if(twin&&!confirm('You already have a customer named "'+twin.name+'" with similar details. Save this as a separate customer anyway?')) return;
+  if(i>=0) b.customers[i]=rec; else b.customers.push(rec);
   bizSave(b); bzShow('bzCuForm',false); renderBiz();
 });
 $('bzCuSearch').addEventListener('input',renderCustomers);
@@ -2404,6 +2429,7 @@ function custBids(c){
   const nm=String(c.name||'').trim().toLowerCase();
   return bids.filter(function(b){ const q=b.quote||{}; return q.custId===c.id||(nm&&String(q.cust||'').trim().toLowerCase()===nm); });
 }
+function quoteExpired(b){ return Boolean(b.sentAt)&&(b.status||'open')==='open'&&Date.now()-b.sentAt>((b.quote&&b.quote.valid)||30)*864e5; }
 function statusPill(b){ return b.status==='won'?'<span class="pill good">Won</span>':(b.status==='lost'?'<span class="pill bad">Lost</span>':''); }
 function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
 function renderHome(){
@@ -2448,10 +2474,11 @@ function renderHome(){
     invs.filter(function(r){ return invStatus(r).k==='overdue'; }).slice(0,3).forEach(function(r){ rem.push({level:'bad',text:'Invoice '+r.no+(r.cust?' to '+r.cust:'')+' is '+invStatus(r).text.toLowerCase()+' ('+usd0.format(invAmounts(r).left)+' left).',go:'invoices',btn:'Open'}); });
   const wonNoInv=bids.filter(function(x){ return x.status==='won'&&!invs.some(function(r){ return r.bidId===x.id; }); }).length;
   if(wonNoInv) rem.push({level:'warn',text:plural(wonNoInv,'won bid')+' still '+(wonNoInv===1?'has':'have')+' no invoice.',go:'saved',btn:'Invoice it'});
-  ev.filter(function(o){ return o.e.N.priced&&o.e.N.rev>0&&(o.b.status||'open')==='open'&&Date.now()-o.b.updatedAt>7*864e5; })
-    .sort(function(x,y){ return x.b.updatedAt-y.b.updatedAt; }).slice(0,3).forEach(function(o){
-      const days=Math.floor((Date.now()-o.b.updatedAt)/864e5), cu=(o.b.quote&&o.b.quote.cust)||'';
-      rem.push({level:'warn',text:'Follow up on "'+o.b.name+'"'+(cu?' for '+cu:'')+'. It has been open '+days+' days with no answer marked.',open:o.b.id});
+  const refT=function(b){ return b.sentAt||b.updatedAt; };
+  ev.filter(function(o){ return o.e.N.priced&&o.e.N.rev>0&&(o.b.status||'open')==='open'&&Date.now()-refT(o.b)>(o.b.sentAt?5:7)*864e5; })
+    .sort(function(x,y){ return refT(x.b)-refT(y.b); }).slice(0,3).forEach(function(o){
+      const days=Math.floor((Date.now()-refT(o.b))/864e5), cu=(o.b.quote&&o.b.quote.cust)||'';
+      rem.push({level:'warn',text:'Follow up on "'+o.b.name+'"'+(cu?' for '+cu:'')+'. '+(quoteExpired(o.b)?'You sent the quote '+days+' days ago and it has expired. Extend it or mark it Lost.':(o.b.sentAt?'You sent the quote '+days+' days ago.':'It has been open '+days+' days with no answer marked.')),open:o.b.id});
     });
   const unpriced=ev.filter(function(o){ return !o.e.N.priced; }).length;
   if(unpriced) rem.push({level:'info',text:plural(unpriced,'saved bid')+' still '+(unpriced===1?'has':'have')+' no prices.',go:'saved',btn:'Open bids'});
@@ -2459,7 +2486,7 @@ function renderHome(){
   if(thin) rem.push({level:'warn',text:plural(thin,'saved bid')+' '+(thin===1?'has':'have')+' a margin flagged as too thin.',go:'saved',btn:'Review'});
   const old=ev.filter(function(o){ const a=o.b.actual; return o.e.N.priced&&!(a&&a.cost!==null&&a.cost!==undefined)&&Date.now()-o.b.updatedAt>30*864e5; }).length;
   if(old) rem.push({level:'info',text:plural(old,'bid')+' from over a month ago '+(old===1?'has':'have')+' no real costs entered yet.',go:'saved',btn:'Open bids'});
-  if((bids.length||biz.customers.length||biz.clauses.length)&&(!ui.lastBackup||Date.now()-ui.lastBackup>30*864e5)) rem.push({level:'info',text:'Your data is stored in this browser only. Export a backup to keep a copy.',go:'saved',btn:'Back up'});
+  if((bids.length||biz.customers.length||biz.clauses.length)&&(!ui.lastBackup||Date.now()-ui.lastBackup>14*864e5)) rem.push({level:'info',text:'Your data is stored in this browser only. '+(ui.lastBackup?'Last backup: '+fmtDate(ui.lastBackup)+'.':'You have not made a backup yet.')+' Export one to keep a copy.',go:'saved',btn:'Back up'});
   rem.sort(function(x,y){ return (x.level==='bad'?0:x.level==='warn'?1:2)-(y.level==='bad'?0:y.level==='warn'?1:2); });
   $('homeRem').innerHTML=rem.length?rem.slice(0,6).map(function(r){
     return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div>'+(r.open?'<span class="hbtns"><button type="button" data-hopen="'+esc(r.open)+'">Open</button><button type="button" data-hmail="'+esc(r.open)+'">Email</button><button type="button" data-hstat="won" data-id="'+esc(r.open)+'">Won</button><button type="button" data-hstat="lost" data-id="'+esc(r.open)+'">Lost</button></span>':'<button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button>')+'</div>';
@@ -2504,7 +2531,7 @@ $('homeRem').addEventListener('click',function(e){
   if(m){ const bb=bids.find(function(x){ return x.id===m.dataset.hmail; }); if(bb) window.location.href=followUpUrl(bb); return; }
   const t=e.target.closest('[data-hstat]'); if(!t) return;
   const b=bids.find(function(x){ return x.id===t.dataset.id; }); if(!b) return;
-  b.status=t.dataset.hstat==='won'?'won':'lost'; b.updatedAt=Date.now(); persist(); renderHome();
+  b.status=t.dataset.hstat==='won'?'won':'lost'; b.lostWhy=''; b.updatedAt=Date.now(); persist(); renderHome();
 });
 function newAction(k){
   if(k==='bid'){ newBid(); }
@@ -2807,7 +2834,7 @@ function renderReports(){
   const rate=decided?won.n/decided:null, allP=grp(ev), basis=won.rev>0?won:allP;
   const inv=invTotals(invLoad());
   const tile=function(l,v,s){ return '<div class="kpi"><span>'+esc(l)+'</span><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>'; };
-  $('repKpis').innerHTML=tile('Win rate',rate===null?'—':Math.round(rate*100)+'%',decided?won.n+' won of '+decided+' decided':'Mark bids Won or Lost to see this')+
+  $('repKpis').innerHTML=tile('Win rate',rate===null?'—':Math.round(rate*100)+'%',decided?won.n+' won of '+decided+' decided'+((won.v+lost.v)>0?' · '+Math.round(won.v/(won.v+lost.v)*100)+'% by dollars':''):'Mark bids Won or Lost to see this')+
     tile('Open pipeline',usd0.format(open.v),plural(open.n,'open bid'))+tile('Won work',usd0.format(won.v),plural(won.n,'won bid'))+
     tile('Average margin',basis.rev>0?pctText(basis.profit/basis.rev):'—',won.rev>0?'On your won bids':(allP.rev>0?'On all priced bids':'Add prices to see this'));
   // pipeline by field
@@ -2826,6 +2853,13 @@ function renderReports(){
   let fin=0, est=0, act=0;
   ev.forEach(function(o){ const a=o.b.actual; if(o.N.priced&&a&&a.cost!==null&&a.cost!==undefined){ fin++; est+=o.N.profit; act+=((a.rev!==null&&a.rev!==undefined)?a.rev:o.N.rev)-a.cost; } });
   $('repAcc').innerHTML=fin?'<p style="margin:0">On '+plural(fin,'finished job')+', you estimated <b>'+usd0.format(est)+'</b> profit and made <b>'+usd0.format(act)+'</b>. '+(act>=est?'That is '+usd0.format(act-est)+' better than planned.':'That is '+usd0.format(est-act)+' below plan. Check which costs ran over.')+'</p>':'<p class="bzempty">Open a saved bid, press Actuals and enter what the job really cost. This shows how close your estimates are.</p>';
+  (function(){
+    const lostBids=ev.filter(function(o){ return o.b.status==='lost'; });
+    const cnt={}; Object.keys(LOST_WHY).forEach(function(k){ cnt[k]={n:0,v:0}; }); cnt.none={n:0,v:0};
+    lostBids.forEach(function(o){ const c=cnt[o.b.lostWhy]||cnt.none; c.n++; if(o.N.priced) c.v+=o.N.rev; });
+    const keys=Object.keys(cnt).filter(function(k){ return cnt[k].n>0; }).sort(function(x,y){ return cnt[y].n-cnt[x].n; });
+    $('repLost').innerHTML=keys.length?'<ul class="lostlist">'+keys.map(function(k){ return '<li><span>'+esc(k==='none'?'No reason given':LOST_WHY[k])+'</span><b>'+plural(cnt[k].n,'bid')+'</b><small>'+usd0.format(cnt[k].v)+'</small></li>'; }).join('')+'</ul>':'<p class="bzempty">No lost bids yet. When you mark one Lost, choose why, and the reasons add up here.</p>';
+  })();
   (function(){
     const m=new Map(), today=todayISO(); let any=false;
     invLoad().forEach(function(r){
