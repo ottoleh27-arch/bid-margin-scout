@@ -2221,7 +2221,7 @@ function renderHome(){
   if((bids.length||biz.customers.length||biz.clauses.length)&&(!ui.lastBackup||Date.now()-ui.lastBackup>30*864e5)) rem.push({level:'info',text:'Your data is stored in this browser only. Export a backup to keep a copy.',go:'saved',btn:'Back up'});
   rem.sort(function(x,y){ return (x.level==='bad'?0:x.level==='warn'?1:2)-(y.level==='bad'?0:y.level==='warn'?1:2); });
   $('homeRem').innerHTML=rem.length?rem.slice(0,6).map(function(r){
-    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div>'+(r.open?'<span class="hbtns"><button type="button" data-hopen="'+esc(r.open)+'">Open</button><button type="button" data-hstat="won" data-id="'+esc(r.open)+'">Won</button><button type="button" data-hstat="lost" data-id="'+esc(r.open)+'">Lost</button></span>':'<button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button>')+'</div>';
+    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div>'+(r.open?'<span class="hbtns"><button type="button" data-hopen="'+esc(r.open)+'">Open</button><button type="button" data-hmail="'+esc(r.open)+'">Email</button><button type="button" data-hstat="won" data-id="'+esc(r.open)+'">Won</button><button type="button" data-hstat="lost" data-id="'+esc(r.open)+'">Lost</button></span>':'<button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button>')+'</div>';
   }).join(''):'<p class="bzempty">Nothing needs your attention right now.</p>';
   // recent bids
   const recent=ev.slice().sort(function(x,y){ return y.b.updatedAt-x.b.updatedAt; }).slice(0,5);
@@ -2259,6 +2259,8 @@ function renderCustomers(){
   }).join(''):(b.customers.length?'<p class="bzempty">No customers match that search.</p>':'<div class="note-empty" style="padding:28px 8px"><strong>No customers yet</strong><span>Add a customer here or save one from a quote. Their details then fill in on any new bid.</span></div>');
 }
 $('homeRem').addEventListener('click',function(e){
+  const m=e.target.closest('[data-hmail]');
+  if(m){ const bb=bids.find(function(x){ return x.id===m.dataset.hmail; }); if(bb) window.location.href=followUpUrl(bb); return; }
   const t=e.target.closest('[data-hstat]'); if(!t) return;
   const b=bids.find(function(x){ return x.id===t.dataset.id; }); if(!b) return;
   b.status=t.dataset.hstat==='won'?'won':'lost'; b.updatedAt=Date.now(); persist(); renderHome();
@@ -2372,6 +2374,19 @@ function invHTML(r){
   if(r.note) h+='<div class="qsec"><h4>Payment details</h4>'+paras(r.note)+'</div>';
   return h+'</div>';
 }
+function mailtoUrl(to,subject,body){ return 'mailto:'+(String(to||'').indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body); }
+function invReminderUrl(r){
+  const co=bizLoad().company, A=invAmounts(r), late=invStatus(r).k==='overdue';
+  const L=['Hello'+(r.cust?' '+r.cust:'')+',','','This is a friendly reminder that invoice '+r.no+(r.job?' for '+r.job:'')+(late?' is past due.':' is coming due.'),'','Amount due: '+usd2.format(A.left),'Due date: '+dateLong(r.due)];
+  if(r.note) L.push('','How to pay:',r.note);
+  L.push('','If you have already sent payment, thank you, and please ignore this note.','',co.name||'',co.contact||'');
+  return mailtoUrl(r.email,(late?'Past due: ':'Reminder: ')+'invoice '+r.no+(co.name?' from '+co.name:''),L.join('\n').replace(/\n+$/,''));
+}
+function followUpUrl(b){
+  const co=bizLoad().company, z=b.quote||{}, N=evaluate(b).N;
+  const L=['Hello'+(z.cust?' '+z.cust:'')+',','','I wanted to follow up on the quote I sent for '+(z.job||b.name)+(N.priced?' ('+usd0.format(N.rev)+')':'')+'. Do you have any questions, or would you like to go ahead?','','Thank you,',co.name||'',co.contact||''];
+  return mailtoUrl(z.email,'Following up on your quote: '+(z.job||b.name),L.join('\n').replace(/\n+$/,''));
+}
 function invText(r){
   const biz=bizLoad(), co=biz.company, A=invAmounts(r);
   const L=[(co.name||'Invoice')+(co.contact?' ('+co.contact+')':'')];
@@ -2464,7 +2479,8 @@ function invSaveNow(){
   const ok=invSave(list);
   invEdit=r.id; invSnap=r; invShowMode();
   const u=uiLoad(); u.invTerms=r.terms; u.invNote=r.note; u.invTax=r.tax; uiSave(u);
-  $('iMsg').textContent=ok?'Saved on this device.':'This browser blocked saving. Use Export backup to keep your invoices.';
+  const dup=list.some(function(x){ return x.id!==r.id&&x.no.trim().toLowerCase()===r.no.trim().toLowerCase(); });
+  $('iMsg').textContent=ok?(dup?'Saved, but another invoice already uses the number '+r.no+'. Change it so each invoice is unique.':'Saved on this device.'):'This browser blocked saving. Use Export backup to keep your invoices.';
   renderInvoices(); updateNavCounts();
   return r;
 }
@@ -2504,7 +2520,7 @@ $('iEmail').addEventListener('click',function(){
   $('iMsg').textContent='Opening your email application. Use Print or save PDF and attach it, then press send.';
 });
 $('iDelete').addEventListener('click',function(){
-  const r=invLoad().find(function(x){ return x.id===invEdit; }); if(!r||!confirm('Delete invoice '+r.no+'? This cannot be undone.')) return;
+  const r=invLoad().find(function(x){ return x.id===invEdit; }); if(!r||!confirm('Delete invoice '+r.no+'?'+(invAmounts(r).paid>0?' It has recorded payments, and they will be deleted too.':'')+' This cannot be undone.')) return;
   invSave(invLoad().filter(function(x){ return x.id!==invEdit; })); $('invDlg').close(); renderInvoices(); updateNavCounts();
 });
 $('iClose').addEventListener('click',function(){ $('invDlg').close(); });
@@ -2524,7 +2540,7 @@ function renderInvoices(){
     const a=invAmounts(r), s=invStatus(r);
     return '<div class="bzrow"><div style="min-width:0;flex:1"><strong>'+esc(r.no)+'</strong>'+(r.cust?' · '+esc(r.cust):'')+'<div class="bzmeta">'+(r.job?'<span>'+esc(r.job)+'</span>':'')+(r.type!=='full'?'<span class="pill info">'+(r.type==='deposit'?'Deposit':'Balance')+'</span>':'')+'<span>Issued '+esc(dateShort(r.issued))+'</span><span>Due '+esc(dateShort(r.due))+'</span></div></div>'+
       '<div class="hfig" style="flex-direction:column;align-items:flex-end;gap:4px"><span>'+usd2.format(a.amount)+'</span>'+(s.k!=='paid'&&a.paid>0?'<span class="leftline">'+usd2.format(a.left)+' left to pay</span>':'')+'<span class="pill '+s.level+'">'+esc(s.text)+'</span></div>'+
-      '<div class="bzbtns"><button type="button" class="primary" data-inv="open" data-id="'+esc(r.id)+'">Open</button>'+(s.k!=='paid'?'<button type="button" data-inv="pay" data-id="'+esc(r.id)+'">Record payment</button>':'')+'<button type="button" data-inv="'+(s.k==='paid'?'unpaid':'paid')+'" data-id="'+esc(r.id)+'">'+(s.k==='paid'?'Mark unpaid':'Mark paid')+'</button></div></div>';
+      '<div class="bzbtns"><button type="button" class="primary" data-inv="open" data-id="'+esc(r.id)+'">Open</button>'+(s.k!=='paid'?'<button type="button" data-inv="pay" data-id="'+esc(r.id)+'">Record payment</button>':'')+((s.k==='overdue'||(s.k==='unpaid'&&daysBetween(todayISO(),r.due)<=3))?'<button type="button" data-inv="remind" data-id="'+esc(r.id)+'">Email a reminder</button>':'')+'<button type="button" data-inv="'+(s.k==='paid'?'unpaid':'paid')+'" data-id="'+esc(r.id)+'">'+(s.k==='paid'?'Mark unpaid':'Mark paid')+'</button></div></div>';
   }).join(''):(all.length?'<p class="bzempty">No invoices match that filter.</p>':'<div class="note-empty" style="padding:28px 8px"><strong>No invoices yet</strong><span>Mark a saved bid as Won, then create its invoice: the full amount, a deposit, or the balance after a deposit.</span></div>');
   updateNavCounts();
 }
@@ -2536,6 +2552,7 @@ $('viewInvoices').addEventListener('click',function(e){
   if(act==='open'){ openInvoice({id:id}); return; }
   if(act==='pay'){ openInvoice({id:id,pay:true}); return; }
   const list=invLoad(), r=list.find(function(x){ return x.id===id; }); if(!r) return;
+  if(act==='remind'){ window.location.href=invReminderUrl(r); return; }
   if(act==='paid'){ const A=invAmounts(r); if(A.left>0) r.pays=(r.pays.length?r.pays:invPayList(r,A.amount)).concat([{on:todayISO(),amt:A.left,note:''}]); r.paidOn=todayISO(); }
   else { r.pays=[]; r.paidOn=''; }
   r.updated=Date.now(); invSave(list); renderInvoices();

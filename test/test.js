@@ -424,7 +424,7 @@ test('invoices, bid status and reports ship in the app', () => {
   });
   ['data-view="invoices"', 'data-view="reports"', 'data-new="invoice"', 'bms.inv.v1', 'The balance after a deposit', 'Due on receipt', 'Pipeline by field'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
   // costs and profit are never printed on an invoice
-  const fn = html.slice(html.indexOf('function invHTML'), html.indexOf('function invText'));
+  const fn = html.slice(html.indexOf('function invHTML'), html.indexOf('function mailtoUrl'));
   assert.ok(fn.length > 100 && !/profit|\.cost\b|computeBid|evaluate\(|\.margin\b/i.test(fn), 'invoice document must not reference cost, profit or margin');
 });
 
