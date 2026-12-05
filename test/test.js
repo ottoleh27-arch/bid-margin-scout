@@ -395,10 +395,25 @@ test('SEO: sitemap lists calculator page, calculator page and og image are serve
   assert.ok(home.includes('rel="canonical"') && home.includes('FAQPage'));
 });
 
-test('customer quote: company profile and per-customer contract fields ship in the app', () => {
+test('customer quote: company profile, trade wording and per-customer contract fields ship in the app', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
-  ['qBiz', 'qAddr', 'qLic', 'qQual', 'qNotes', 'qExcl', 'qDisc', 'qScope', 'qTermsJob', 'qExclJob', 'qDiscJob'].forEach((id) => {
+  ['qBiz', 'qAddr', 'qLic', 'qTrade', 'qTLic', 'qQual', 'qExcl', 'qWarr', 'qTerms', 'qLegal', 'qScope', 'qTermsJob', 'qExclJob', 'qDiscJob', 'qSign'].forEach((id) => {
     assert.ok(html.includes('id="' + id + '"'), 'missing field ' + id);
   });
-  assert.ok(html.includes('Scope of work') && html.includes('Exclusions') && html.includes('Qualifications') && html.includes('Disclosures'));
+  ['Plumbing', 'Electrical', 'Concrete and masonry', 'Terms and conditions', 'Legal notices and disclosures'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+});
+
+test('sign-in email: the mail provider error is logged with its reason', async () => {
+  const { createApp } = require('../app.js');
+  const env = { SESSION_SECRET: 'x'.repeat(40), STRIPE_PRICE_ID: 'price_test', BASE_URL: 'http://127.0.0.1:0', NODE_ENV: 'development', RESEND_API_KEY: 're_test' };
+  const stripe = { customers: { list: async () => ({ data: [{ id: 'cus_1' }] }) }, subscriptions: { list: async () => ({ data: [{ status: 'active' }] }) } };
+  const logged = [];
+  const orig = console.error; console.error = (m) => logged.push(String(m));
+  const server = createApp({ stripe, extractRows: async () => [], sendMail: async () => { throw new Error('Mail provider returned 403: domain is not verified'); }, env }).listen(0);
+  const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/restore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@b.co' }) });
+  const body = await res.json();
+  server.close(); console.error = orig;
+  assert.equal(res.status, 200);
+  assert.ok(/spam folder/.test(body.message));
+  assert.ok(logged.some((l) => /403: domain is not verified/.test(l)));
 });

@@ -269,23 +269,36 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   td.x{position:absolute;top:8px;right:8px}
   td.x::before{display:none}
 }
-dialog{width:min(920px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px}
+dialog{width:min(1080px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .dlg-head h2{margin:0}
-.dlg-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
+.dlg-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px}
 .dlg-form .field{margin-bottom:10px}
-.dlg-form .qh{font-family:var(--display);font-size:15px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
-.dlg-form .qh:first-child{margin-top:0}
-.dlg-form .qh small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.qsecd{border:1px solid var(--line);border-radius:10px;padding:0 12px 4px;margin:0 0 12px;background:var(--surface)}
+.qsecd>summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:15px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qsecd>summary::-webkit-details-marker{display:none}
+.qsecd>summary::after{content:"+";color:var(--accent);font-size:18px;font-weight:700}
+.qsecd[open]>summary::after{content:"\2212"}
+.qsecd>summary small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-left:auto;margin-right:8px}
+.qsecd[open]>summary{border-bottom:2px solid var(--accent);margin-bottom:12px}
+.qsecd .field em{font-style:normal;font-weight:400;color:var(--muted)}
+.qadd{margin-top:6px;font-size:13px;padding:6px 10px}
+.qbig{min-height:140px}
 .qta{font-family:var(--body);font-size:14px;width:100%}
 .qdoc .qsec{margin-top:16px}
 .qdoc .qsec h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:0 0 4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .qdoc .qsec p{margin:0 0 6px;font-size:13.5px;white-space:pre-line}
 .qdoc .qsec ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}
+.qdoc .qlic{font-size:12px;color:#444;margin-top:2px}
+.qdoc .qsign{display:flex;gap:28px;margin-top:34px}.qdoc .qsign div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:12px;color:#444}
+.qdoc .qlegal{margin-top:26px;padding-top:14px;border-top:2px solid #111}
+.qdoc .qlegal h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.qdoc .qlegal h4:not(:first-child){margin-top:20px}
+.qdoc .qlegal p{font-size:11.5px;line-height:1.4;margin:0 0 7px;white-space:pre-line}
 .dlg-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:70vh;position:sticky;top:0;align-self:start}
 .dlg-acts{margin-top:14px;flex-wrap:wrap}
-@media(max-width:720px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none;position:static}}
+@media(max-width:820px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none;position:static}}
 .qdoc{background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:28px;border-radius:6px;line-height:1.45}
 .qdoc .qhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
 .qdoc .qbiz{font-size:20px;font-weight:700}.qdoc .qsub{font-size:13px;color:#444}
@@ -308,7 +321,7 @@ tr.off .in{opacity:.4;text-decoration:line-through}
 tr.off .gross{opacity:.4}
 td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
-@media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
+@media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}body.qprint .qdoc .qlegal{break-before:page;page-break-before:always;border-top:0;padding-top:0;margin-top:0}body.qprint .qdoc .qsign,body.qprint .qdoc .qsec{break-inside:avoid}}
 
 /* ---- app theme: industrial slate + safety orange (matches the public site) ---- */
 html,body{overflow-x:clip}
@@ -493,7 +506,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <label class="filebtn" for="importIn">Import backup<input type="file" id="importIn" accept=".json,application/json"></label>
       <span class="hint" id="savedMsg" role="status"></span>
     </div>
-    <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer.</p>
+    <p class="hint" style="margin-top:10px;max-width:70ch">Saved bids live in this browser on this device. Export a backup to keep a copy or move them to another computer. The backup also carries your company details and contract wording.</p>
   </div>
 
   <!-- ===== Compare ===== -->
@@ -516,26 +529,36 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
   <div class="dlg-grid">
     <div class="dlg-form">
-      <h3 class="qh">Your company <small>Saved on this device and reused on every quote</small></h3>
-      <div class="field"><label for="qBiz">Company name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
-      <div class="field"><label for="qContact">Phone or email</label><input type="text" id="qContact" maxlength="80"></div>
-      <div class="field"><label for="qAddr">Business address (optional)</label><input type="text" id="qAddr" maxlength="120" autocomplete="street-address"></div>
-      <div class="field"><label for="qLic">License, registration and insurance</label><input type="text" id="qLic" maxlength="160" placeholder="For example: Lic. #123456 · Insured and bonded"></div>
-      <div class="field"><label for="qQual">Qualifications and credentials</label><textarea id="qQual" class="qta" rows="3" maxlength="1500" placeholder="Years in business, certifications, trade memberships, relevant experience"></textarea></div>
-      <div class="field"><label for="qNotes">Standard contract terms</label><textarea id="qNotes" class="qta" rows="4" maxlength="1500">A deposit may be required to schedule the work. Final price may change if the scope changes.</textarea></div>
-      <div class="field"><label for="qExcl">Standard exclusions</label><textarea id="qExcl" class="qta" rows="3" maxlength="1500" placeholder="One per line. For example: Permit fees&#10;Hidden or concealed conditions"></textarea></div>
-      <div class="field"><label for="qDisc">Standard disclosures</label><textarea id="qDisc" class="qta" rows="3" maxlength="1500" placeholder="Warranty terms, lien rights notice, license law notice, insurance details"></textarea></div>
-      <h3 class="qh">This customer's contract <small>Saved with this bid</small></h3>
-      <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80"></div>
-      <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
-      <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
-      <div class="field"><label for="qScope">Scope of work for this job</label><textarea id="qScope" class="qta" rows="4" maxlength="1500" placeholder="Describe the work, materials and the finished result for this customer"></textarea></div>
-      <div class="field"><label for="qTermsJob">Additional terms for this customer</label><textarea id="qTermsJob" class="qta" rows="3" maxlength="1500" placeholder="Payment schedule, start date, access, change order process"></textarea></div>
-      <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="1500" placeholder="One per line. Work or items this quote does not include"></textarea></div>
-      <div class="field"><label for="qDiscJob">Additional disclosures for this customer</label><textarea id="qDiscJob" class="qta" rows="3" maxlength="1500" placeholder="Anything specific to this property or agreement"></textarea></div>
-      <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
-      <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
-      <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
+      <details class="qsecd" open><summary>Your company <small>Saved on this device</small></summary>
+        <div class="field"><label for="qBiz">Company name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
+        <div class="field"><label for="qContact">Phone or email</label><input type="text" id="qContact" maxlength="80"></div>
+        <div class="field"><label for="qAddr">Business address (optional)</label><input type="text" id="qAddr" maxlength="120" autocomplete="street-address"></div>
+        <div class="field"><label for="qLic">Contractor license, registration and insurance (all trades)</label><input type="text" id="qLic" maxlength="200" placeholder="For example: CSLB #123456 · Insured and bonded"></div>
+      </details>
+      <details class="qsecd" open><summary>Your trade wording <small>Saved separately for each trade</small></summary>
+        <div class="field"><label for="qTrade">Trade for this quote</label><select id="qTrade"><option value="general">All trades or general contractor</option><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="concrete">Concrete and masonry</option><option value="hvac">Heating and air conditioning</option><option value="roofing">Roofing</option><option value="painting">Painting and coatings</option><option value="carpentry">Carpentry and framing</option><option value="flooring">Flooring and tile</option><option value="drywall">Drywall and plaster</option><option value="landscaping">Landscaping and irrigation</option><option value="excavation">Excavation and site work</option><option value="cleaning">Janitorial and cleaning</option><option value="government">Government contract or subcontract</option><option value="other">Other trade</option></select></div>
+        <p class="hint" id="qTradeHint"></p>
+        <div class="field"><label for="qTLic">License numbers for this trade</label><input type="text" id="qTLic" maxlength="200" placeholder="For example: Plumbing license #P-98765"></div>
+        <div class="field"><label for="qQual">Qualifications and experience</label><textarea id="qQual" class="qta" rows="3" maxlength="3000" placeholder="Years in business, certifications, trade memberships, relevant projects"></textarea></div>
+        <div class="field"><label for="qExcl">Standard exclusions for this trade</label><textarea id="qExcl" class="qta" rows="4" maxlength="5000" placeholder="One per line"></textarea><button type="button" class="ghost qadd" id="qAddExcl">Add suggested exclusions</button></div>
+        <div class="field"><label for="qWarr">Warranty</label><textarea id="qWarr" class="qta" rows="3" maxlength="3000" placeholder="Workmanship and materials warranty terms"></textarea></div>
+        <div class="field"><label for="qTerms">Terms and conditions <em>(paste from Word)</em></label><textarea id="qTerms" class="qta qbig" rows="7" maxlength="40000" placeholder="Paste your full contract terms here: payment schedule, change orders, delays, liability limits, indemnity, dispute resolution, cancellation, and so on. Printed on its own pages after the quote."></textarea></div>
+        <div class="field"><label for="qLegal">Legal notices, regulations and disclosures <em>(paste from Word)</em></label><textarea id="qLegal" class="qta qbig" rows="7" maxlength="40000" placeholder="Paste the notices your state and your attorney require: license law notice, lien rights, right to cancel, insurance and bonding statements, code and regulation references."></textarea></div>
+        <p class="hint">Starter exclusions are general suggestions, not legal advice. Use the wording your attorney or trade association approved for anything that protects your company.</p>
+      </details>
+      <details class="qsecd" open><summary>This customer <small>Saved with this bid</small></summary>
+        <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80"></div>
+        <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
+        <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
+        <div class="field"><label for="qScope">Scope of work for this job</label><textarea id="qScope" class="qta" rows="4" maxlength="5000"></textarea><button type="button" class="ghost qadd" id="qAddScope">Add scope checklist</button></div>
+        <div class="field"><label for="qTermsJob">Additional terms for this customer</label><textarea id="qTermsJob" class="qta" rows="3" maxlength="5000" placeholder="Payment schedule, start date, access, change order process"></textarea></div>
+        <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="5000" placeholder="One per line"></textarea></div>
+        <div class="field"><label for="qDiscJob">Disclosures for this customer</label><textarea id="qDiscJob" class="qta" rows="3" maxlength="5000" placeholder="Anything specific to this property or agreement"></textarea></div>
+        <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
+        <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
+        <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
+        <div class="field check"><input type="checkbox" id="qSign" checked><label for="qSign">Add signature lines for acceptance</label></div>
+      </details>
     </div>
     <div class="dlg-prev"><div id="qPreview"></div></div>
   </div>
@@ -1207,6 +1230,69 @@ $('copyBtn').addEventListener('click',function(){
 });
 
 // ===== Saved bids =====
+// ----- Quote profile and trade wording (defined early: saved bids use cleanQuote when they load) -----
+const TRADES=[{"k": "general", "l": "All trades or general contractor", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work", "Testing and removal of hazardous materials such as asbestos, lead or mold"], "scope": ["Work area and the finished result", "Materials and brands included", "Expected start and finish dates", "Site access, parking, power and water supplied by the customer", "Cleanup and debris removal"]}, {"k": "plumbing", "l": "Plumbing", "excl": ["Repair or replacement of concealed, corroded or non-code piping found after work begins", "Patching and painting of walls, floors and ceilings unless listed", "Fixtures, appliances and fittings not supplied by us", "Water damage, mold or sewage remediation", "Excavation, trenching and restoration of landscaping or paving", "Permit and inspection fees unless listed"], "scope": ["Fixtures and fittings to be installed (make and model)", "Supply, drain, waste and vent work included", "Shutoff valves and supply lines", "Water heater type, size and venting", "Pressure and leak testing", "Permit and inspection, and who pulls them"]}, {"k": "electrical", "l": "Electrical", "excl": ["Drywall patching, painting and finish repairs", "Utility company fees, service upgrades and meter work", "Upgrades to existing wiring or panels that are not listed, including aluminum or knob-and-tube wiring", "Fixtures, devices and equipment not supplied by us", "Low-voltage, data, security and audio-video wiring", "Permit and inspection fees unless listed"], "scope": ["Panel size and any service upgrade", "Circuits, outlets, switches and fixtures included (count and location)", "Who supplies fixtures and devices", "Load calculation and code requirements", "Permit, inspection and utility coordination", "Panel labeling and testing"]}, {"k": "concrete", "l": "Concrete and masonry", "excl": ["Soil testing, compaction and sub-base correction beyond what is listed", "Removal of unsuitable soil, rock, roots or buried debris", "Locating utilities and repairing lines that were not marked", "Reinforcement, thickness or strength beyond what is listed", "Cold or hot weather protection beyond normal practice", "Color variation, hairline cracking and finish differences that are normal to concrete", "Permits, surveys and engineering"], "scope": ["Area (square feet), thickness and slab or footing type", "Concrete strength (PSI) and reinforcement (rebar, mesh or fiber)", "Forming, grading and sub-base preparation", "Finish and sealer", "Demolition and haul-off of existing concrete", "Curing, control joints and cleanup"]}, {"k": "hvac", "l": "Heating and air conditioning", "excl": ["Ductwork, electrical or gas line changes that are not listed", "Existing equipment or ductwork found damaged or out of code", "Drywall, painting and finish repairs", "Thermostats or controls not listed", "Permit and inspection fees unless listed", "Repair of pre-existing refrigerant leaks beyond what is listed"], "scope": ["Equipment make, model and capacity", "Ductwork, vents and line sets included", "Thermostat and controls", "Load calculation", "Startup, testing and balancing", "Equipment and labor warranty"]}, {"k": "roofing", "l": "Roofing", "excl": ["Repair of rotted decking or framing found after tear-off, priced per sheet or per foot", "Interior damage or water intrusion that pre-dates our work", "Gutters, skylights, chimneys and solar equipment unless listed", "Permit and inspection fees unless listed", "Color or shade variation between old and new materials", "Protection of landscaping beyond normal care"], "scope": ["Roof area (squares), pitch and layers to remove", "Underlayment, flashing, vents and ridge included", "Shingle or material brand and color", "Decking replacement price per sheet", "Cleanup and magnetic sweep", "Manufacturer and workmanship warranty"]}, {"k": "painting", "l": "Painting and coatings", "excl": ["Repair of drywall, wood rot or water damage beyond normal preparation", "Lead-safe work on pre-1978 buildings unless listed", "Moving or covering furniture and wall hangings, which the customer does", "Wallpaper removal unless listed", "Color changes after materials are ordered", "Wood staining and specialty finishes unless listed"], "scope": ["Surfaces and rooms to be painted", "Preparation: cleaning, scraping, sanding, caulking and priming", "Paint brand, product line, sheen and number of coats", "Colors selected by the customer", "Protection of floors and furnishings", "Touch-ups and cleanup"]}, {"k": "carpentry", "l": "Carpentry and framing", "excl": ["Structural engineering or architectural design unless listed", "Hidden framing, rot or pest damage found after opening walls", "Painting, staining and finish coatings unless listed", "Electrical, plumbing and mechanical work", "Permit and inspection fees unless listed", "Customer-supplied materials and their defects"], "scope": ["Dimensions, locations and materials (species and grade)", "Framing, trim, doors and hardware included", "Fasteners and finish", "Demolition and disposal", "Delivery and storage of materials", "Cleanup"]}, {"k": "flooring", "l": "Flooring and tile", "excl": ["Subfloor repair, leveling and moisture mitigation beyond what is listed", "Removal and disposal of existing flooring unless listed", "Moving furniture and appliances", "Baseboards, transitions and trim unless listed", "Natural variation in material color and grain", "Permit fees where required"], "scope": ["Rooms and square footage", "Material, brand, color and pattern", "Underlayment, adhesive and transitions", "Removal and disposal of old flooring", "Subfloor preparation included", "Overage and waste allowance"]}, {"k": "drywall", "l": "Drywall and plaster", "excl": ["Texture matching beyond normal blending", "Painting and priming unless listed", "Water, mold or pest damage repairs", "Structural framing repairs", "Dust containment beyond normal protection", "Permit fees where required"], "scope": ["Rooms and square footage", "Board thickness and type (standard, moisture-resistant or fire-rated)", "Finish level (taping, mudding and sanding)", "Texture type", "Removal and disposal", "Cleanup"]}, {"k": "landscaping", "l": "Landscaping and irrigation", "excl": ["Plant replacement after the care period unless a plant warranty is listed", "Repair of existing irrigation lines that were not marked", "Underground utilities that were not marked", "Soil testing and amendments beyond what is listed", "Tree removal and work near utility lines", "Permits and association approvals"], "scope": ["Areas and square footage", "Plants, sod, trees and materials (sizes and quantities)", "Irrigation zones and controller", "Hardscape materials and layout", "Grading and drainage", "Watering and maintenance instructions"]}, {"k": "excavation", "l": "Excavation and site work", "excl": ["Rock, groundwater or unsuitable soil beyond what is listed", "Underground utilities that were not marked or located by the owner", "Handling of hazardous or contaminated soil", "Haul-off and disposal fees beyond what is listed", "Surveying, geotechnical work and engineering", "Permits and erosion control unless listed"], "scope": ["Scope and depth of excavation", "Quantities (cubic yards) and haul distance", "Grading and compaction", "Fill material source", "Erosion control and site protection", "Equipment and mobilization"]}, {"k": "cleaning", "l": "Janitorial and cleaning", "excl": ["Biohazard, mold or hazardous material cleanup", "Moving furniture or heavy equipment", "Exterior windows above reach unless listed", "Areas that are not accessible on the scheduled day", "Removal of stains or damage that cannot be fully restored", "Supplies and consumables unless listed"], "scope": ["Areas and square footage", "Service frequency and schedule", "Tasks included in each visit", "Supplies and equipment provided", "Access, keys and alarm procedures", "Insurance and background checks"]}, {"k": "government", "l": "Government contract or subcontract", "excl": ["Work outside the statement of work or solicitation", "Changes not approved by a written contract modification", "Delays in government-furnished property or information", "Items the solicitation does not require us to price", "Travel, permits or fees not stated in the solicitation", "Price assumptions stated in this bid"], "scope": ["Solicitation or contract number", "Statement of work paragraphs addressed", "Period of performance and delivery schedule", "Place of performance", "Required certifications and representations", "Subcontractors and teaming partners"]}, {"k": "other", "l": "Other trade", "excl": ["Permit, plan check and inspection fees unless listed", "Hidden, concealed or unforeseen conditions", "Changes to the scope unless approved in a written change order", "Repair of damage not caused by our work"], "scope": ["Work area and the finished result", "Materials included", "Expected start and finish dates", "Site access supplied by the customer", "Cleanup and debris removal"]}];
+const QPROF_KEY='bms.quote.profile.v1';
+const QCO={biz:'qBiz',contact:'qContact',addr:'qAddr',lic:'qLic'};
+const QTR={lic:'qTLic',qual:'qQual',excl:'qExcl',warr:'qWarr',terms:'qTerms',legal:'qLegal'};
+const QMAX={lic:200,qual:3000,excl:5000,warr:3000,terms:40000,legal:40000};
+const TRADE_KEYS=TRADES.map(function(t){ return t.k; });
+function tradeOf(k){ return TRADES.find(function(t){ return t.k===k; })||TRADES[0]; }
+function qClean(t){
+  return String(t==null?'':t).replace(/\r\n?/g,'\n').replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u2028\u2029]/g,'\n').replace(/\u0000/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-\u2022*]+/,'').trim(); }).filter(Boolean); }
+function qparas(t){ return qClean(t).split(/\n{2,}/).map(function(x){ return x.trim(); }).filter(Boolean); }
+// Saved company profile: company details plus one block of wording for each trade.
+function qprofNormalize(o){
+  if(!o||typeof o!=='object'||Array.isArray(o)) o={};
+  const out={biz:String(o.biz||''),contact:String(o.contact||''),addr:String(o.addr||''),lic:String(o.lic||''),last:TRADE_KEYS.indexOf(o.last)>=0?o.last:'general',trades:{}};
+  const tr=(o.trades&&typeof o.trades==='object'&&!Array.isArray(o.trades))?o.trades:null;
+  if(tr){ TRADE_KEYS.forEach(function(k){ if(tr[k]&&typeof tr[k]==='object'){ const t={}; Object.keys(QTR).forEach(function(f){ t[f]=String(tr[k][f]||'').slice(0,QMAX[f]); }); out.trades[k]=t; } }); }
+  else if(o.qual||o.notes||o.excl||o.disc){ out.trades.general={lic:'',qual:String(o.qual||'').slice(0,QMAX.qual),excl:String(o.excl||'').slice(0,QMAX.excl),warr:'',terms:String(o.notes||'').slice(0,QMAX.terms),legal:String(o.disc||'').slice(0,QMAX.legal)}; }
+  return out;
+}
+function qprofLoad(){ let o={}; try{ o=JSON.parse(localStorage.getItem(QPROF_KEY)||'{}'); }catch(e){ o={}; } return qprofNormalize(o); }
+let qTradeCur='general';
+function qprofSave(){
+  try{
+    const o=qprofLoad();
+    Object.keys(QCO).forEach(function(k){ o[k]=$(QCO[k]).value; });
+    const t={}; Object.keys(QTR).forEach(function(f){ t[f]=$(QTR[f]).value; }); o.trades[qTradeCur]=t; o.last=qTradeCur;
+    localStorage.setItem(QPROF_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function qLoadTrade(k){
+  qTradeCur=TRADE_KEYS.indexOf(k)>=0?k:'general'; $('qTrade').value=qTradeCur;
+  const pf=qprofLoad(), t=pf.trades[qTradeCur]||{}, tr=tradeOf(qTradeCur);
+  Object.keys(QTR).forEach(function(f){ $(QTR[f]).value=t[f]||''; });
+  $('qExcl').placeholder='One per line. For example:\n'+tr.excl.slice(0,2).join('\n');
+  $('qScope').placeholder='Describe the work for this customer. Consider: '+tr.scope.slice(0,4).join('; ').toLowerCase()+'.';
+  const generic=(qTradeCur==='general'||qTradeCur==='other');
+  $('qTradeHint').textContent=generic?'This wording is used whenever no specific trade is chosen. Choose a trade to keep a separate set for it.':'The wording below is saved for '+tr.l.toLowerCase()+' only. Choose another trade to keep a separate set.';
+  $('qAddExcl').textContent=generic?'Add suggested exclusions':'Add suggested '+tr.l.toLowerCase()+' exclusions';
+}
+function qLoadCompany(){ const pf=qprofLoad(); Object.keys(QCO).forEach(function(k){ $(QCO[k]).value=pf[k]; }); return pf; }
+// Per-customer contract details travel with each saved bid.
+const QJOB_IDS={cust:'qCust',to:'qTo',job:'qJob',scope:'qScope',terms:'qTermsJob',excl:'qExclJob',disc:'qDiscJob'};
+function cleanQuote(o){
+  o=(o&&typeof o==='object')?o:{};
+  const t=function(k,n){ return String(o[k]===undefined||o[k]===null?'':o[k]).slice(0,n); };
+  const v=num(o.valid), d=num(o.dep);
+  return {trade:TRADE_KEYS.indexOf(o.trade)>=0?o.trade:'',cust:t('cust',80),to:t('to',80),job:t('job',100),scope:t('scope',5000),terms:t('terms',5000),excl:t('excl',5000),disc:t('disc',5000),
+    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false,sign:o.sign!==false};
+}
+function qGet(){
+  const o={}; Object.keys(QJOB_IDS).forEach(function(k){ o[k]=$(QJOB_IDS[k]).value; });
+  o.trade=$('qTrade').value; o.valid=$('qValid').value; o.dep=$('qDep').value; o.show=$('qShow').checked; o.sign=$('qSign').checked;
+  return cleanQuote(o);
+}
+function qSet(o){
+  const c=cleanQuote(o), pf=qprofLoad();
+  Object.keys(QJOB_IDS).forEach(function(k){ $(QJOB_IDS[k]).value=c[k]; });
+  $('qValid').value=c.valid; $('qDep').value=c.dep; $('qShow').checked=c.show; $('qSign').checked=c.sign;
+  qLoadCompany(); qLoadTrade(c.trade||pf.last);
+}
 const STORE_KEY='bms.bids.v1';
 let memStore=null, bids=[], cur={id:null,createdAt:null}, selArr=[], savedAt=null, storeOk=true;
 
@@ -1256,7 +1342,7 @@ function loadBids(){
   let raw=null;
   try{ raw=localStorage.getItem(STORE_KEY); }catch(e){ raw=memStore; }
   if(!raw) return [];
-  try{ const a=JSON.parse(raw); return (Array.isArray(a)?a:[]).map(cleanBid).filter(Boolean); }catch(e){ return []; }
+  try{ const a=JSON.parse(raw); return (Array.isArray(a)?a:[]).map(function(x){ try{ return cleanBid(x); }catch(e){ return null; } }).filter(Boolean); }catch(e){ return []; }
 }
 function persist(){
   const raw=JSON.stringify(bids); memStore=raw;
@@ -1400,8 +1486,9 @@ $('cmpBtn').addEventListener('click',function(){ showView('compare'); });
 $('cmpPick').addEventListener('click',function(){ showView('saved'); });
 $('cmpPrint').addEventListener('click',function(){ window.print(); });
 $('exportBtn').addEventListener('click',function(){
-  if(!bids.length){ $('savedMsg').textContent='Nothing to export yet.'; return; }
-  const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:2,bids:bids},null,2)],{type:'application/json'});
+  const pf=qprofLoad(), hasPf=Boolean(pf.biz||pf.contact||pf.addr||pf.lic||Object.keys(pf.trades).length);
+  if(!bids.length&&!hasPf){ $('savedMsg').textContent='Nothing to export yet.'; return; }
+  const blob=new Blob([JSON.stringify({app:'bid-margin-scout',version:3,bids:bids,contractProfile:hasPf?pf:null},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='bid-margin-scout-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
@@ -1422,7 +1509,16 @@ $('importIn').addEventListener('change',function(e){
         else skipped++;
       });
       bids=bids.slice(0,300); persist(); renderSaved();
-      $('savedMsg').textContent='Imported '+added+' new'+(updated?', updated '+updated:'')+(skipped?', skipped '+skipped+' already here':'')+'.';
+      let pfNote=''; const ip=d&&!Array.isArray(d)&&d.contractProfile;
+      if(ip&&typeof ip==='object'){
+        try{
+          const inc=qprofNormalize(ip), cur=qprofLoad(); let n=0;
+          ['biz','contact','addr','lic'].forEach(function(k){ if(!cur[k]&&inc[k]) cur[k]=inc[k]; });
+          Object.keys(inc.trades).forEach(function(k){ if(!cur.trades[k]){ cur.trades[k]=inc.trades[k]; n++; } });
+          localStorage.setItem(QPROF_KEY,JSON.stringify(cur)); pfNote=' Your company and contract wording was restored'+(n?' for '+n+' '+(n===1?'trade':'trades'):'')+'.';
+        }catch(e2){}
+      }
+      $('savedMsg').textContent='Imported '+added+' new'+(updated?', updated '+updated:'')+(skipped?', skipped '+skipped+' already here':'')+'.'+pfNote;
     }catch(err){ $('savedMsg').textContent='That file is not a Bid Margin Scout backup.'; }
   };
   rd.readAsText(f);
@@ -1559,29 +1655,6 @@ dirty=false; refreshStatus();
 
 
 // ===== Customer quote: scope and price only, never costs or profit =====
-const QPROF_KEY='bms.quote.profile.v1';
-function qprofLoad(){ try{ const o=JSON.parse(localStorage.getItem(QPROF_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
-const QPROF_IDS={biz:'qBiz',contact:'qContact',addr:'qAddr',lic:'qLic',qual:'qQual',notes:'qNotes',excl:'qExcl',disc:'qDisc'};
-function qprofSave(){ try{ const o={}; Object.keys(QPROF_IDS).forEach(function(k){ o[k]=$(QPROF_IDS[k]).value; }); localStorage.setItem(QPROF_KEY,JSON.stringify(o)); }catch(e){} }
-// Per-customer contract details travel with each saved bid.
-const QJOB_IDS={cust:'qCust',to:'qTo',job:'qJob',scope:'qScope',terms:'qTermsJob',excl:'qExclJob',disc:'qDiscJob'};
-function cleanQuote(o){
-  o=(o&&typeof o==='object')?o:{};
-  const t=function(k,n){ return String(o[k]===undefined||o[k]===null?'':o[k]).slice(0,n); };
-  const v=num(o.valid), d=num(o.dep);
-  return {cust:t('cust',80),to:t('to',80),job:t('job',100),scope:t('scope',1500),terms:t('terms',1500),excl:t('excl',1500),disc:t('disc',1500),
-    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false};
-}
-function qGet(){
-  const o={}; Object.keys(QJOB_IDS).forEach(function(k){ o[k]=$(QJOB_IDS[k]).value; });
-  o.valid=$('qValid').value; o.dep=$('qDep').value; o.show=$('qShow').checked;
-  return cleanQuote(o);
-}
-function qSet(o){
-  const c=cleanQuote(o);
-  Object.keys(QJOB_IDS).forEach(function(k){ $(QJOB_IDS[k]).value=c[k]; });
-  $('qValid').value=c.valid; $('qDep').value=c.dep; $('qShow').checked=c.show;
-}
 function qtyText(r){
   if(r.unit==='LS') return '';
   if(r.qty!==undefined&&r.qty!==null&&r.qty!=='') return String(r.qty)+(r.unit?' '+r.unit:'');
@@ -1609,20 +1682,26 @@ function quoteBuild(job){
   else { items.push({desc:job||'Work as described',qty:'',price:round2(core)}); used=round2(core); }
   return {items:items,co:co,allow:al,total:round2(used+co+al)};
 }
-function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-•*]+/,'').trim(); }).filter(Boolean); }
 function quoteModel(){
   const b=quoteBuild($('qJob').value.trim()); if(!b) return null;
-  const v=function(id){ return $(id).value.trim(); };
+  const v=function(id){ return $(id).value.trim(); }, cl=function(id){ return qClean($(id).value); };
   const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30))), dep=clamp(num($('qDep').value)||0,0,100);
   const d=new Date(), until=new Date(d.getTime()+days*864e5), f={month:'long',day:'numeric',year:'numeric'};
-  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),addr:v('qAddr'),lic:v('qLic'),qual:v('qQual'),scope:v('qScope'),terms:[v('qNotes'),v('qTermsJob')].filter(Boolean),excl:qLines(v('qExcl')).concat(qLines(v('qExclJob'))),disc:[v('qDisc'),v('qDiscJob')].filter(Boolean),customer:v('qCust'),job:v('qJob')||'Quote',show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
+  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),addr:v('qAddr'),
+    lic:[v('qLic'),v('qTLic')].filter(Boolean),qual:cl('qQual'),warr:cl('qWarr'),
+    scope:cl('qScope'),excl:qLines(cl('qExcl')).concat(qLines(cl('qExclJob'))),jobTerms:cl('qTermsJob'),jobDisc:cl('qDiscJob'),
+    terms:cl('qTerms'),legal:cl('qLegal'),sign:$('qSign').checked,
+    customer:v('qCust'),job:v('qJob')||'Quote',show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
 }
 function quoteHTML(q){
   const row=function(d,qty,pr){ return '<tr><td>'+esc(d)+'</td><td class="r">'+esc(qty)+'</td>'+(q.show?'<td class="r">'+(pr===null?'':usd2.format(pr))+'</td>':'')+'</tr>'; };
-  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div><div class="qsub">'+esc([q.addr,q.contact,q.lic].filter(Boolean).join(' · '))+'</div></div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
+  const paras=function(t){ return qparas(t).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join(''); };
+  const sec=function(t,body){ return body?'<div class="qsec"><h4>'+t+'</h4>'+body+'</div>':''; };
+  const loc=[q.addr,q.contact].filter(Boolean).join(' · ');
+  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div>'+(loc?'<div class="qsub">'+esc(loc)+'</div>':'')+(q.lic.length?'<div class="qlic">'+esc(q.lic.join(' · '))+'</div>':'')+'</div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
   if(q.customer) h+='<div class="qfor"><span>Prepared for</span>'+esc(q.customer)+'</div>';
   h+='<h3>'+esc(q.job)+'</h3>';
-  if(q.scope) h+='<div class="qsec"><h4>Scope of work</h4><p>'+esc(q.scope)+'</p></div>';
+  h+=sec('Scope of work',paras(q.scope));
   h+='<table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
   let curSec=null;
   q.items.forEach(function(i){
@@ -1633,18 +1712,23 @@ function quoteHTML(q){
   if(q.allow>0) h+=row('Allowance for items you choose','',q.allow);
   h+='</tbody></table><div class="qtotal"><span>Total</span><span>'+usd2.format(q.total)+'</span></div>';
   if(q.dep>0) h+='<div class="qdep"><span>Deposit due to schedule the work ('+q.dep+'%)</span><span>'+usd2.format(q.depAmt)+'</span></div><div class="qdep"><span>Balance due on completion</span><span>'+usd2.format(round2(q.total-q.depAmt))+'</span></div>';
-  const sec=function(t,body){ return body?'<div class="qsec"><h4>'+t+'</h4>'+body+'</div>':''; };
-  const paras=function(a){ return a.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join(''); };
   h+=sec('Exclusions',q.excl.length?'<ul>'+q.excl.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'');
-  h+=sec('Terms',paras(q.terms));
-  h+=sec('Qualifications',q.qual?paras([q.qual]):'');
-  h+=sec('Disclosures',paras(q.disc));
-  return h+'<p class="qvalid">This quote is valid until '+esc(q.until)+'.</p></div>';
+  h+=sec('Terms for this job',paras(q.jobTerms));
+  h+=sec('Qualifications',paras(q.qual));
+  h+=sec('Warranty',paras(q.warr));
+  h+=sec('Disclosures for this job',paras(q.jobDisc));
+  h+='<p class="qvalid" style="margin-top:14px">This quote is valid until '+esc(q.until)+'.</p>';
+  if(q.sign) h+='<div class="qsign"><div>Customer signature and date</div><div>Contractor signature and date</div></div>';
+  if(q.terms||q.legal){
+    h+='<div class="qlegal">'+(q.terms?'<h4>Terms and conditions</h4>'+paras(q.terms):'')+(q.legal?'<h4>Legal notices and disclosures</h4>'+paras(q.legal):'')+'</div>';
+  }
+  return h+'</div>';
 }
-function quoteText(q){
+// full=false leaves out the long legal text so the message stays short enough for an email or text link.
+function quoteText(q,full){
   const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':'')];
   if(q.addr) L.push(q.addr);
-  if(q.lic) L.push(q.lic);
+  if(q.lic.length) L.push(q.lic.join(' · '));
   L.push('QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,'');
   if(q.scope) L.push('SCOPE OF WORK',q.scope,'');
   let ts=null;
@@ -1654,10 +1738,18 @@ function quoteText(q){
   L.push('','Total: '+usd2.format(q.total));
   if(q.dep>0) L.push('Deposit due to schedule the work ('+q.dep+'%): '+usd2.format(q.depAmt),'Balance due on completion: '+usd2.format(round2(q.total-q.depAmt)));
   if(q.excl.length){ L.push('','EXCLUSIONS'); q.excl.forEach(function(x){ L.push('- '+x); }); }
-  if(q.terms.length) L.push('','TERMS',q.terms.join('\n\n'));
+  if(q.jobTerms) L.push('','TERMS FOR THIS JOB',q.jobTerms);
   if(q.qual) L.push('','QUALIFICATIONS',q.qual);
-  if(q.disc.length) L.push('','DISCLOSURES',q.disc.join('\n\n'));
+  if(q.warr) L.push('','WARRANTY',q.warr);
+  if(q.jobDisc) L.push('','DISCLOSURES FOR THIS JOB',q.jobDisc);
   L.push('','Valid until '+q.until+'.');
+  if(q.sign) L.push('','Customer signature and date: ____________________','Contractor signature and date: ____________________');
+  if(q.terms||q.legal){
+    if(full){
+      if(q.terms) L.push('','TERMS AND CONDITIONS',q.terms);
+      if(q.legal) L.push('','LEGAL NOTICES AND DISCLOSURES',q.legal);
+    } else L.push('','The full terms and conditions and legal notices are in the attached quote PDF.');
+  }
   return L.join('\n');
 }
 function renderQuote(){
@@ -1667,31 +1759,42 @@ function renderQuote(){
 }
 $('quoteBtn').addEventListener('click',function(){
   if(!quoteBuild()){ $('copyMsg').textContent='Please price at least one row before creating the quote.'; return; }
-  const pf=qprofLoad();
-  Object.keys(QPROF_IDS).forEach(function(k){ if(typeof pf[k]==='string') $(QPROF_IDS[k]).value=pf[k]; });
+  qLoadCompany(); qLoadTrade($('qTrade').value||qprofLoad().last);
   if(!$('qJob').value.trim()) $('qJob').value=$('bidName').value.trim(); $('qMsg').textContent='';
   $('qShare').hidden=!navigator.share; renderQuote(); $('quoteDlg').showModal();
 });
-$('quoteDlg').addEventListener('input',function(e){ qprofSave(); if(!(e.target.id in invert(QPROF_IDS))) touch(); renderQuote(); });
-function invert(m){ const o={}; Object.keys(m).forEach(function(k){ o[m[k]]=1; }); return o; }
+const QPROF_FIELDS={}; Object.keys(QCO).forEach(function(k){ QPROF_FIELDS[QCO[k]]=1; }); Object.keys(QTR).forEach(function(k){ QPROF_FIELDS[QTR[k]]=1; });
+$('quoteDlg').addEventListener('input',function(e){ qprofSave(); if(!QPROF_FIELDS[e.target.id]) touch(); renderQuote(); });
+$('qTrade').addEventListener('change',function(){ qLoadTrade($('qTrade').value); qprofSave(); renderQuote(); });
+$('qAddExcl').addEventListener('click',function(){
+  const tr=tradeOf(qTradeCur), have=qLines($('qExcl').value).map(function(x){ return x.toLowerCase(); });
+  const add=tr.excl.filter(function(x){ return have.indexOf(x.toLowerCase())<0; });
+  if(add.length) $('qExcl').value=(qClean($('qExcl').value)?qClean($('qExcl').value)+'\n':'')+add.join('\n');
+  qprofSave(); renderQuote(); $('qMsg').textContent=add.length?'Added '+add.length+' suggested '+(add.length===1?'exclusion':'exclusions')+'. Edit or delete any line.':'Those suggestions are already in the list.';
+});
+$('qAddScope').addEventListener('click',function(){
+  const tr=tradeOf($('qTrade').value), cur=qClean($('qScope').value);
+  $('qScope').value=(cur?cur+'\n\n':'')+'Work included:\n'+tr.scope.map(function(x){ return '- '+x+': '; }).join('\n');
+  touch(); renderQuote(); $('qMsg').textContent='Checklist added. Complete each line or delete the ones that do not apply.';
+});
 $('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
 $('qEmail').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
-  window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.biz?' from '+q.biz:''))+'&body='+encodeURIComponent(quoteText(q));
-  $('qMsg').textContent='Opening your email application. Review the message and send it from there.';
+  window.location.href='mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.biz?' from '+q.biz:''))+'&body='+encodeURIComponent(quoteText(q,false));
+  $('qMsg').textContent='Opening your email application. '+((q.terms||q.legal)?'Use Print or save PDF and attach it so your full terms go with the message.':'Review the message and send it from there.');
 });
 $('qText').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();
-  window.location.href='sms:'+(to&&to.indexOf('@')<0?to.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent(quoteText(q));
-  $('qMsg').textContent='Opening your messaging application. Review the message and send it from there.';
+  window.location.href='sms:'+(to&&to.indexOf('@')<0?to.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent(quoteText(q,false));
+  $('qMsg').textContent='Opening your messaging application. '+((q.terms||q.legal)?'Send the PDF as well so your full terms go with the message.':'Review the message and send it from there.');
 });
 $('qShare').addEventListener('click',function(){
   const q=renderQuote(); if(!q||!navigator.share) return;
-  navigator.share({title:'Quote: '+q.job,text:quoteText(q)}).catch(function(){});
+  navigator.share({title:'Quote: '+q.job,text:quoteText(q,true)}).catch(function(){});
 });
 $('qCopy').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return;
-  try{ navigator.clipboard.writeText(quoteText(q)).then(function(){ $('qMsg').textContent='Copied.'; },function(){ $('qMsg').textContent='Copy was blocked by this browser.'; }); }
+  try{ navigator.clipboard.writeText(quoteText(q,true)).then(function(){ $('qMsg').textContent='Copied.'; },function(){ $('qMsg').textContent='Copy was blocked by this browser.'; }); }
   catch(e){ $('qMsg').textContent='Copy was blocked by this browser.'; }
 });
 $('qPrint').addEventListener('click',function(){

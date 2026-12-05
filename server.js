@@ -22,7 +22,11 @@ async function sendMail(to, link) {
       text: 'Hello,\n\nUse the link below to sign in to Bid Margin Scout. It is valid for 15 minutes.\n\n' + link + '\n\nIf you did not request this email, you may safely ignore it.\n\nBid Margin Scout\nhttps://bidmarginscout.com'
     })
   });
-  if (!r.ok) throw new Error('Mail provider returned ' + r.status);
+  if (!r.ok) {
+    let detail = '';
+    try { detail = String(await r.text()).replace(/\s+/g, ' ').slice(0, 300); } catch (e) { /* ignore */ }
+    throw new Error('Mail provider returned ' + r.status + (detail ? ': ' + detail : ''));
+  }
 }
 
 const port = env.PORT || 3000;

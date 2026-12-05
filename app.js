@@ -246,7 +246,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   const restoreHits = new Map(); // ip -> [timestamps]
   app.post('/api/restore', needStripe, wrap(async (req, res) => {
     if (!cfg.mailOn) return res.status(503).json({ error: 'Email sign-in is not set up yet. Open the site on the device where you subscribed, or contact support.' });
-    const reply = { ok: true, message: 'If that email has an active subscription, a sign-in link is on its way. It works for 15 minutes.' };
+    const reply = { ok: true, message: 'If that email has an active subscription, a sign-in link is on its way. It works for 15 minutes. If it does not arrive within a minute, check your spam folder.' };
     const raw = String((req.body && req.body.email) || '').trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw) || raw.length > 200) return res.json(reply);
     const now = Date.now();
@@ -264,6 +264,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
         }
       }
     }
+    console.log('sign-in requested: no active subscription found for that email');
     res.json(reply);
   }));
 

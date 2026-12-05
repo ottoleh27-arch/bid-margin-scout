@@ -279,23 +279,36 @@ footer p{margin:0;font-size:13px;color:var(--muted);max-width:90ch}
   td.x{position:absolute;top:8px;right:8px}
   td.x::before{display:none}
 }
-dialog{width:min(920px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px}
+dialog{width:min(1080px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .dlg-head h2{margin:0}
-.dlg-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
+.dlg-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px}
 .dlg-form .field{margin-bottom:10px}
-.dlg-form .qh{font-family:var(--display);font-size:15px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
-.dlg-form .qh:first-child{margin-top:0}
-.dlg-form .qh small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.qsecd{border:1px solid var(--line);border-radius:10px;padding:0 12px 4px;margin:0 0 12px;background:var(--surface)}
+.qsecd>summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:15px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qsecd>summary::-webkit-details-marker{display:none}
+.qsecd>summary::after{content:"+";color:var(--accent);font-size:18px;font-weight:700}
+.qsecd[open]>summary::after{content:"\2212"}
+.qsecd>summary small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-left:auto;margin-right:8px}
+.qsecd[open]>summary{border-bottom:2px solid var(--accent);margin-bottom:12px}
+.qsecd .field em{font-style:normal;font-weight:400;color:var(--muted)}
+.qadd{margin-top:6px;font-size:13px;padding:6px 10px}
+.qbig{min-height:140px}
 .qta{font-family:var(--body);font-size:14px;width:100%}
 .qdoc .qsec{margin-top:16px}
 .qdoc .qsec h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:0 0 4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .qdoc .qsec p{margin:0 0 6px;font-size:13.5px;white-space:pre-line}
 .qdoc .qsec ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}
+.qdoc .qlic{font-size:12px;color:#444;margin-top:2px}
+.qdoc .qsign{display:flex;gap:28px;margin-top:34px}.qdoc .qsign div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:12px;color:#444}
+.qdoc .qlegal{margin-top:26px;padding-top:14px;border-top:2px solid #111}
+.qdoc .qlegal h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.qdoc .qlegal h4:not(:first-child){margin-top:20px}
+.qdoc .qlegal p{font-size:11.5px;line-height:1.4;margin:0 0 7px;white-space:pre-line}
 .dlg-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:70vh;position:sticky;top:0;align-self:start}
 .dlg-acts{margin-top:14px;flex-wrap:wrap}
-@media(max-width:720px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none;position:static}}
+@media(max-width:820px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none;position:static}}
 .qdoc{background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:28px;border-radius:6px;line-height:1.45}
 .qdoc .qhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
 .qdoc .qbiz{font-size:20px;font-weight:700}.qdoc .qsub{font-size:13px;color:#444}
@@ -318,7 +331,7 @@ tr.off .in{opacity:.4;text-decoration:line-through}
 tr.off .gross{opacity:.4}
 td.skip{text-align:center}th.skipcol{font-size:11px;text-align:center}
 .act{display:block;font-size:12px;margin-top:2px}.act.up{color:var(--good)}.act.dn{color:var(--bad)}
-@media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}}
+@media print{body.qprint > *:not(#quotePrint){display:none!important}body.qprint #quotePrint{display:block}body.qprint .qdoc{padding:0}body.qprint .qdoc .qlegal{break-before:page;page-break-before:always;border-top:0;padding-top:0;margin-top:0}body.qprint .qdoc .qsign,body.qprint .qdoc .qsec{break-inside:avoid}}
 
 /* ---- app theme: industrial slate + safety orange (matches the public site) ---- */
 html,body{overflow-x:clip}
