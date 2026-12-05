@@ -419,7 +419,7 @@ test('app shell: left menu, + New menu, Home dashboard and Customers page ship i
 
 test('invoices, bid status and reports ship in the app', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
-  ['viewInvoices', 'invList', 'invKpis', 'invNew', 'invDlg', 'iBid', 'iType', 'iDep', 'iNo', 'iIssued', 'iTerms', 'iDue', 'iCust', 'iNote', 'iPaidOn', 'iSave', 'iEmail', 'iPrint', 'iPreview', 'viewReports', 'repKpis', 'repBars', 'repTable', 'repMoney', 'statusSel', 'invCount'].forEach((id) => {
+  ['viewInvoices', 'invList', 'invKpis', 'invNew', 'invDlg', 'iBid', 'iType', 'iDep', 'iNo', 'iIssued', 'iTerms', 'iDue', 'iCust', 'iNote', 'iDisc', 'iTax', 'iPayAmt', 'iPayAdd', 'iPayFull', 'iPayList', 'iSave', 'iEmail', 'iPrint', 'iPreview', 'viewReports', 'repKpis', 'repBars', 'repTable', 'repMoney', 'statusSel', 'invCount'].forEach((id) => {
     assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id);
   });
   ['data-view="invoices"', 'data-view="reports"', 'data-new="invoice"', 'bms.inv.v1', 'The balance after a deposit', 'Due on receipt', 'Pipeline by field'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
@@ -428,9 +428,19 @@ test('invoices, bid status and reports ship in the app', () => {
   assert.ok(fn.length > 100 && !/profit|\.cost\b|computeBid|evaluate\(|\.margin\b/i.test(fn), 'invoice document must not reference cost, profit or margin');
 });
 
+test('app: search, part payments, who-owes-you report, downloads and the first-run welcome ship', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  ['searchOpen', 'searchDlg', 'gsIn', 'gsList', 'repAging', 'csvMsg', 'homeWelcome', 'homeGrid'].forEach((id) => assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id));
+  ['data-csv="invoices"', 'data-csv="bids"', 'data-csv="customers"', 'Record payment', 'Who owes you', 'Download your data', 'Follow up on'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  // spreadsheet downloads must neutralise formulas that start with = + - @
+  assert.ok(/function csvCell/.test(html) && /\^\[=\+\\-@/.test(html), 'csv cells should be escaped against formula injection');
+  // saved data keys stay the same so earlier invoices keep loading
+  assert.ok(html.includes('bms.inv.v1'));
+});
+
 test('home page: office preview, new FAQ answers and pricing are present and SEO basics are kept', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
-  ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices and reports', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Construction Bid Calculator'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices with part payments, reports and spreadsheet downloads', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Construction Bid Calculator'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
   assert.ok((html.match(/"@type": ?"Question"/g) || []).length >= 10, 'FAQ schema should list every question');
 });
 

@@ -406,7 +406,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .shell .wrap{width:100%;max-width:1180px;margin:0 auto;padding:30px 28px 96px}
 .bzhead{gap:12px;align-items:center}
 .bzbtns{flex-wrap:wrap;justify-content:flex-end}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-bottom:16px}
+.card.setup{margin-bottom:16px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .kpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .kpi b{font-family:var(--display);font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
@@ -426,7 +427,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .setup{border-left:3px solid var(--accent)}
 @media (max-width:1100px){
   .shell{display:block}
-  .side{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand foot" "new nav";align-items:center;gap:8px 10px;padding:10px 12px;border-right:0;border-bottom:3px solid var(--accent)}
+  .side{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"brand brand foot" "new srch nav";align-items:center;gap:8px 10px;padding:10px 12px;border-right:0;border-bottom:3px solid var(--accent)}
   .side .brand{grid-area:brand;padding:0}
   .newmenu{grid-area:new}
   .newbtn{padding:8px 16px}
@@ -471,6 +472,45 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .rtable th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);padding:6px 8px}
 .rtable td{padding:8px;border-bottom:1px solid var(--line)}
 .rtable .fig{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ---- round 2: search, welcome, payments, aging ---- */
+.sbtn{display:flex;align-items:center;gap:9px;width:100%;background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.sbtn svg{width:16px;height:16px;flex:none}
+.sbtn:hover{background:rgba(148,163,184,.22);color:#fff}
+.sbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sbtn kbd{margin-left:auto;font:600 11px/1.4 var(--mono,ui-monospace,monospace);background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.32);border-radius:4px;padding:0 6px;color:#94a3b8}
+#searchDlg{width:min(640px,94vw);max-width:640px;padding:14px;margin:9vh auto auto}
+.gsbox{display:flex;gap:8px;align-items:center}
+.gsbox input{flex:1;min-width:0;font-size:16px;padding:12px 14px}
+#gsList{margin-top:10px;max-height:min(52vh,420px);overflow-y:auto}
+.gsrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 10px;border:0;background:transparent;border-radius:8px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.gsrow[aria-selected="true"],.gsrow:hover{background:rgba(234,88,12,.13)}
+.gstag{flex:none;width:70px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gsmain{min-width:0;flex:1}
+.gsmain strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsmain small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsfoot{margin:10px 2px 0}
+@media (hover:none){.gsfoot{display:none}}
+.welcome{margin-bottom:16px;border-left:3px solid var(--accent)}
+.wsteps{margin:10px 0 16px;padding:0;list-style:none;counter-reset:w;display:grid;gap:10px}
+.wsteps li{counter-increment:w;display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.wsteps li::before{content:counter(w);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;display:grid;place-items:center;font-size:14px}
+.paybox{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0 0 12px;min-width:0}
+.paybox legend{padding:0 6px;font-weight:700;font-size:14px}
+.payrow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.payrow button{padding:4px 9px;font-size:13px}
+.paysum{margin:6px 0 10px;font-size:14px}
+.agetbl{width:100%;border-collapse:collapse;font-size:14px}
+.agetbl th,.agetbl td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.agetbl th:first-child,.agetbl td:first-child{text-align:left;white-space:normal}
+.agetbl tfoot td{font-weight:700;border-bottom:0}
+.agetbl .late{color:var(--bad,#b42318);font-weight:700}
+.leftline{font-size:12px;color:var(--muted)}
+.hrow>button,.hbtns button{white-space:nowrap}
+.hrow>button{flex:none}
+.hbtns{display:flex;gap:6px;flex:none}
+.hbtns button{padding:6px 10px}
+@media (max-width:1100px){.sbtn{grid-area:srch;width:auto;padding:9px 11px}.sbtn .sbl,.sbtn kbd{display:none}}
 </style>
 </head>
 <body data-view="home">
@@ -487,6 +527,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <button type="button" data-new="terms">Add legal terms</button>
     </div>
   </details>
+  <button type="button" class="sbtn" id="searchOpen" aria-label="Search bids, customers and invoices" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span class="sbl">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
   <nav class="snav" aria-label="Views">
     <span class="grp">Work</span>
     <button type="button" class="tab" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -520,8 +561,17 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <div class="bzhead"><div><h2 id="homeSetupH">Get set up</h2><p class="hint" style="margin:4px 0 0" id="homeSetupN"></p></div><button type="button" class="ghost" id="homeHide">Hide</button></div>
       <ul class="checklist" id="homeSetupList"></ul>
     </section>
+    <section class="card welcome" id="homeWelcome" hidden aria-labelledby="homeWelcomeH">
+      <h2 id="homeWelcomeH">Welcome. Your first bid takes about two minutes.</h2>
+      <ol class="wsteps">
+        <li><span><b>Price the job.</b> Enter your costs and see your profit before you bid.</span></li>
+        <li><span><b>Send the quote.</b> Print a clean quote or email it to your customer.</span></li>
+        <li><span><b>Get paid.</b> Mark the bid won, send the invoice, and record each payment.</span></li>
+      </ol>
+      <div class="btnrow"><button type="button" class="primary" data-new="bid">Start your first bid</button><button type="button" data-view="biz">Add my company details</button></div>
+    </section>
     <div class="kpis" id="homeKpis"></div>
-    <div class="homegrid">
+    <div class="homegrid" id="homeGrid">
       <section class="card" aria-labelledby="homeRemH"><h2 id="homeRemH">Needs your attention</h2><div id="homeRem"></div></section>
       <section class="card" aria-labelledby="homeRecH"><div class="bzhead"><h2 id="homeRecH">Recent bids</h2><button type="button" class="ghost" data-view="saved">View all</button></div><div id="homeRecent"></div></section>
     </div>
@@ -718,6 +768,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <section class="card" aria-labelledby="repH2"><h2 id="repH2">How close were your estimates</h2><div id="repAcc"></div></section>
       <section class="card" aria-labelledby="repH3"><h2 id="repH3">Money</h2><div class="kpis" id="repMoney" style="margin:0"></div></section>
     </div>
+    <section class="card" style="margin-top:16px" aria-labelledby="repH4"><h2 id="repH4">Who owes you</h2><p class="hint" style="margin:0 0 8px">What each customer still owes, by how late it is.</p><div id="repAging"></div></section>
+    <section class="card" style="margin-top:16px" aria-labelledby="repH5"><h2 id="repH5">Download your data</h2><p class="hint" style="margin:0 0 10px">Spreadsheet files (CSV) that open in Excel or Google Sheets. Handy for your accountant.</p><div class="btnrow"><button type="button" data-csv="invoices">Invoices</button><button type="button" data-csv="bids">Bids</button><button type="button" data-csv="customers">Customers</button><span class="hint" id="csvMsg" role="status"></span></div></section>
   </div>
 
   <!-- ===== Compare ===== -->
@@ -828,6 +880,11 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   </div>
   <p class="hint" style="margin:10px 0 0">Email and text open your own mail or messages app with the quote filled in. You press send.</p>
 </dialog>
+<dialog id="searchDlg" aria-label="Search">
+  <div class="gsbox"><input type="search" id="gsIn" placeholder="Search bids, customers, invoices" autocomplete="off" spellcheck="false" aria-controls="gsList" aria-label="Search"><button type="button" class="ghost" id="gsClose">Close</button></div>
+  <div id="gsList" role="listbox" aria-label="Results"></div>
+  <p class="hint gsfoot">Use the up and down arrow keys, then Enter. Press Esc to close.</p>
+</dialog>
 <dialog id="invDlg" aria-labelledby="iTitle">
   <div class="dlg-head"><h2 id="iTitle">New invoice</h2><button type="button" class="ghost" id="iClose">Close</button></div>
   <div class="dlg-grid">
@@ -840,6 +897,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
         <div class="field"><label for="iIssued">Invoice date</label><input type="date" id="iIssued"></div>
         <div class="field"><label for="iTerms">Payment terms</label><select id="iTerms"><option value="0">Due on receipt</option><option value="7">Net 7 days</option><option value="15">Net 15 days</option><option value="30">Net 30 days</option><option value="45">Net 45 days</option><option value="60">Net 60 days</option></select></div>
         <div class="field"><label for="iDue">Due date</label><input type="date" id="iDue"></div>
+        <div class="field"><label for="iDisc">Discount ($)</label><input type="number" id="iDisc" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="iTax">Sales tax (%)</label><input type="number" id="iTax" min="0" max="30" step="any" inputmode="decimal" placeholder="0"></div>
       </div>
       <div class="field"><label for="iCust">Bill to (customer name)</label><input type="text" id="iCust" maxlength="80" autocomplete="off"></div>
       <div class="bzcols">
@@ -850,7 +909,15 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <div class="field"><label for="iSite">Job site</label><input type="text" id="iSite" maxlength="200" autocomplete="off"></div>
       <div class="field"><label for="iJob">Job name</label><input type="text" id="iJob" maxlength="100" autocomplete="off"></div>
       <div class="field"><label for="iNote">Payment details <em>(shown on the invoice)</em></label><textarea id="iNote" class="qta" rows="3" maxlength="1500" placeholder="For example: Make checks payable to your company. ACH details or a card payment link."></textarea></div>
-      <div class="field"><label for="iPaidOn">Paid on <em>(leave blank until you are paid)</em></label><input type="date" id="iPaidOn"></div>
+      <fieldset class="paybox" id="iPayWrap"><legend>Payments received</legend>
+        <div id="iPayList" aria-live="polite"></div>
+        <div class="bzcols">
+          <div class="field"><label for="iPayAmt">Amount ($)</label><input type="number" id="iPayAmt" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="iPayOn">Date received</label><input type="date" id="iPayOn"></div>
+        </div>
+        <div class="field"><label for="iPayNote">Note <em>(check number, card, cash)</em></label><input type="text" id="iPayNote" maxlength="80" autocomplete="off"></div>
+        <div class="btnrow"><button type="button" class="primary" id="iPayAdd">Record payment</button><button type="button" id="iPayFull">Paid in full today</button></div>
+      </fieldset>
     </div>
     <div class="dlg-prev"><div id="iPreview"></div></div>
   </div>
@@ -2089,7 +2156,7 @@ function uiLoad(){ try{ const o=JSON.parse(localStorage.getItem(UI_KEY)||'{}'); 
 function uiSave(o){ try{ localStorage.setItem(UI_KEY,JSON.stringify(o)); }catch(e){} }
 function updateNavCounts(){
   const el=$('custCount'); if(!el) return; const n=bizLoad().customers.length; el.textContent=n; el.dataset.n=n;
-  try{ const ic=$('invCount'), k=invLoad().filter(function(r){ return !r.paidOn; }).length; ic.textContent=k; ic.dataset.n=k; }catch(e){}
+  try{ const ic=$('invCount'), k=invLoad().filter(function(r){ return invStatus(r).k!=='paid'; }).length; ic.textContent=k; ic.dataset.n=k; }catch(e){}
 }
 function closeNew(){ const m=$('newMenu'); if(m) m.removeAttribute('open'); }
 function custBids(c){
@@ -2124,6 +2191,9 @@ function renderHome(){
   });
   const decided=bids.filter(function(x){ return x.status==='won'||x.status==='lost'; }).length, wonN=bids.filter(function(x){ return x.status==='won'; }).length;
   const invs=invLoad(), it=invTotals(invs);
+  const fresh=!bids.length&&!biz.customers.length&&!invs.length&&!co;
+  $('homeWelcome').hidden=!fresh; $('homeKpis').hidden=fresh; $('homeGrid').hidden=fresh;
+  if(fresh) $('homeSetup').hidden=true;
   $('homeKpis').innerHTML=[
     ['Saved bids',String(bids.length),priced+' with prices'],
     ['Total bid value',usd0.format(rev),'across '+plural(priced,'priced bid')],
@@ -2134,9 +2204,14 @@ function renderHome(){
   // reminders
   const rem=[];
   biz.creds.forEach(function(x){ const st=credStatus(x.expires); if(st&&(st.level==='bad'||st.level==='warn')) rem.push({level:st.level,text:x.label+': '+st.text,go:'biz',btn:'Update'}); });
-    invs.filter(function(r){ return invStatus(r).k==='overdue'; }).slice(0,3).forEach(function(r){ rem.push({level:'bad',text:'Invoice '+r.no+(r.cust?' to '+r.cust:'')+' is '+invStatus(r).text.toLowerCase()+' ('+usd0.format(invAmounts(r).amount)+').',go:'invoices',btn:'Open'}); });
+    invs.filter(function(r){ return invStatus(r).k==='overdue'; }).slice(0,3).forEach(function(r){ rem.push({level:'bad',text:'Invoice '+r.no+(r.cust?' to '+r.cust:'')+' is '+invStatus(r).text.toLowerCase()+' ('+usd0.format(invAmounts(r).left)+' left).',go:'invoices',btn:'Open'}); });
   const wonNoInv=bids.filter(function(x){ return x.status==='won'&&!invs.some(function(r){ return r.bidId===x.id; }); }).length;
   if(wonNoInv) rem.push({level:'warn',text:plural(wonNoInv,'won bid')+' still '+(wonNoInv===1?'has':'have')+' no invoice.',go:'saved',btn:'Invoice it'});
+  ev.filter(function(o){ return o.e.N.priced&&o.e.N.rev>0&&(o.b.status||'open')==='open'&&Date.now()-o.b.updatedAt>7*864e5; })
+    .sort(function(x,y){ return x.b.updatedAt-y.b.updatedAt; }).slice(0,3).forEach(function(o){
+      const days=Math.floor((Date.now()-o.b.updatedAt)/864e5), cu=(o.b.quote&&o.b.quote.cust)||'';
+      rem.push({level:'warn',text:'Follow up on "'+o.b.name+'"'+(cu?' for '+cu:'')+'. It has been open '+days+' days with no answer marked.',open:o.b.id});
+    });
   const unpriced=ev.filter(function(o){ return !o.e.N.priced; }).length;
   if(unpriced) rem.push({level:'info',text:plural(unpriced,'saved bid')+' still '+(unpriced===1?'has':'have')+' no prices.',go:'saved',btn:'Open bids'});
   const thin=ev.filter(function(o){ return o.e.v&&o.e.v.level==='bad'; }).length;
@@ -2146,7 +2221,7 @@ function renderHome(){
   if((bids.length||biz.customers.length||biz.clauses.length)&&(!ui.lastBackup||Date.now()-ui.lastBackup>30*864e5)) rem.push({level:'info',text:'Your data is stored in this browser only. Export a backup to keep a copy.',go:'saved',btn:'Back up'});
   rem.sort(function(x,y){ return (x.level==='bad'?0:x.level==='warn'?1:2)-(y.level==='bad'?0:y.level==='warn'?1:2); });
   $('homeRem').innerHTML=rem.length?rem.slice(0,6).map(function(r){
-    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div><button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button></div>';
+    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div>'+(r.open?'<span class="hbtns"><button type="button" data-hopen="'+esc(r.open)+'">Open</button><button type="button" data-hstat="won" data-id="'+esc(r.open)+'">Won</button><button type="button" data-hstat="lost" data-id="'+esc(r.open)+'">Lost</button></span>':'<button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button>')+'</div>';
   }).join(''):'<p class="bzempty">Nothing needs your attention right now.</p>';
   // recent bids
   const recent=ev.slice().sort(function(x,y){ return y.b.updatedAt-x.b.updatedAt; }).slice(0,5);
@@ -2164,8 +2239,9 @@ $('homeHide').addEventListener('click',function(){ const u=uiLoad(); u.hideSetup
 let cuOpen=null;
 function renderCustomers(){
   const b=bizLoad(); updateNavCounts();
-  const q=$('bzCuSearch').value.trim().toLowerCase();
   $('bzCuSearchWrap').hidden=b.customers.length<5;
+  if($('bzCuSearchWrap').hidden) $('bzCuSearch').value='';
+  const q=$('bzCuSearch').value.trim().toLowerCase();
   const list=b.customers.filter(function(c){ return !q||[c.name,c.email,c.phone,c.address].join(' ').toLowerCase().indexOf(q)>=0; }).sort(function(x,y){ return x.name.localeCompare(y.name); });
   $('bzCustomers').innerHTML=list.length?list.map(function(c){
     const cb=custBids(c).sort(function(x,y){ return y.updatedAt-x.updatedAt; });
@@ -2182,6 +2258,11 @@ function renderCustomers(){
       '<div class="bzbtns"><button type="button" class="primary" data-bz="cu-bid" data-id="'+esc(c.id)+'">New bid</button><button type="button" data-bz="cu-hist" data-id="'+esc(c.id)+'" aria-expanded="'+open+'">'+(open?'Hide bids':'Bids')+'</button><button type="button" data-bz="cu-edit" data-id="'+esc(c.id)+'">Edit</button><button type="button" class="ghost danger" data-bz="cu-del" data-id="'+esc(c.id)+'">Delete</button></div></div>';
   }).join(''):(b.customers.length?'<p class="bzempty">No customers match that search.</p>':'<div class="note-empty" style="padding:28px 8px"><strong>No customers yet</strong><span>Add a customer here or save one from a quote. Their details then fill in on any new bid.</span></div>');
 }
+$('homeRem').addEventListener('click',function(e){
+  const t=e.target.closest('[data-hstat]'); if(!t) return;
+  const b=bids.find(function(x){ return x.id===t.dataset.id; }); if(!b) return;
+  b.status=t.dataset.hstat==='won'?'won':'lost'; b.updatedAt=Date.now(); persist(); renderHome();
+});
 function newAction(k){
   if(k==='bid'){ newBid(); }
   else if(k==='customer'){ showView('customers'); bzEdit.cu=null; $('bzCuForm').reset(); bzShow('bzCuForm',true); $('bzCuName').focus(); }
@@ -2213,11 +2294,13 @@ function cleanInv(x){
   const money=function(v){ return round2(clamp(num(v)||0,0,1e10)); };
   const items=(Array.isArray(x.items)?x.items:[]).slice(0,200).map(function(i){ i=i||{}; return {desc:s(i.desc,200),qty:s(i.qty,60),price:money(i.price)}; });
   const issued=d(x.issued)||todayISO();
+  const pays=(Array.isArray(x.pays)?x.pays:[]).slice(0,60).map(function(p){ p=p||{}; return {on:d(p.on)||issued,amt:money(p.amt),note:s(p.note,80)}; }).filter(function(p){ return p.amt>0; });
   return {id:s(x.id,40).replace(/[^\w-]/g,'')||uid(),no:s(x.no,30).trim()||'INV',bidId:s(x.bidId,40).replace(/[^\w-]/g,''),
     type:(x.type==='deposit'||x.type==='balance')?x.type:'full',dep:clamp(num(x.dep)||0,0,100),
     issued:issued,due:d(x.due)||issued,terms:clamp(Math.round(num(x.terms)||0),0,365),
     custId:s(x.custId,40).replace(/[^\w-]/g,''),cust:s(x.cust,80),email:s(x.email,120),phone:s(x.phone,40),addr:s(x.addr,160),site:s(x.site,200),job:s(x.job,100),ind:s(x.ind,40),
     items:items,co:money(x.co),allow:money(x.allow),show:x.show!==false,total:money(x.total),
+    tax:Math.round(clamp(num(x.tax)||0,0,30)*1000)/1000,disc:money(x.disc),pays:pays,
     note:s(x.note,1500),paidOn:d(x.paidOn),created:Number(x.created)||Date.now(),updated:Number(x.updated)||Date.now()};
 }
 function invLoad(){
@@ -2227,15 +2310,23 @@ function invLoad(){
 }
 function invSave(a){ const raw=JSON.stringify(a); invMem=raw; try{ localStorage.setItem(INV_KEY,raw); return true; }catch(e){ return false; } }
 function nextInvNo(list){ let max=0; list.forEach(function(i){ const m=/(\d+)\s*$/.exec(i.no); if(m) max=Math.max(max,+m[1]); }); return 'INV-'+String(max+1).padStart(4,'0'); }
+function invPayList(r,amount){
+  if(r.pays&&r.pays.length) return r.pays;
+  return r.paidOn?[{on:r.paidOn,amt:amount,note:''}]:[];
+}
 function invAmounts(r){
-  const depAmt=round2(r.total*r.dep/100), bal=round2(r.total-depAmt);
-  return {total:r.total,depAmt:depAmt,bal:bal,amount:r.type==='deposit'?depAmt:(r.type==='balance'?bal:r.total)};
+  const sub=r.total, disc=Math.min(r.disc||0,sub), net=round2(sub-disc), taxAmt=round2(net*(r.tax||0)/100), grand=round2(net+taxAmt);
+  const depAmt=round2(grand*r.dep/100), bal=round2(grand-depAmt);
+  const amount=r.type==='deposit'?depAmt:(r.type==='balance'?bal:grand);
+  const paid=round2(invPayList(r,amount).reduce(function(t,x){ return t+x.amt; },0));
+  return {sub:sub,disc:disc,net:net,taxAmt:taxAmt,total:grand,grand:grand,depAmt:depAmt,bal:bal,amount:amount,paid:paid,left:Math.max(0,round2(amount-paid))};
 }
 function invStatus(r){
-  if(r.paidOn) return {k:'paid',level:'good',text:'Paid '+dateShort(r.paidOn)};
-  const t=todayISO(), left=daysBetween(t,r.due);
-  if(left<0) return {k:'overdue',level:'bad',text:'Overdue '+(-left)+(left===-1?' day':' days')};
-  return {k:'unpaid',level:left<=7?'warn':'info',text:left===0?'Due today':'Due in '+left+(left===1?' day':' days')};
+  const A=invAmounts(r), pl=invPayList(r,A.amount);
+  if(pl.length&&A.left<0.005){ const on=pl.map(function(x){ return x.on; }).sort().pop(); return {k:'paid',level:'good',text:'Paid '+dateShort(on),part:false}; }
+  const t=todayISO(), left=daysBetween(t,r.due), part=A.paid>0;
+  if(left<0) return {k:'overdue',level:'bad',text:'Overdue '+(-left)+(left===-1?' day':' days'),part:part};
+  return {k:'unpaid',level:left<=7?'warn':'info',text:left===0?'Due today':'Due in '+left+(left===1?' day':' days'),part:part};
 }
 function invKind(r){ return r.type==='deposit'?'Deposit invoice':(r.type==='balance'?'Balance invoice':'Invoice'); }
 function invHTML(r){
@@ -2259,16 +2350,25 @@ function invHTML(r){
     r.items.forEach(function(i){ h+=row(i.desc,i.qty,r.show?i.price:null); });
     if(r.co>0) h+=row('Approved change orders','',r.show?r.co:null);
     if(r.allow>0) h+=row('Allowance for items you choose','',r.show?r.allow:null);
+    if(A.disc>0||A.taxAmt>0) h+=row('Subtotal','',A.sub);
+    if(A.disc>0) h+=row('Discount','',A.disc,true);
+    if(A.taxAmt>0) h+=row('Sales tax ('+r.tax+'%)','',A.taxAmt);
   } else if(r.type==='deposit'){
-    h+=row('Deposit ('+r.dep+'% of the '+usd2.format(r.total)+' contract) to schedule the work','',A.depAmt);
+    h+=row('Deposit ('+r.dep+'% of the '+usd2.format(A.grand)+' contract'+(A.taxAmt>0?', including '+r.tax+'% sales tax':'')+') to schedule the work','',A.depAmt);
   } else {
-    h+=row('Contract total','',A.total);
+    h+=row('Contract total'+(A.taxAmt>0?' (includes '+r.tax+'% sales tax)':''),'',A.grand);
     h+=row('Less deposit already received ('+r.dep+'%)','',A.depAmt,true);
   }
   h+='</tbody></table>';
-  h+='<div class="qtotal"><span>'+(r.paidOn?'Total paid':'Amount due')+'</span><span>'+usd2.format(A.amount)+'</span></div>';
-  if(r.paidOn) h+='<div class="qdep"><span>Paid on</span><span>'+esc(dateLong(r.paidOn))+'</span></div><p class="qvalid" style="margin-top:10px"><b>PAID. Thank you.</b></p>';
-  else h+='<div class="qdep"><span>Due date</span><span>'+esc(dateLong(r.due))+'</span></div><div class="qdep"><span>Payment terms</span><span>'+(r.terms?'Net '+r.terms+' days':'Due on receipt')+'</span></div>';
+  const pl=invPayList(r,A.amount), paidFull=pl.length&&A.left<0.005;
+  if(pl.length&&!paidFull) h+='<div class="qdep"><span>Invoice total</span><span>'+usd2.format(A.amount)+'</span></div>';
+  if(pl.length) pl.forEach(function(x){ h+='<div class="qdep"><span>Payment received '+esc(dateShort(x.on))+(x.note?' ('+esc(x.note)+')':'')+'</span><span>− '+usd2.format(x.amt)+'</span></div>'; });
+  if(paidFull){
+    h+='<div class="qtotal"><span>Balance due</span><span>'+usd2.format(0)+'</span></div><p class="qvalid" style="margin-top:10px"><b>PAID IN FULL. Thank you.</b></p>';
+  } else {
+    h+='<div class="qtotal"><span>'+(pl.length?'Balance due':'Amount due')+'</span><span>'+usd2.format(A.left)+'</span></div>';
+    h+='<div class="qdep"><span>Due date</span><span>'+esc(dateLong(r.due))+'</span></div><div class="qdep"><span>Payment terms</span><span>'+(r.terms?'Net '+r.terms+' days':'Due on receipt')+'</span></div>';
+  }
   if(r.note) h+='<div class="qsec"><h4>Payment details</h4>'+paras(r.note)+'</div>';
   return h+'</div>';
 }
@@ -2279,16 +2379,20 @@ function invText(r){
   L.push('',invKind(r).toUpperCase()+' '+r.no+(r.cust?' for '+r.cust:''),'Date: '+dateLong(r.issued));
   if(r.job) L.push('Job: '+r.job+(r.type==='deposit'?' (deposit)':r.type==='balance'?' (balance)':''));
   if(r.site) L.push('Job site: '+r.site);
-  L.push('','Amount due: '+usd2.format(A.amount));
-  if(r.type==='balance') L.push('Contract total '+usd2.format(A.total)+', less deposit received '+usd2.format(A.depAmt)+'.');
-  if(r.type==='deposit') L.push('Deposit of '+r.dep+'% on a '+usd2.format(A.total)+' contract.');
-  L.push('Due date: '+dateLong(r.due)+(r.terms?' (Net '+r.terms+' days)':' (due on receipt)'));
+  const st=invStatus(r);
+  if(st.k==='paid') L.push('','Paid in full. Thank you.');
+  else { L.push('','Amount due: '+usd2.format(A.left)); if(A.paid>0) L.push('Payments received so far: '+usd2.format(A.paid)+' of '+usd2.format(A.amount)+'.'); }
+  if(A.taxAmt>0) L.push('Includes '+r.tax+'% sales tax ('+usd2.format(A.taxAmt)+').');
+  if(A.disc>0) L.push('Discount applied: '+usd2.format(A.disc)+'.');
+  if(r.type==='balance') L.push('Contract total '+usd2.format(A.grand)+', less deposit received '+usd2.format(A.depAmt)+'.');
+  if(r.type==='deposit') L.push('Deposit of '+r.dep+'% on a '+usd2.format(A.grand)+' contract.');
+  if(st.k!=='paid') L.push('Due date: '+dateLong(r.due)+(r.terms?' (Net '+r.terms+' days)':' (due on receipt)'));
   if(r.note) L.push('','PAYMENT DETAILS',r.note);
   L.push('','The full invoice is attached as a PDF.');
   return L.join('\n');
 }
 // ----- invoice dialog -----
-let invEdit=null, invSnap=null;
+let invEdit=null, invSnap=null, invPays=[];
 function invSnapFromBid(b){
   const q=b.quote||{}, k=quoteBuildFor(b.model,b.rows,b.params,q.job||b.name); if(!k) return null;
   return {bidId:b.id,items:k.items,co:k.co,allow:k.allow,total:k.total,show:q.show!==false,ind:q.ind||defaultIndFor(b.model,bizLoad().last),custId:q.custId||''};
@@ -2314,13 +2418,16 @@ function invForm(){
   const base=invSnap||{};
   return cleanInv(Object.assign({},base,{id:invEdit||'new',no:$('iNo').value,type:$('iType').value,dep:num($('iDep').value)||0,
     issued:$('iIssued').value,due:$('iDue').value,terms:$('iTerms').value,cust:$('iCust').value.trim(),email:$('iEmail').value.trim(),phone:$('iPhone').value.trim(),addr:$('iAddr').value.trim(),site:$('iSite').value.trim(),job:$('iJob').value.trim(),
-    note:$('iNote').value,paidOn:$('iPaidOn').value,created:(base.created||Date.now())}));
+    note:$('iNote').value,tax:$('iTax').value,disc:$('iDisc').value,pays:invPays.slice(),paidOn:'',created:(base.created||Date.now())}));
 }
 function invRender(){
   const r=invForm(), ok=Boolean(invSnap&&r.total>0);
   $('iDepWrap').hidden=$('iType').value==='full';
   $('iPreview').innerHTML=ok?invHTML(r):'<p class="hint">Choose a priced bid to invoice.</p>';
-  ['iSave','iEmail','iPrint'].forEach(function(id){ $(id).disabled=!ok; });
+  ['iSave','iEmail','iPrint','iPayAdd','iPayFull'].forEach(function(id){ $(id).disabled=!ok; });
+  const A=ok?invAmounts(r):null;
+  $('iPayList').innerHTML=(A?'<p class="paysum">Invoice amount <b>'+usd2.format(A.amount)+'</b> · Received <b>'+usd2.format(A.paid)+'</b> · Left to collect <b>'+usd2.format(A.left)+'</b></p>':'')+
+    invPays.map(function(x,i){ return '<div class="payrow"><span>'+esc(dateShort(x.on))+' · <b>'+usd2.format(x.amt)+'</b>'+(x.note?' · '+esc(x.note):'')+'</span><button type="button" class="ghost danger" data-ipay-del="'+i+'">Remove</button></div>'; }).join('');
   return ok?r:null;
 }
 function invShowMode(){
@@ -2333,16 +2440,20 @@ function openInvoice(o){
     const r=invLoad().find(function(x){ return x.id===o.id; }); if(!r) return;
     invEdit=r.id; invSnap=r;
     $('iType').value=r.type; $('iDep').value=r.dep||30; $('iNo').value=r.no; $('iIssued').value=r.issued; $('iTerms').value=String(r.terms); $('iDue').value=r.due;
-    $('iCust').value=r.cust; $('iEmail').value=r.email; $('iPhone').value=r.phone; $('iAddr').value=r.addr; $('iSite').value=r.site; $('iJob').value=r.job; $('iNote').value=r.note; $('iPaidOn').value=r.paidOn;
+    $('iCust').value=r.cust; $('iEmail').value=r.email; $('iPhone').value=r.phone; $('iAddr').value=r.addr; $('iSite').value=r.site; $('iJob').value=r.job; $('iNote').value=r.note; $('iDisc').value=r.disc||''; $('iTax').value=r.tax||'';
+    invPays=r.pays.length?r.pays.map(function(x){ return {on:x.on,amt:x.amt,note:x.note}; }):(r.paidOn?[{on:r.paidOn,amt:invAmounts(r).amount,note:''}]:[]);
   } else {
     if(!invBidOptions(o.bidId)){ return false; }
     const ui=uiLoad(), list=invLoad();
     invEdit=null; invSnap=null;
     $('iType').value='full'; $('iDep').value=30; $('iNo').value=nextInvNo(list); $('iIssued').value=todayISO(); $('iTerms').value=String(ui.invTerms===undefined?30:ui.invTerms); invDueFromTerms();
-    $('iNote').value=ui.invNote||''; $('iPaidOn').value='';
+    $('iNote').value=ui.invNote||''; $('iDisc').value=''; $('iTax').value=ui.invTax||''; invPays=[];
     invFillFromBid($('iBid').value);
   }
-  invShowMode(); invRender(); $('invDlg').showModal(); return true;
+  $('iPayAmt').value=''; $('iPayOn').value=todayISO(); $('iPayNote').value='';
+  invShowMode(); invRender(); $('invDlg').showModal();
+  if(o.pay){ const rr=invRender(), L=rr?invAmounts(rr).left:0; $('iPayAmt').value=L>0?L:''; $('iPayAmt').focus(); $('iPayAmt').select(); }
+  return true;
 }
 function invSaveNow(){
   const r=invRender(); if(!r) return null;
@@ -2352,16 +2463,34 @@ function invSaveNow(){
   if(i>=0) list[i]=r; else list.unshift(r);
   const ok=invSave(list);
   invEdit=r.id; invSnap=r; invShowMode();
-  const u=uiLoad(); u.invTerms=r.terms; u.invNote=r.note; uiSave(u);
+  const u=uiLoad(); u.invTerms=r.terms; u.invNote=r.note; u.invTax=r.tax; uiSave(u);
   $('iMsg').textContent=ok?'Saved on this device.':'This browser blocked saving. Use Export backup to keep your invoices.';
   renderInvoices(); updateNavCounts();
   return r;
 }
-['iType','iDep','iNo','iIssued','iCust','iEmail','iPhone','iAddr','iSite','iJob','iNote','iPaidOn'].forEach(function(id){
+['iType','iDep','iNo','iIssued','iCust','iEmail','iPhone','iAddr','iSite','iJob','iNote','iDisc','iTax'].forEach(function(id){
   $(id).addEventListener('input',function(){ if(id==='iType'&&$('iType').value!=='full'&&!(num($('iDep').value)>0)) $('iDep').value=30; if(id==='iIssued') invDueFromTerms(); invRender(); });
 });
 $('iTerms').addEventListener('change',function(){ invDueFromTerms(); invRender(); });
 $('iDue').addEventListener('input',invRender);
+$('iPayAdd').addEventListener('click',function(){
+  const a=num($('iPayAmt').value);
+  if(!(a>0)){ $('iMsg').textContent='Enter the amount you received.'; $('iPayAmt').focus(); return; }
+  invPays.push({on:$('iPayOn').value||todayISO(),amt:round2(a),note:$('iPayNote').value.trim().slice(0,80)});
+  $('iPayAmt').value=''; $('iPayNote').value='';
+  if(invSaveNow()) $('iMsg').textContent='Payment recorded and invoice saved.';
+});
+$('iPayFull').addEventListener('click',function(){
+  const r=invRender(); if(!r) return; const A=invAmounts(r);
+  if(A.left<=0){ $('iMsg').textContent='This invoice is already paid in full.'; return; }
+  invPays.push({on:todayISO(),amt:A.left,note:$('iPayNote').value.trim().slice(0,80)}); $('iPayNote').value='';
+  if(invSaveNow()) $('iMsg').textContent='Marked paid in full and saved.';
+});
+$('iPayList').addEventListener('click',function(e){
+  const b=e.target.closest('[data-ipay-del]'); if(!b) return;
+  invPays.splice(+b.dataset.ipayDel,1);
+  if(invSaveNow()) $('iMsg').textContent='Payment removed and invoice saved.';
+});
 $('iBid').addEventListener('change',function(){ invFillFromBid($('iBid').value); invRender(); });
 $('iSave').addEventListener('click',function(){ invSaveNow(); });
 $('iPrint').addEventListener('click',function(){
@@ -2379,11 +2508,11 @@ $('iDelete').addEventListener('click',function(){
   invSave(invLoad().filter(function(x){ return x.id!==invEdit; })); $('invDlg').close(); renderInvoices(); updateNavCounts();
 });
 $('iClose').addEventListener('click',function(){ $('invDlg').close(); });
-$('invDlg').addEventListener('close',function(){ invEdit=null; invSnap=null; if(!$('viewInvoices').hidden) renderInvoices(); if(!$('viewHome').hidden) renderHome(); });
+$('invDlg').addEventListener('close',function(){ invEdit=null; invSnap=null; invPays=[]; if(!$('viewInvoices').hidden) renderInvoices(); if(!$('viewHome').hidden) renderHome(); });
 // ----- invoices page -----
 function invTotals(list){
   const t={invoiced:0,paid:0,owed:0,overdue:0,overdueN:0,unpaidN:0};
-  list.forEach(function(r){ const a=invAmounts(r).amount, s=invStatus(r); t.invoiced+=a; if(s.k==='paid') t.paid+=a; else { t.owed+=a; t.unpaidN++; if(s.k==='overdue'){ t.overdue+=a; t.overdueN++; } } });
+  list.forEach(function(r){ const A=invAmounts(r), st=invStatus(r); t.invoiced+=A.amount; t.paid+=A.paid; if(st.k!=='paid'){ t.owed+=A.left; t.unpaidN++; if(st.k==='overdue'){ t.overdue+=A.left; t.overdueN++; } } });
   return t;
 }
 function renderInvoices(){
@@ -2394,8 +2523,8 @@ function renderInvoices(){
   $('invList').innerHTML=list.length?list.map(function(r){
     const a=invAmounts(r), s=invStatus(r);
     return '<div class="bzrow"><div style="min-width:0;flex:1"><strong>'+esc(r.no)+'</strong>'+(r.cust?' · '+esc(r.cust):'')+'<div class="bzmeta">'+(r.job?'<span>'+esc(r.job)+'</span>':'')+(r.type!=='full'?'<span class="pill info">'+(r.type==='deposit'?'Deposit':'Balance')+'</span>':'')+'<span>Issued '+esc(dateShort(r.issued))+'</span><span>Due '+esc(dateShort(r.due))+'</span></div></div>'+
-      '<div class="hfig" style="flex-direction:column;align-items:flex-end;gap:4px"><span>'+usd2.format(a.amount)+'</span><span class="pill '+s.level+'">'+esc(s.text)+'</span></div>'+
-      '<div class="bzbtns"><button type="button" class="primary" data-inv="open" data-id="'+esc(r.id)+'">Open</button><button type="button" data-inv="'+(r.paidOn?'unpaid':'paid')+'" data-id="'+esc(r.id)+'">'+(r.paidOn?'Mark unpaid':'Mark paid')+'</button></div></div>';
+      '<div class="hfig" style="flex-direction:column;align-items:flex-end;gap:4px"><span>'+usd2.format(a.amount)+'</span>'+(s.k!=='paid'&&a.paid>0?'<span class="leftline">'+usd2.format(a.left)+' left to pay</span>':'')+'<span class="pill '+s.level+'">'+esc(s.text)+'</span></div>'+
+      '<div class="bzbtns"><button type="button" class="primary" data-inv="open" data-id="'+esc(r.id)+'">Open</button>'+(s.k!=='paid'?'<button type="button" data-inv="pay" data-id="'+esc(r.id)+'">Record payment</button>':'')+'<button type="button" data-inv="'+(s.k==='paid'?'unpaid':'paid')+'" data-id="'+esc(r.id)+'">'+(s.k==='paid'?'Mark unpaid':'Mark paid')+'</button></div></div>';
   }).join(''):(all.length?'<p class="bzempty">No invoices match that filter.</p>':'<div class="note-empty" style="padding:28px 8px"><strong>No invoices yet</strong><span>Mark a saved bid as Won, then create its invoice: the full amount, a deposit, or the balance after a deposit.</span></div>');
   updateNavCounts();
 }
@@ -2405,8 +2534,11 @@ $('viewInvoices').addEventListener('click',function(e){
   const t=e.target.closest('[data-inv]'); if(!t) return;
   const act=t.dataset.inv, id=t.dataset.id;
   if(act==='open'){ openInvoice({id:id}); return; }
+  if(act==='pay'){ openInvoice({id:id,pay:true}); return; }
   const list=invLoad(), r=list.find(function(x){ return x.id===id; }); if(!r) return;
-  r.paidOn=(act==='paid')?todayISO():''; r.updated=Date.now(); invSave(list); renderInvoices();
+  if(act==='paid'){ const A=invAmounts(r); if(A.left>0) r.pays=(r.pays.length?r.pays:invPayList(r,A.amount)).concat([{on:todayISO(),amt:A.left,note:''}]); r.paidOn=todayISO(); }
+  else { r.pays=[]; r.paidOn=''; }
+  r.updated=Date.now(); invSave(list); renderInvoices();
 });
 // ----- reports -----
 function renderReports(){
@@ -2436,8 +2568,107 @@ function renderReports(){
   let fin=0, est=0, act=0;
   ev.forEach(function(o){ const a=o.b.actual; if(o.N.priced&&a&&a.cost!==null&&a.cost!==undefined){ fin++; est+=o.N.profit; act+=((a.rev!==null&&a.rev!==undefined)?a.rev:o.N.rev)-a.cost; } });
   $('repAcc').innerHTML=fin?'<p style="margin:0">On '+plural(fin,'finished job')+', you estimated <b>'+usd0.format(est)+'</b> profit and made <b>'+usd0.format(act)+'</b>. '+(act>=est?'That is '+usd0.format(act-est)+' better than planned.':'That is '+usd0.format(est-act)+' below plan. Check which costs ran over.')+'</p>':'<p class="bzempty">Open a saved bid, press Actuals and enter what the job really cost. This shows how close your estimates are.</p>';
+  (function(){
+    const m=new Map(), today=todayISO(); let any=false;
+    invLoad().forEach(function(r){
+      if(invStatus(r).k==='paid') return; const A=invAmounts(r); if(!(A.left>0)) return; any=true;
+      const key=r.cust.trim()||'No name', row=m.get(key)||{name:key,cur:0,a:0,b:0,c:0,tot:0}; m.set(key,row);
+      const late=-daysBetween(today,r.due); if(late<=0) row.cur+=A.left; else if(late<=30) row.a+=A.left; else if(late<=60) row.b+=A.left; else row.c+=A.left;
+      row.tot+=A.left;
+    });
+    const rows=Array.from(m.values()).sort(function(x,y){ return y.tot-x.tot; });
+    const sum=function(k){ return rows.reduce(function(t,x){ return t+x[k]; },0); };
+    const cell=function(v,late){ return '<td'+(late&&v>0?' class="late"':'')+'>'+(v>0?usd0.format(v):'—')+'</td>'; };
+    $('repAging').innerHTML=any?'<div class="tablewrap"><table class="agetbl"><thead><tr><th>Customer</th><th>Not due yet</th><th>1 to 30 days late</th><th>31 to 60 days late</th><th>Over 60 days late</th><th>Total</th></tr></thead><tbody>'+rows.map(function(x){
+      return '<tr><td>'+esc(x.name)+'</td>'+cell(x.cur)+cell(x.a,1)+cell(x.b,1)+cell(x.c,1)+'<td><b>'+usd0.format(x.tot)+'</b></td></tr>';
+    }).join('')+'</tbody><tfoot><tr><td>Total</td>'+cell(sum('cur'))+cell(sum('a'),1)+cell(sum('b'),1)+cell(sum('c'),1)+'<td>'+usd0.format(sum('tot'))+'</td></tr></tfoot></table></div>':'<p class="bzempty">'+(invLoad().length?'Nobody owes you anything right now.':'Create invoices and the people who owe you show up here.')+'</p>';
+  })();
   $('repMoney').innerHTML=tile('Invoiced',usd0.format(inv.invoiced),'All invoices')+tile('Collected',usd0.format(inv.paid),'Paid')+tile('Owed to you',usd0.format(inv.owed),plural(inv.unpaidN,'unpaid invoice'))+tile('Overdue',usd0.format(inv.overdue),inv.overdueN?plural(inv.overdueN,'invoice')+' past due':'Nothing past due');
 }
+
+// ===== Search and spreadsheet downloads =====
+const GS_PAGES=[['home','Home'],['calc','Bid calculator'],['saved','Saved bids'],['compare','Compare bids'],['customers','Customers'],['invoices','Invoices'],['reports','Reports'],['biz','My business']];
+const GS_ACTS=[['bid','New bid'],['customer','New customer'],['invoice','New invoice'],['license','Add a license or insurance'],['terms','Add legal terms']];
+let gsSel=0, gsItems=[];
+function gsBuild(q){
+  q=q.trim().toLowerCase(); const out=[];
+  const hit=function(){ return !q||Array.prototype.slice.call(arguments).join(' ').toLowerCase().indexOf(q)>=0; };
+  if(q){
+    bids.filter(function(b){ const z=b.quote||{}; return hit(b.name,z.cust,z.job,z.site); }).sort(function(x,y){ return y.updatedAt-x.updatedAt; }).slice(0,6).forEach(function(b){
+      const N=evaluate(b).N, z=b.quote||{};
+      out.push({g:'Bid',t:b.name,s:[z.cust,N.priced?usd0.format(N.rev):'Not priced',b.status==='won'?'Won':(b.status==='lost'?'Lost':'Open')].filter(Boolean).join(' · '),run:function(){ if(confirmLeave()){ loadIntoCalc(b); showView('calc'); } }});
+    });
+    bizLoad().customers.filter(function(c){ return hit(c.name,c.email,c.phone,c.address); }).slice(0,5).forEach(function(c){
+      out.push({g:'Customer',t:c.name,s:[c.email,c.phone].filter(Boolean).join(' · '),run:function(){ $('bzCuSearch').value=''; cuOpen=c.id; showView('customers'); }});
+    });
+    invLoad().filter(function(r){ return hit(r.no,r.cust,r.job); }).slice(0,5).forEach(function(r){
+      const A=invAmounts(r), st=invStatus(r);
+      out.push({g:'Invoice',t:r.no+(r.cust?' · '+r.cust:''),s:usd2.format(A.amount)+' · '+st.text,run:function(){ showView('invoices'); openInvoice({id:r.id}); }});
+    });
+  }
+  GS_ACTS.filter(function(a){ return hit(a[1]); }).forEach(function(a){ out.push({g:'Create',t:a[1],s:'',run:function(){ newAction(a[0]); }}); });
+  GS_PAGES.filter(function(a){ return hit(a[1]); }).forEach(function(a){ out.push({g:'Go to',t:a[1],s:'',run:function(){ showView(a[0]); }}); });
+  return out.slice(0,16);
+}
+function gsRender(){
+  $('gsList').innerHTML=gsItems.length?gsItems.map(function(it,i){
+    return '<button type="button" class="gsrow" role="option" id="gs'+i+'" data-gs="'+i+'" aria-selected="'+(i===gsSel)+'"><span class="gstag">'+esc(it.g)+'</span><span class="gsmain"><strong>'+esc(it.t)+'</strong>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</span></button>';
+  }).join(''):'<p class="bzempty">Nothing found. Try a customer name, a bid name or an invoice number.</p>';
+  if(gsItems.length) $('gsIn').setAttribute('aria-activedescendant','gs'+gsSel); else $('gsIn').removeAttribute('aria-activedescendant');
+  const el=$('gs'+gsSel); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+}
+function gsOpen(){ closeNew(); $('gsIn').value=''; gsSel=0; gsItems=gsBuild(''); gsRender(); $('searchDlg').showModal(); $('gsIn').focus(); }
+function gsGo(i){ const it=gsItems[i]; if(!it) return; $('searchDlg').close(); it.run(); }
+$('searchOpen').addEventListener('click',gsOpen);
+$('gsClose').addEventListener('click',function(){ $('searchDlg').close(); });
+$('gsIn').addEventListener('input',function(){ gsSel=0; gsItems=gsBuild($('gsIn').value); gsRender(); });
+$('gsIn').addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(gsItems.length){ gsSel=(gsSel+(e.key==='ArrowDown'?1:gsItems.length-1))%gsItems.length; gsRender(); } }
+  else if(e.key==='Enter'){ e.preventDefault(); gsGo(gsSel); }
+  else if(e.key==='Escape'){ e.preventDefault(); $('searchDlg').close(); }
+});
+$('gsList').addEventListener('click',function(e){ const b=e.target.closest('[data-gs]'); if(b) gsGo(+b.dataset.gs); });
+document.addEventListener('keydown',function(e){
+  const k=String(e.key).toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==='k'){ e.preventDefault(); if(!$('searchDlg').open&&!document.querySelector('dialog[open]')) gsOpen(); return; }
+  if(k==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    const t=e.target; if(t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable)) return;
+    if(document.querySelector('dialog[open]')) return; e.preventDefault(); gsOpen();
+  }
+});
+try{ if(/Mac|iPhone|iPad/.test(navigator.platform||'')){ const kb=document.querySelector('#searchOpen kbd'); if(kb) kb.textContent='⌘ K'; } }catch(e){}
+function csvCell(v){
+  if(typeof v==='number') return String(v);
+  let t=String(v===null||v===undefined?'':v); if(/^[=+\-@\t\r]/.test(t)) t="'"+t;
+  return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+}
+function csvText(rows){ return '﻿'+rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n'; }
+function csvRows(kind){
+  const iso=function(t){ return t?new Date(t).toISOString().slice(0,10):''; };
+  if(kind==='invoices'){
+    const rows=[['Invoice','Type','Customer','Job','Issued','Due','Contract subtotal','Discount','Sales tax','Invoice amount','Paid','Left to pay','Status']];
+    invLoad().forEach(function(r){ const A=invAmounts(r), st=invStatus(r); rows.push([r.no,r.type,r.cust,r.job,r.issued,r.due,A.sub,A.disc,A.taxAmt,A.amount,A.paid,A.left,st.text]); });
+    return rows;
+  }
+  if(kind==='bids'){
+    const rows=[['Bid','Customer','Field','Status','Bid total','Estimated cost','Estimated profit','Margin percent','Actual cost','Actual paid','Last updated']];
+    bids.forEach(function(b){ const N=evaluate(b).N, a=b.actual||{}, z=b.quote||{};
+      rows.push([b.name,z.cust||'',MODELS[b.model].label,b.status||'open',N.priced?round2(N.rev):'',N.priced?round2(N.cost):'',N.priced?round2(N.profit):'',(N.priced&&N.rev>0)?round2(N.profit/N.rev*100):'',(a.cost===null||a.cost===undefined)?'':a.cost,(a.rev===null||a.rev===undefined)?'':a.rev,iso(b.updatedAt)]); });
+    return rows;
+  }
+  const rows=[['Name','Email','Phone','Address','Notes','Bids','Total quoted']];
+  bizLoad().customers.forEach(function(c){ const cb=custBids(c); let tot=0; cb.forEach(function(x){ const N=evaluate(x).N; if(N.priced) tot+=N.rev; }); rows.push([c.name,c.email,c.phone,c.address,c.notes,cb.length,round2(tot)]); });
+  return rows;
+}
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-csv]'); if(!t) return;
+  const kind=t.dataset.csv, rows=csvRows(kind);
+  if(rows.length<2){ $('csvMsg').textContent='Nothing to download yet.'; return; }
+  const blob=new Blob([csvText(rows)],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='bid-margin-scout-'+kind+'-'+todayISO()+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+  $('csvMsg').textContent='Downloaded '+plural(rows.length-1,'row')+'.';
+});
 
 // ===== Bid versus actual =====
 let actualId=null;
