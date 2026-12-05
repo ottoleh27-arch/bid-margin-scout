@@ -275,9 +275,17 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .dlg-head h2{margin:0}
 .dlg-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
 .dlg-form .field{margin-bottom:10px}
-.dlg-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:60vh}
+.dlg-form .qh{font-family:var(--display);font-size:15px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.dlg-form .qh:first-child{margin-top:0}
+.dlg-form .qh small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.qta{font-family:var(--body);font-size:14px;width:100%}
+.qdoc .qsec{margin-top:16px}
+.qdoc .qsec h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:0 0 4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.qdoc .qsec p{margin:0 0 6px;font-size:13.5px;white-space:pre-line}
+.qdoc .qsec ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}
+.dlg-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:70vh;position:sticky;top:0;align-self:start}
 .dlg-acts{margin-top:14px;flex-wrap:wrap}
-@media(max-width:720px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none}}
+@media(max-width:720px){.dlg-grid{grid-template-columns:1fr}.dlg-prev{max-height:none;position:static}}
 .qdoc{background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:28px;border-radius:6px;line-height:1.45}
 .qdoc .qhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
 .qdoc .qbiz{font-size:20px;font-weight:700}.qdoc .qsub{font-size:13px;color:#444}
@@ -508,14 +516,25 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
   <div class="dlg-grid">
     <div class="dlg-form">
-      <div class="field"><label for="qBiz">Your business name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
-      <div class="field"><label for="qContact">Your phone or email</label><input type="text" id="qContact" maxlength="80"></div>
+      <h3 class="qh">Your company <small>Saved on this device and reused on every quote</small></h3>
+      <div class="field"><label for="qBiz">Company name</label><input type="text" id="qBiz" maxlength="80" autocomplete="organization"></div>
+      <div class="field"><label for="qContact">Phone or email</label><input type="text" id="qContact" maxlength="80"></div>
+      <div class="field"><label for="qAddr">Business address (optional)</label><input type="text" id="qAddr" maxlength="120" autocomplete="street-address"></div>
+      <div class="field"><label for="qLic">License, registration and insurance</label><input type="text" id="qLic" maxlength="160" placeholder="For example: Lic. #123456 · Insured and bonded"></div>
+      <div class="field"><label for="qQual">Qualifications and credentials</label><textarea id="qQual" class="qta" rows="3" maxlength="1500" placeholder="Years in business, certifications, trade memberships, relevant experience"></textarea></div>
+      <div class="field"><label for="qNotes">Standard contract terms</label><textarea id="qNotes" class="qta" rows="4" maxlength="1500">A deposit may be required to schedule the work. Final price may change if the scope changes.</textarea></div>
+      <div class="field"><label for="qExcl">Standard exclusions</label><textarea id="qExcl" class="qta" rows="3" maxlength="1500" placeholder="One per line. For example: Permit fees&#10;Hidden or concealed conditions"></textarea></div>
+      <div class="field"><label for="qDisc">Standard disclosures</label><textarea id="qDisc" class="qta" rows="3" maxlength="1500" placeholder="Warranty terms, lien rights notice, license law notice, insurance details"></textarea></div>
+      <h3 class="qh">This customer's contract <small>Saved with this bid</small></h3>
       <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80"></div>
       <div class="field"><label for="qTo">Customer email or phone</label><input type="text" id="qTo" maxlength="80" inputmode="email" placeholder="name@email.com or 555 123 4567"></div>
       <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
+      <div class="field"><label for="qScope">Scope of work for this job</label><textarea id="qScope" class="qta" rows="4" maxlength="1500" placeholder="Describe the work, materials and the finished result for this customer"></textarea></div>
+      <div class="field"><label for="qTermsJob">Additional terms for this customer</label><textarea id="qTermsJob" class="qta" rows="3" maxlength="1500" placeholder="Payment schedule, start date, access, change order process"></textarea></div>
+      <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="1500" placeholder="One per line. Work or items this quote does not include"></textarea></div>
+      <div class="field"><label for="qDiscJob">Additional disclosures for this customer</label><textarea id="qDiscJob" class="qta" rows="3" maxlength="1500" placeholder="Anything specific to this property or agreement"></textarea></div>
       <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
       <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
-      <div class="field"><label for="qNotes">Terms and notes</label><textarea id="qNotes" rows="4" maxlength="800" style="font-family:var(--body);font-size:14px">A deposit may be required to schedule the work. Final price may change if the scope changes.</textarea></div>
       <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
     </div>
     <div class="dlg-prev"><div id="qPreview"></div></div>
@@ -846,7 +865,7 @@ function resetBid(){
   MODEL_KEYS.forEach(function(k){ lines[k]=[]; });
   isExample=false; setParams(defaultsFor(model));
   $('bidName').value=''; $('bidNotes').value=''; $('paste').value=''; $('skipNote').textContent=''; $('fileIn').value='';
-  ['qCust','qTo','qJob'].forEach(function(id){ $(id).value=''; }); $('qValid').value=30; $('qDep').value=0; $('qShow').checked=true;
+  qSet({});
   $('copybox').style.display='none'; $('copyMsg').textContent='';
   cur={id:null,createdAt:null}; dirty=false; savedAt=null;
   showBanner(); renderTable(); update(); refreshStatus();
@@ -988,6 +1007,7 @@ function cleanBid(b){
     updatedAt:Number(b.updatedAt)||Date.now(),
     rows:cleanRows(m,b.rows),
     params:p,
+    quote:cleanQuote(b.quote),
     actual:{cost:(b.actual&&num(b.actual.cost)!==null)?clamp(num(b.actual.cost),0,1e10):null,rev:(b.actual&&num(b.actual.rev)!==null)?clamp(num(b.actual.rev),0,1e10):null}
   };
 }
@@ -1026,7 +1046,7 @@ function saveCurrent(asCopy){
     name:$('bidName').value.trim()||'Untitled bid',
     notes:$('bidNotes').value, model:model,
     createdAt:(!cur.id||asCopy)?now:cur.createdAt,
-    updatedAt:now, rows:R(), params:params(),
+    updatedAt:now, rows:R(), params:params(), quote:qGet(),
     actual:asCopy?null:(bids.find(function(x){ return x.id===cur.id; })||{}).actual
   });
   if(asCopy&&cur.id&&b.name===(bids.find(function(x){ return x.id===cur.id; })||{}).name) b.name=b.name+' (copy)';
@@ -1045,7 +1065,7 @@ function loadIntoCalc(b){
   lines[b.model]=b.rows.map(function(r){ return Object.assign({},r); });
   setModel(b.model,{load:true});
   setParams(b.params);
-  $('bidName').value=b.name; $('bidNotes').value=b.notes;
+  $('bidName').value=b.name; $('bidNotes').value=b.notes; qSet(b.quote);
   $('paste').value=''; $('skipNote').textContent='';
   cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=b.updatedAt;
   showBanner(); renderTable(); update(); refreshStatus();
@@ -1300,7 +1320,27 @@ dirty=false; refreshStatus();
 // ===== Customer quote: scope and price only, never costs or profit =====
 const QPROF_KEY='bms.quote.profile.v1';
 function qprofLoad(){ try{ const o=JSON.parse(localStorage.getItem(QPROF_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
-function qprofSave(){ try{ localStorage.setItem(QPROF_KEY,JSON.stringify({biz:$('qBiz').value,contact:$('qContact').value,notes:$('qNotes').value})); }catch(e){} }
+const QPROF_IDS={biz:'qBiz',contact:'qContact',addr:'qAddr',lic:'qLic',qual:'qQual',notes:'qNotes',excl:'qExcl',disc:'qDisc'};
+function qprofSave(){ try{ const o={}; Object.keys(QPROF_IDS).forEach(function(k){ o[k]=$(QPROF_IDS[k]).value; }); localStorage.setItem(QPROF_KEY,JSON.stringify(o)); }catch(e){} }
+// Per-customer contract details travel with each saved bid.
+const QJOB_IDS={cust:'qCust',to:'qTo',job:'qJob',scope:'qScope',terms:'qTermsJob',excl:'qExclJob',disc:'qDiscJob'};
+function cleanQuote(o){
+  o=(o&&typeof o==='object')?o:{};
+  const t=function(k,n){ return String(o[k]===undefined||o[k]===null?'':o[k]).slice(0,n); };
+  const v=num(o.valid), d=num(o.dep);
+  return {cust:t('cust',80),to:t('to',80),job:t('job',100),scope:t('scope',1500),terms:t('terms',1500),excl:t('excl',1500),disc:t('disc',1500),
+    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false};
+}
+function qGet(){
+  const o={}; Object.keys(QJOB_IDS).forEach(function(k){ o[k]=$(QJOB_IDS[k]).value; });
+  o.valid=$('qValid').value; o.dep=$('qDep').value; o.show=$('qShow').checked;
+  return cleanQuote(o);
+}
+function qSet(o){
+  const c=cleanQuote(o);
+  Object.keys(QJOB_IDS).forEach(function(k){ $(QJOB_IDS[k]).value=c[k]; });
+  $('qValid').value=c.valid; $('qDep').value=c.dep; $('qShow').checked=c.show;
+}
 function qtyText(r){
   if(r.unit==='LS') return '';
   if(r.qty!==undefined&&r.qty!==null&&r.qty!=='') return String(r.qty)+(r.unit?' '+r.unit:'');
@@ -1328,18 +1368,21 @@ function quoteBuild(job){
   else { items.push({desc:job||'Work as described',qty:'',price:round2(core)}); used=round2(core); }
   return {items:items,co:co,allow:al,total:round2(used+co+al)};
 }
+function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-•*]+/,'').trim(); }).filter(Boolean); }
 function quoteModel(){
   const b=quoteBuild($('qJob').value.trim()); if(!b) return null;
   const v=function(id){ return $(id).value.trim(); };
   const days=Math.max(1,Math.min(365,Math.round(num($('qValid').value)||30))), dep=clamp(num($('qDep').value)||0,0,100);
   const d=new Date(), until=new Date(d.getTime()+days*864e5), f={month:'long',day:'numeric',year:'numeric'};
-  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),customer:v('qCust'),job:v('qJob')||'Quote',notes:$('qNotes').value.trim(),show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
+  return Object.assign(b,{dep:dep,depAmt:round2(b.total*dep/100),biz:v('qBiz'),contact:v('qContact'),addr:v('qAddr'),lic:v('qLic'),qual:v('qQual'),scope:v('qScope'),terms:[v('qNotes'),v('qTermsJob')].filter(Boolean),excl:qLines(v('qExcl')).concat(qLines(v('qExclJob'))),disc:[v('qDisc'),v('qDiscJob')].filter(Boolean),customer:v('qCust'),job:v('qJob')||'Quote',show:$('qShow').checked,date:d.toLocaleDateString('en-US',f),until:until.toLocaleDateString('en-US',f)});
 }
 function quoteHTML(q){
   const row=function(d,qty,pr){ return '<tr><td>'+esc(d)+'</td><td class="r">'+esc(qty)+'</td>'+(q.show?'<td class="r">'+(pr===null?'':usd2.format(pr))+'</td>':'')+'</tr>'; };
-  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div><div class="qsub">'+esc(q.contact)+'</div></div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
+  let h='<div class="qdoc"><div class="qhead"><div><div class="qbiz">'+esc(q.biz||'Your business')+'</div><div class="qsub">'+esc([q.addr,q.contact,q.lic].filter(Boolean).join(' · '))+'</div></div><div class="qmeta"><b>QUOTE</b><br>'+esc(q.date)+'</div></div>';
   if(q.customer) h+='<div class="qfor"><span>Prepared for</span>'+esc(q.customer)+'</div>';
-  h+='<h3>'+esc(q.job)+'</h3><table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
+  h+='<h3>'+esc(q.job)+'</h3>';
+  if(q.scope) h+='<div class="qsec"><h4>Scope of work</h4><p>'+esc(q.scope)+'</p></div>';
+  h+='<table><thead><tr><th>Description</th><th class="r">Qty</th>'+(q.show?'<th class="r">Price</th>':'')+'</tr></thead><tbody>';
   let curSec=null;
   q.items.forEach(function(i){
     if(i.sec&&i.sec!==curSec){ const sub=q.items.filter(function(x){ return x.sec===i.sec; }).reduce(function(a,x){ return a+x.price; },0); h+='<tr><td colspan="'+(q.show?3:2)+'" style="font-weight:700;padding-top:12px">'+esc(i.sec)+(q.show?' <span style="font-weight:400;color:#666">(subtotal '+usd2.format(sub)+')</span>':'')+'</td></tr>'; }
@@ -1349,18 +1392,30 @@ function quoteHTML(q){
   if(q.allow>0) h+=row('Allowance for items you choose','',q.allow);
   h+='</tbody></table><div class="qtotal"><span>Total</span><span>'+usd2.format(q.total)+'</span></div>';
   if(q.dep>0) h+='<div class="qdep"><span>Deposit due to schedule the work ('+q.dep+'%)</span><span>'+usd2.format(q.depAmt)+'</span></div><div class="qdep"><span>Balance due on completion</span><span>'+usd2.format(round2(q.total-q.depAmt))+'</span></div>';
-  if(q.notes) h+='<p class="qnote">'+esc(q.notes)+'</p>';
+  const sec=function(t,body){ return body?'<div class="qsec"><h4>'+t+'</h4>'+body+'</div>':''; };
+  const paras=function(a){ return a.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join(''); };
+  h+=sec('Exclusions',q.excl.length?'<ul>'+q.excl.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'');
+  h+=sec('Terms',paras(q.terms));
+  h+=sec('Qualifications',q.qual?paras([q.qual]):'');
+  h+=sec('Disclosures',paras(q.disc));
   return h+'<p class="qvalid">This quote is valid until '+esc(q.until)+'.</p></div>';
 }
 function quoteText(q){
-  const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':''),'QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,''];
+  const L=[(q.biz||'Quote')+(q.contact?' ('+q.contact+')':'')];
+  if(q.addr) L.push(q.addr);
+  if(q.lic) L.push(q.lic);
+  L.push('QUOTE: '+q.job+(q.customer?' for '+q.customer:''),q.date,'');
+  if(q.scope) L.push('SCOPE OF WORK',q.scope,'');
   let ts=null;
   q.items.forEach(function(i){ if(i.sec&&i.sec!==ts){ L.push('',i.sec.toUpperCase()); } ts=i.sec; L.push('- '+i.desc+(i.qty?' ('+i.qty+')':'')+(q.show?': '+usd2.format(i.price):'')); });
   if(q.co>0) L.push('- Approved change orders'+(q.show?': '+usd2.format(q.co):''));
   if(q.allow>0) L.push('- Allowance for items you choose'+(q.show?': '+usd2.format(q.allow):''));
   L.push('','Total: '+usd2.format(q.total));
   if(q.dep>0) L.push('Deposit due to schedule the work ('+q.dep+'%): '+usd2.format(q.depAmt),'Balance due on completion: '+usd2.format(round2(q.total-q.depAmt)));
-  if(q.notes) L.push('',q.notes);
+  if(q.excl.length){ L.push('','EXCLUSIONS'); q.excl.forEach(function(x){ L.push('- '+x); }); }
+  if(q.terms.length) L.push('','TERMS',q.terms.join('\n\n'));
+  if(q.qual) L.push('','QUALIFICATIONS',q.qual);
+  if(q.disc.length) L.push('','DISCLOSURES',q.disc.join('\n\n'));
   L.push('','Valid until '+q.until+'.');
   return L.join('\n');
 }
@@ -1371,12 +1426,13 @@ function renderQuote(){
 }
 $('quoteBtn').addEventListener('click',function(){
   if(!quoteBuild()){ $('copyMsg').textContent='Please price at least one row before creating the quote.'; return; }
-  const pf=qprofLoad(); $('qBiz').value=pf.biz||$('qBiz').value; $('qContact').value=pf.contact||$('qContact').value;
-  if(pf.notes) $('qNotes').value=pf.notes;
-  $('qJob').value=$('bidName').value.trim()||$('qJob').value; $('qMsg').textContent='';
+  const pf=qprofLoad();
+  Object.keys(QPROF_IDS).forEach(function(k){ if(typeof pf[k]==='string') $(QPROF_IDS[k]).value=pf[k]; });
+  if(!$('qJob').value.trim()) $('qJob').value=$('bidName').value.trim(); $('qMsg').textContent='';
   $('qShare').hidden=!navigator.share; renderQuote(); $('quoteDlg').showModal();
 });
-$('quoteDlg').addEventListener('input',function(){ qprofSave(); renderQuote(); });
+$('quoteDlg').addEventListener('input',function(e){ qprofSave(); if(!(e.target.id in invert(QPROF_IDS))) touch(); renderQuote(); });
+function invert(m){ const o={}; Object.keys(m).forEach(function(k){ o[m[k]]=1; }); return o; }
 $('qClose').addEventListener('click',function(){ $('quoteDlg').close(); });
 $('qEmail').addEventListener('click',function(){
   const q=renderQuote(); if(!q) return; const to=$('qTo').value.trim();

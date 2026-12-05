@@ -394,3 +394,11 @@ test('SEO: sitemap lists calculator page, calculator page and og image are serve
   assert.equal(og.status, 200);
   assert.ok(home.includes('rel="canonical"') && home.includes('FAQPage'));
 });
+
+test('customer quote: company profile and per-customer contract fields ship in the app', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  ['qBiz', 'qAddr', 'qLic', 'qQual', 'qNotes', 'qExcl', 'qDisc', 'qScope', 'qTermsJob', 'qExclJob', 'qDiscJob'].forEach((id) => {
+    assert.ok(html.includes('id="' + id + '"'), 'missing field ' + id);
+  });
+  assert.ok(html.includes('Scope of work') && html.includes('Exclusions') && html.includes('Qualifications') && html.includes('Disclosures'));
+});
