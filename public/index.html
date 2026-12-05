@@ -456,6 +456,31 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   .side .brand{font-size:15px}
 }
 @media print{.side{display:none !important}.shell{display:block}.shell .wrap{padding:0;max-width:none}}
+
+/* ---- step 2: bid status, invoices, reports ---- */
+.stsel{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--field);color:var(--muted);min-height:0;width:auto}
+.stsel.st-won{background:var(--good-bg);color:var(--good);border-color:transparent}
+.stsel.st-lost{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.stable td.nomatch{text-align:center;color:var(--muted);padding:24px 8px;grid-column:1/-1}
+.rleg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:6px 0 2px}
+.rleg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;background:var(--s1)}
+.sw.s2,.rbar.s2{background:var(--s2)}
+.rbars,#repBars{--s1:#257de0;--s2:#f47230}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #repBars{--s1:#338ced;--s2:#e76624}}
+:root[data-theme="dark"] #repBars{--s1:#338ced;--s2:#e76624}
+.rgrp{margin-top:14px}
+.rname{font-weight:650;font-size:14px;margin-bottom:6px}
+.rline{display:flex;align-items:center;gap:10px;margin-top:2px;min-height:22px}
+.rtrack{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.rbar{height:12px;flex:none;background:var(--s1);border-radius:0 4px 4px 0}
+.rval{flex:none;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rval small{color:var(--muted);font-size:12px}
+.rtbl{margin-top:14px}
+.rtable{width:100%;border-collapse:collapse;font-size:14px}
+.rtable th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);padding:6px 8px}
+.rtable td{padding:8px;border-bottom:1px solid var(--line)}
+.rtable .fig{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ---- landing (black and white) ---- */
 .l{color:var(--ink)}
 .l-wrap{max-width:1120px;margin:0 auto;padding:0 24px}

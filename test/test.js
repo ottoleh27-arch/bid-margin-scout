@@ -417,6 +417,17 @@ test('app shell: left menu, + New menu, Home dashboard and Customers page ship i
   ['bms.bids.v1', 'bms.biz.v1'].forEach((k) => assert.ok(html.includes(k), 'storage key changed: ' + k));
 });
 
+test('invoices, bid status and reports ship in the app', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  ['viewInvoices', 'invList', 'invKpis', 'invNew', 'invDlg', 'iBid', 'iType', 'iDep', 'iNo', 'iIssued', 'iTerms', 'iDue', 'iCust', 'iNote', 'iPaidOn', 'iSave', 'iEmail', 'iPrint', 'iPreview', 'viewReports', 'repKpis', 'repBars', 'repTable', 'repMoney', 'statusSel', 'invCount'].forEach((id) => {
+    assert.ok(html.includes('id="' + id + '"'), 'missing element ' + id);
+  });
+  ['data-view="invoices"', 'data-view="reports"', 'data-new="invoice"', 'bms.inv.v1', 'The balance after a deposit', 'Due on receipt', 'Pipeline by field'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  // costs and profit are never printed on an invoice
+  const fn = html.slice(html.indexOf('function invHTML'), html.indexOf('function invText'));
+  assert.ok(fn.length > 100 && !/profit|\.cost\b|computeBid|evaluate\(|\.margin\b/i.test(fn), 'invoice document must not reference cost, profit or margin');
+});
+
 test('sign-in email: the mail provider error is logged with its reason', async () => {
   const { createApp } = require('../app.js');
   const env = { SESSION_SECRET: 'x'.repeat(40), STRIPE_PRICE_ID: 'price_test', BASE_URL: 'http://127.0.0.1:0', NODE_ENV: 'development', RESEND_API_KEY: 're_test' };
