@@ -31,7 +31,7 @@ _seo='''<title>Construction Bid Calculator: Profit &amp; Margin | Bid Margin Sco
 <meta name="twitter:title" content="Bid Margin Scout: know your profit before you bid">
 <meta name="twitter:description" content="Bid calculator for contractors. Real margin, pro customer quotes. 7 days free.">
 <meta name="twitter:image" content="https://bidmarginscout.com/og.png">
-'''+''.join('<script type="application/ld+json">'+_json.dumps(x,ensure_ascii=False).replace('</','<\\/')+'</script>\\n' for x in _ld)
+'''+''.join('<script type="application/ld+json">'+_json.dumps(x,ensure_ascii=False).replace('</','<\\/')+'</script>\n' for x in _ld)
 head=head[:_t0]+_seo+head[_t1:]
 
 land_js='''<script>

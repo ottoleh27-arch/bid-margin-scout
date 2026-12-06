@@ -448,6 +448,15 @@ test('app: the Finish setting up panel ships, keeps nagging until done, and is n
   assert.ok(html.includes('company.pay||ui.invNote'));
 });
 
+test('public pages show no stray backslash text (a build bug once printed \\n at the top of the page)', () => {
+  ['index.html', 'markup-vs-margin-calculator.html'].forEach((f) => {
+    const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', f), 'utf8');
+    const outsideScripts = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+    assert.ok(!/\\n/.test(outsideScripts), f + ' has a literal backslash-n in the page text');
+    assert.ok(!/<\/script>\\n/.test(html), f + ' has a literal backslash-n after a script tag');
+  });
+});
+
 test('home page: office preview, new FAQ answers and pricing are present and SEO basics are kept', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
   ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices with part payments, reports and spreadsheet downloads', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Construction Bid Calculator'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
