@@ -200,12 +200,13 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 <div class="toast" id="buyMsg" role="status"></div>
 <script src="/qc.js" defer></script>
 <script>
+function attrib(){var o={from:location.pathname},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){var v=q.get(k);if(v)o[k]=v.slice(0,60)});return o}
 document.querySelectorAll('[data-buy]').forEach(function(b){
   b.addEventListener('click',async function(){
     var t=document.getElementById('buyMsg');function say(m){t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},6000)}
     say('Opening secure checkout…');
     try{
-      var r=await fetch('/api/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+      var r=await fetch('/api/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(attrib())});
       var d={};try{d=await r.json()}catch(e){}
       if(r.ok&&d.url) window.location.href=d.url; else say(d.error||'Checkout is not available right now.');
     }catch(e){say('Checkout is not available right now. Please try again.')}

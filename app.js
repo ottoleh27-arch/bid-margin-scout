@@ -213,7 +213,9 @@ function createApp({ stripe, extractRows, sendMail, env }) {
       priceId: !cfg.priceId ? 'missing' : /^price_/.test(cfg.priceId) ? 'ok' : /^prod_/.test(cfg.priceId) ? 'product-id (auto-resolving)' : 'wrong-type',
       baseUrl: cfg.baseUrl || 'not set (using the address visitors use)',
       anthropicKey: env.ANTHROPIC_API_KEY ? 'set' : 'missing',
-      emailSignIn: env.RESEND_API_KEY ? 'set' : 'missing'
+      emailSignIn: env.RESEND_API_KEY ? 'set' : 'missing',
+      // The Resend test sender (onboarding@resend.dev) only delivers to the account owner, so customers would never get their link.
+      emailFrom: !env.MAIL_FROM ? 'missing (test sender: only emails you, customers get nothing)' : /resend\.dev/i.test(String(env.MAIL_FROM)) ? 'test sender (only emails you, customers get nothing)' : 'ok'
     });
   });
 
@@ -238,14 +240,32 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     return resolvedPrice;
   }
 
+  // Which page (and which ad, if the address carried a utm_ tag) a trial came from. Plain text we receive
+  // from the page the visitor was on; no cookies, no tracking IDs, nothing about the person. It shows on the
+  // customer in your Stripe dashboard so you can see which ad page earns trials.
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  function attribution(body) {
+    const b = body && typeof body === 'object' ? body : {};
+    const out = {};
+    if (/^\/[a-z0-9-]{0,60}$/.test(String(b.from || ''))) out.landing = b.from;
+    for (const k of UTM) {
+      const v = String(b[k] || '').replace(/[^A-Za-z0-9 _.+-]/g, '').trim().slice(0, 60);
+      if (v) out[k] = v;
+    }
+    return out;
+  }
+
   app.post('/api/checkout', needStripe, wrap(async (req, res) => {
     let out;
+    const attr = attribution(req.body);
+    const meta = Object.keys(attr).length ? { metadata: attr } : {};
     try {
       out = await stripe.checkout.sessions.create({
         mode: 'subscription',
         line_items: [{ price: await priceFor(), quantity: 1 }],
         allow_promotion_codes: true,
-        subscription_data: { trial_period_days: 7 },
+        subscription_data: { trial_period_days: 7, ...meta },
+        ...meta,
         success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
         cancel_url: baseFor(req) + '/?canceled=1'
       });

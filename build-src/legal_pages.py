@@ -123,6 +123,7 @@ PRIVACY = '''
 <h2>What we collect</h2>
 <ul>
 <li><strong>Email and subscription details.</strong> When you subscribe, Stripe collects your email, card and billing details. We do not see or store your card number. We keep only the Stripe customer reference we need to check that your subscription is active.</li>
+<li><strong>Where your trial came from.</strong> When you start a trial, we note which page of our site you were on and, if the link you clicked carried one, an ad or campaign tag. It is saved with your Stripe record so we can see which pages work. It contains nothing about you personally, and we do not use cookies or tracking IDs for it.</li>
 <li><strong>Sign-in link requests.</strong> If you ask for a sign-in link, we look up your email in Stripe and send the link through our email provider. The link is signed and expires after 15 minutes. We do not keep a database of these requests.</li>
 <li><strong>A sign-in cookie.</strong> After you subscribe or sign in, we set one cookie so you stay signed in. See the <a href="/cookies">Cookie Policy</a>.</li>
 <li><strong>Technical logs.</strong> Our hosting and security providers receive standard technical information such as your IP address and browser type when you visit, and keep short-term logs to run and protect the service. We do not use this to build a profile of you.</li>

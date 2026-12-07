@@ -19,6 +19,8 @@ async function sendMail(to, link) {
       from: env.MAIL_FROM || 'Bid Margin Scout <onboarding@resend.dev>',
       to: [to],
       subject: 'Your Bid Margin Scout sign-in link',
+      // Replies (for example "I never got my subscription") reach a real inbox instead of disappearing.
+      ...(String(env.CONTACT_EMAIL || '').trim() ? { reply_to: String(env.CONTACT_EMAIL).trim().replace(/[^A-Za-z0-9@._+-]/g, '') } : {}),
       text: signInEmailBody(link, env.BUSINESS_ADDRESS)
     })
   });

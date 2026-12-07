@@ -196,8 +196,18 @@ test('security: the "was this you" page warns people to only approve their own r
 test('health reports setting status without exposing values', async () => {
   const { base, server } = await boot('active');
   const h = await (await fetch(base + '/api/health')).json();
-  assert.equal(h.ok, true); assert.equal(h.priceId, 'ok'); assert.equal(h.stripeKey, 'missing');
+  assert.equal(h.ok, true); assert.equal(h.priceId, 'ok'); assert.equal(h.stripeKey, 'missing'); assert.match(h.emailFrom, /^missing/, 'warns when the test sender would be used'); assert.ok(!JSON.stringify(h).includes('resend'), 'never prints the sender address');
   assert.ok(!JSON.stringify(h).includes('price_1')); server.close();
+});
+
+test('health says whether sign-in emails come from your own domain or the test sender', async () => {
+  for (const [from, want] of [['Bid Margin Scout <hello@bidmarginscout.com>', /^ok$/], ['Bid Margin Scout <onboarding@resend.dev>', /^test sender/], ['', /^missing/]]) {
+    const server = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail: async () => {}, env: { ...env, MAIL_FROM: from } }).listen(0);
+    await new Promise(r => server.once('listening', r));
+    const h = await (await fetch('http://127.0.0.1:' + server.address().port + '/api/health')).json();
+    assert.match(h.emailFrom, want, 'MAIL_FROM=' + from); assert.ok(!JSON.stringify(h).includes('@'), 'no address leaks');
+    server.close();
+  }
 });
 
 test('every element id a page script looks up exists on that page', () => {
@@ -710,6 +720,25 @@ test('checkout asks Stripe for a 7-day trial and sends nothing Stripe Managed Pa
   assert.equal(global.__lastCheckout.mode, 'subscription');
   assert.ok(!('custom_text' in global.__lastCheckout), 'custom_text is refused by Stripe Managed Payments');
   assert.ok(!('consent_collection' in global.__lastCheckout), 'consent_collection needs a dashboard setting');
+  server.close();
+});
+
+test('checkout records which page and ad a trial came from, safely', async () => {
+  const { base, server } = await boot();
+  global.__lastCheckout = null;
+  let r = await post(base, '/api/checkout', { from: '/construction-bid-calculator', utm_source: 'google', utm_campaign: 'Dec <b>launch</b>', utm_term: 'construction bid calculator', utm_content: 'x'.repeat(200), ignored: 'nope' });
+  assert.equal(r.status, 200);
+  const m = global.__lastCheckout.metadata;
+  assert.equal(m.landing, '/construction-bid-calculator'); assert.equal(m.utm_source, 'google'); assert.equal(m.utm_term, 'construction bid calculator');
+  assert.ok(!/[<>]/.test(m.utm_campaign) && m.utm_content.length === 60 && !('ignored' in m), 'cleaned and limited');
+  assert.deepEqual(global.__lastCheckout.subscription_data.metadata, m, 'also on the subscription');
+  assert.ok(!('custom_text' in global.__lastCheckout) && !('consent_collection' in global.__lastCheckout));
+  global.__lastCheckout = null;
+  r = await post(base, '/api/checkout', { from: 'https://evil.example/x' });
+  assert.equal(r.status, 200); assert.ok(!('metadata' in global.__lastCheckout), 'a bad path is dropped, and empty metadata is not sent');
+  global.__lastCheckout = null;
+  r = await post(base, '/api/checkout', {});
+  assert.equal(r.status, 200); assert.ok(!('metadata' in global.__lastCheckout) && !('metadata' in global.__lastCheckout.subscription_data), 'nothing to record: nothing sent');
   server.close();
 });
 

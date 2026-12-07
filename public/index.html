@@ -1330,10 +1330,13 @@ async function post(path,body){
   let d={}; try{ d=await r.json(); }catch(e){}
   return {ok:r.ok,data:d};
 }
+// Which page (and which ad) the visit came from, sent only when they start the trial. No cookies, nothing stored.
+function attrib(){ const o={from:location.pathname}, q=new URLSearchParams(location.search); ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){ const v=q.get(k); if(v) o[k]=v.slice(0,60); }); return o; }
+const SRC=attrib();   // read now: the claim-message code below tidies the address bar
 document.querySelectorAll('[data-buy]').forEach(function(b){
   b.addEventListener('click',async function(){
     toast('Opening secure checkout…');
-    const r=await post('/api/checkout');
+    const r=await post('/api/checkout',SRC);
     if(r.ok&&r.data.url) window.location.href=r.data.url; else toast(r.data.error||'Checkout is not available right now.');
   });
 });
