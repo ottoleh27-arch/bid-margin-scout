@@ -459,7 +459,7 @@ test('public pages show no stray backslash text (a build bug once printed \\n at
 
 test('home page: office preview, new FAQ answers and pricing are present and SEO basics are kept', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
-  ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices with part payments, reports and spreadsheet downloads', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Construction Bid Calculator'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
+  ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices with part payments, reports and spreadsheet downloads', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Bid Calculator and Quote Maker for Contractors'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
   assert.ok((html.match(/"@type": ?"Question"/g) || []).length >= 10, 'FAQ schema should list every question');
 });
 
