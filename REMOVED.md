@@ -126,3 +126,4 @@ The version before this pass is git commit `d6771cc`.
 - "How many" starts blank too; a cost typed with no quantity counts once.
 - The Bid maker's "New bid" button is now **Clear all**: it empties everything on the screen (job, costs, percent, drive time, customer) and starts over. A saved bid stays in Bids.
 - New **See an example** button at the top: fills in a sample job for the kind of work picked, so people can see how each box is used.
+- No grey hint text in any box (job name, terms, job description, percents, costs), so nothing looks pre-filled.

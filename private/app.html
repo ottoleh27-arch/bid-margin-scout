@@ -667,7 +667,7 @@ body[data-view="calc"] .setupdock{display:none !important}
   <div class="bidhead">
     <div class="nm">
       <label for="bidName">Job name</label>
-      <input type="text" id="bidName" maxlength="120" placeholder="Example: Smith kitchen" autocomplete="off">
+      <input type="text" id="bidName" maxlength="120" autocomplete="off">
     </div>
     <div class="toolrow">
       <button id="saveBtn" type="button" class="primary">Save bid</button>
@@ -703,7 +703,7 @@ body[data-view="calc"] .setupdock{display:none !important}
       <section class="card" aria-labelledby="h2s">
         <div class="card-head"><span class="no">3</span><h2 id="h2s">Add your profit</h2></div>
         <div class="field"><label for="margin" id="marginLabel">How much to add on top of your cost</label>
-          <div class="rangewrap"><input type="number" id="margin" min="0" max="300" step="1" placeholder="e.g. 20" inputmode="decimal"><span>%</span></div>
+          <div class="rangewrap"><input type="number" id="margin" min="0" max="300" step="1" inputmode="decimal"><span>%</span></div>
           <small>Most businesses add 15% to 30%. Leave it blank and your price is just your cost.</small>
         </div>
         <div hidden><select id="pm"><option value="markup">markup</option><option value="margin">margin</option></select><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-hidden="true" tabindex="-1"></div>
@@ -766,7 +766,7 @@ body[data-view="calc"] .setupdock{display:none !important}
       <div class="field"><label for="bzEmail">Email <em>(optional)</em></label><input type="email" id="bzEmail" maxlength="80" autocomplete="email"></div>
       <div class="field"><label for="bzAddr">Address <em>(optional)</em></label><input type="text" id="bzAddr" maxlength="160" autocomplete="street-address"></div>
       <div class="field"><label for="bzLic">License number <em>(optional)</em></label><input type="text" id="bzLic" maxlength="120"></div>
-      <div class="field"><label for="bzTerms">Your terms <em>(optional)</em></label><textarea id="bzTerms" class="qta" rows="5" maxlength="60000" placeholder="For example: Half down to start. The rest is due when the job is done."></textarea><small>Printed at the bottom of every quote.</small></div>
+      <div class="field"><label for="bzTerms">Your terms <em>(optional)</em></label><textarea id="bzTerms" class="qta" rows="5" maxlength="60000"></textarea><small>Printed at the bottom of every quote.</small></div>
       <div class="btnrow"><button type="button" class="primary" id="bzSave">Save</button><span class="hint" id="bzCoMsg" role="status"></span></div>
     </section>
     <details class="danger-zone" id="privacyCard">
@@ -797,7 +797,7 @@ body[data-view="calc"] .setupdock{display:none !important}
         <div class="field"><label for="qCAddr">Job address <em>(optional)</em></label><input type="text" id="qCAddr" maxlength="160" autocomplete="off"></div>
       </details>
       <details class="qsecd" open><summary>The work</summary>
-        <div class="field"><label for="qScope">What the job includes <em>(optional)</em></label><textarea id="qScope" class="qta" rows="4" maxlength="5000" placeholder="For example: Tear out old cabinets, install new ones, haul away debris."></textarea></div>
+        <div class="field"><label for="qScope">What the job includes <em>(optional)</em></label><textarea id="qScope" class="qta" rows="4" maxlength="5000"></textarea></div>
       </details>
       <details class="qsecd"><summary>More options</summary>
         <div class="field"><label for="qValid">Quote good for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
@@ -1197,7 +1197,6 @@ function applyFieldLabels(){
     box.hidden=!on; if(!on) return;
     box.querySelector('label').textContent=pick(f.l,model);
     const s=pick(f.s,model); const sm=box.querySelector('small'); sm.textContent=s; sm.hidden=!s;
-    const d=defOf(f,model); inputs[f.id].placeholder=(d!==''&&Number(d)!==0)?'e.g. '+d:'0';
   });
 }
 function defaultsFor(m){
@@ -1264,7 +1263,7 @@ function renderTable(){
       const id='f'+ci+'_'+i, v=r[c.k], aria=(c.lab||c.l)+', row '+(i+1);
       let ctl;
       if(c.t==='cat') ctl='<select class="in" id="'+id+'" data-k="'+c.k+'" aria-label="'+esc(aria)+'">'+CONS_CATS.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>';
-      else if(c.t==='num') ctl='<input type="number" class="in" id="'+id+'" data-k="'+c.k+'" min="0" step="any" inputmode="decimal" value="'+esc(v)+'" placeholder="'+esc(c.ph||'')+'" aria-label="'+esc(aria)+'">';
+      else if(c.t==='num') ctl='<input type="number" class="in" id="'+id+'" data-k="'+c.k+'" min="0" step="any" inputmode="decimal" value="'+esc(v)+'" aria-label="'+esc(aria)+'">';
       else ctl='<input type="text" class="in" id="'+id+'" data-k="'+c.k+'" value="'+esc(v)+'" aria-label="'+esc(aria)+'">';
       h+='<td class="'+c.cls+'" data-label="'+esc(c.lab||c.l)+'">'+ctl+'</td>';
     });
@@ -1279,7 +1278,7 @@ function update(){
   const trs=$('rows').querySelectorAll('tr');
   N.lines.forEach(function(L,i){
     const tr=trs[i]; if(!tr) return;
-    M.cols.forEach(function(c){ if(c.sugg){ const el=tr.querySelector('[data-k="'+c.k+'"]'); if(el) el.placeholder=L.sugg!==null?L.sugg.toFixed(2):'auto'; } });
+    M.cols.forEach(function(c){ if(c.sugg){ const el=tr.querySelector('[data-k="'+c.k+'"]'); if(el) el.placeholder=''; } });
     tr.querySelector('.gross').textContent=L.ok?(M.whole?usd0:usd2).format(M.total(L)):'—';
   });
   syncPm();
