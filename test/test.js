@@ -156,7 +156,7 @@ test('the app has exactly four tabs: Home, Bid maker, Bids, My business', () => 
   for (const id of ['viewReports', 'viewCustomers', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'custDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
     assert.ok(!html.includes('id="' + id + '"'), id + ' should be gone');
   assert.ok(!/stripe|checkout|billing/i.test(html), 'no billing in the app');
-  assert.deepEqual([...new Set([...html.matchAll(/'(\/api\/[\w/]*)/g)].map(m => m[1].replace(/\/$/, '')))].every(u => u.startsWith('/api/account')), true, 'the app only talks to the account API');
+  assert.deepEqual([...new Set([...html.matchAll(/'(\/api\/[\w/-]*)/g)].map(m => m[1].replace(/\/$/, '')))].every(u => u.startsWith('/api/account') || u === '/api/quote-link'), true, 'the app only talks to the account and quote-link APIs');
 });
 
 test('every customer is typed per bid: there is no saved-customer list', () => {
@@ -320,6 +320,8 @@ test('Text it attaches the quote PDF and the note reads like a business text', (
     total: 90523.12, dep: 25, depAmt: 22630.78, until: 'January 5, 2027' };
   const t = textMessage(q, { attached: true });
   assert.ok(t.startsWith('Hi Maria, this is Canyon Concrete Cutting.'));
+  const tl = textMessage(q, { link: 'https://bidmarginscout.com/q/abc' });
+  assert.ok(tl.includes('See your full quote here:\nhttps://bidmarginscout.com/q/abc') && !/attached/.test(tl), 'with a link the text needs no attachment');
   assert.ok(t.includes('\nTotal: $90,523.12\n') && t.includes('Deposit to schedule: $22,630.78 (25%)') && t.includes('Valid until January 5, 2027'));
   assert.ok(/attached\./.test(t) && !/I will send/.test(t));
   assert.ok(t.endsWith('Canyon Concrete Cutting\n(714) 272-3222'));
@@ -458,5 +460,23 @@ test('accounts stay off in production until a disk is set up, so nothing is lost
   const s = await (await fetch(base + '/api/account')).json();
   assert.equal(s.available, false);
   assert.equal((await jpost(base, '/api/account/signup', { email: 'i@j.co', password: 'longenough1' })).status, 503);
+  server.close();
+});
+
+test('quote links: a real PDF gets a short link that opens on any phone; anything else is refused', async () => {
+  const { base, server } = await bootAcct();
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 32)]).toString('base64');
+  const r = await jpost(base, '/api/quote-link', { pdf, company: 'Joe <b>', job: 'Heater', total: '$1,200.00', until: 'Jan 6, 2027' });
+  assert.equal(r.status, 200);
+  const url = (await r.json()).url; assert.match(url, /\/q\/[A-Za-z0-9_-]{22}$/);
+  const id = url.split('/q/')[1];
+  const page = await fetch(base + '/q/' + id); const html = await page.text();
+  assert.equal(page.status, 200); assert.ok(html.includes('Joe &lt;b&gt;') && html.includes('$1,200.00') && html.includes('/q/' + id + '.pdf'));
+  assert.equal(page.headers.get('x-robots-tag'), 'noindex');
+  const p2 = await fetch(base + '/q/' + id + '.pdf'); assert.equal(p2.headers.get('content-type'), 'application/pdf');
+  assert.equal((await jpost(base, '/api/quote-link', { pdf: Buffer.from('<script>alert(1)</script>'.repeat(20)).toString('base64') })).status, 400);
+  assert.equal((await jpost(base, '/api/quote-link', { pdf }, null, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await fetch(base + '/q/' + 'z'.repeat(22))).status, 404);
+  const robots = await (await fetch(base + '/robots.txt')).text(); assert.match(robots, /Disallow: \/q\//);
   server.close();
 });

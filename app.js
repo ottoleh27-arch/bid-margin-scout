@@ -2,6 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
+const crypto = require('crypto');
 const { createStore, SESSION_DAYS } = require('./accounts');
 
 const DEFAULT_ADDRESS = 'P.O. Box 19036, Anaheim, California 92817';
@@ -149,6 +150,60 @@ function createApp({ env, sendMail } = {}) {
   });
   app.use('/api/account', acct);
 
+  // ===== Quote links: a short web link to the quote, so a text works on every phone (iPhone and Android alike) =====
+  // A PDF attached to a text only survives iPhone-to-iPhone (iMessage); regular MMS to Android drops it. A link always works.
+  const QDIR = dataDir ? path.join(dataDir, 'quotes') : '';
+  const QDAYS = 180, QID = /^[A-Za-z0-9_-]{22}$/;
+  if (QDIR) fs.mkdirSync(QDIR, { recursive: true });
+  function cleanQuotes() {
+    if (!QDIR) return;
+    try { const old = Date.now() - QDAYS * 864e5; for (const f of fs.readdirSync(QDIR)) { const p = path.join(QDIR, f); if (fs.statSync(p).mtimeMs < old) fs.unlinkSync(p); } } catch (e) { /* best effort */ }
+  }
+  cleanQuotes(); const cleaner = setInterval(cleanQuotes, 6 * 3600e3); if (cleaner.unref) cleaner.unref();
+  const qrouter = express.Router();
+  qrouter.use(express.json({ limit: '2mb' }));
+  qrouter.post('/', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const o = req.get('origin');
+    if (o && o.replace(/^https?:\/\//, '') !== req.get('host')) return res.status(403).json({ error: 'Not allowed.' });
+    if (!QDIR) return res.status(503).json({ error: 'Quote links are not available right now.' });
+    if (limited('ql:' + ipOf(req), 60, 24 * 60)) return res.status(429).json({ error: 'Too many quotes sent today from this connection. Try again tomorrow.' });
+    const b = req.body || {};
+    let pdf;
+    try { pdf = Buffer.from(String(b.pdf || ''), 'base64'); } catch (e) { pdf = Buffer.alloc(0); }
+    if (pdf.length < 200 || pdf.length > 1500000 || pdf.slice(0, 5).toString('latin1') !== '%PDF-') return res.status(400).json({ error: 'That quote could not be saved.' });
+    const t = v => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+    const meta = { company: t(b.company), job: t(b.job), total: t(b.total), until: t(b.until), createdAt: Date.now() };
+    const id = crypto.randomBytes(16).toString('base64url');
+    fs.writeFileSync(path.join(QDIR, id + '.pdf'), pdf);
+    fs.writeFileSync(path.join(QDIR, id + '.json'), JSON.stringify(meta));
+    res.json({ url: baseFor(req) + '/q/' + id });
+  });
+  app.use('/api/quote-link', qrouter);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function quoteMeta(id) {
+    if (!QDIR || !QID.test(id)) return null;
+    try { return JSON.parse(fs.readFileSync(path.join(QDIR, id + '.json'), 'utf8')); } catch (e) { return null; }
+  }
+  app.get('/q/:id.pdf', (req, res) => {
+    const m = quoteMeta(req.params.id); if (!m) return res.status(404).type('text/plain').send('This quote link has expired or does not exist. Ask the business to send it again.');
+    res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename="Quote.pdf"');
+    res.sendFile(path.join(QDIR, req.params.id + '.pdf'));
+  });
+  app.get('/q/:id', (req, res) => {
+    const id = req.params.id, m = quoteMeta(id);
+    res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
+    if (!m) return res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote not found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Quote not found</h1><p>This quote link has expired or does not exist. Ask the business to send it again.</p></body>');
+    res.type('html').send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Quote' + (m.company ? ' from ' + esc(m.company) : '') + '</title>' +
+      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
+      '<p class="k">Quote from</p><h1>' + esc(m.company || 'Your contractor') + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
+      (m.total ? '<p class="k">Total</p><p class="total">' + esc(m.total) + '</p>' : '') + (m.until ? '<p class="until">Good until ' + esc(m.until) + '</p>' : '<p class="until"></p>') +
+      '<a class="btn" href="/q/' + id + '.pdf">Open the full quote</a></div>' +
+      '<p class="small">To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.</p></main></body></html>');
+  });
+
   const PUB = path.join(__dirname, 'public');
   const APP_DIR = path.join(__dirname, 'private');
 
@@ -180,7 +235,7 @@ function createApp({ env, sendMail } = {}) {
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(APP_DIR, 'app.html'));
   });
-  app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nDisallow: /q/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
 
   const LEGAL = [{ slug: 'terms', file: 'terms.html' }, { slug: 'privacy', file: 'privacy.html' }, { slug: 'cookies', file: 'cookies.html' }, { slug: 'delete-my-data', file: 'delete-my-data.html' }];
   const PAGES = ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator'];

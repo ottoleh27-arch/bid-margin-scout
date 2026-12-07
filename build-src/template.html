@@ -624,6 +624,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .bzsimple em{font-style:normal;color:var(--muted);font-weight:400}
 .hrow .hfig{white-space:nowrap}
 .danger-zone{margin-top:18px;max-width:640px}
+.qopen{display:inline-block;margin-top:6px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:underline}
 .drivebox .field{max-width:340px;margin-top:14px}
 .drivebox input{font-size:17px}
 .danger-zone summary{cursor:pointer;color:var(--muted);font-size:14px}
@@ -861,7 +862,7 @@ body[data-view="calc"] .setupdock{display:none !important}
     <button type="button" id="qPdf">Save as PDF</button>
     <span class="hint" id="qMsg" role="status"></span>
   </div>
-  <p class="hint" style="margin:10px 0 0">The quote goes as a PDF. Nothing is sent until you press send in your own messages or email.</p>
+  <p class="hint" style="margin:10px 0 0">Your customer gets a text or email with a link to the quote, which opens on any phone. Nothing is sent until you press send.</p>
 </dialog>
 <div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result" class="barbtn">See price</a></div>
 <nav class="bnav" id="bnav" aria-label="Main">
@@ -1763,7 +1764,8 @@ function quoteMessage(q,o){
   L.push('Total: '+usd(q.total));
   if(q.dep>0) L.push('To schedule the work: '+usd(q.depAmt)+' deposit ('+q.dep+'%). The balance of '+usd(round2(q.total-q.depAmt))+' is due on completion.');
   L.push('Valid until '+q.until+'.');
-  if(o.attached) L.push('','The full quote, with the scope of work and terms, is attached as a PDF.');
+  if(o.link) L.push('','See your full quote, with the scope of work and terms, here:',o.link);
+  else if(o.attached) L.push('','The full quote, with the scope of work and terms, is attached as a PDF.');
   L.push('','To accept, or if you have any questions, just reply to this message.','','Thank you,'+(co.name?'\n'+co.name:'')+(co.contact?'\n'+co.contact:''));
   return L.join('\n');
 }
@@ -1773,7 +1775,8 @@ function textMessage(q,o){
   const L=['Hi'+(c.name?' '+c.name:'')+', this is '+(co.name||'your contractor')+'.','','Quote: '+q.job,'Total: '+usd(q.total)];
   if(q.dep>0) L.push('Deposit to schedule: '+usd(q.depAmt)+' ('+q.dep+'%)');
   L.push('Valid until '+q.until,'');
-  L.push(o.attached?'Your full quote, with the scope of work and terms, is attached.':'Your full written quote, with the scope of work and terms, is on its way as a PDF.');
+  if(o.link) L.push('See your full quote here:',o.link,'');
+  else L.push(o.attached?'Your full quote, with the scope of work and terms, is attached.':'Your full written quote, with the scope of work and terms, is on its way as a PDF.');
   L.push('Reply to accept, or with any questions.');
   if(co.name||co.contact) L.push('',[co.name,co.contact].filter(Boolean).join('\n'));
   return L.join('\n');
@@ -1918,17 +1921,52 @@ $('qPdf').addEventListener('click',async function(){
   downloadFile(r.f); $('qMsg').textContent='Saved '+r.f.name+' to your device.';
 });
 $('qEmail').addEventListener('click',async function(){
-  const q=renderQuote(); if(!q) return; const to=q.customer.email;
+  const q0=renderQuote(); if(!q0) return; const to0=q0.customer.email;
+  // with a link, the email needs no attachment: one tap opens it ready to send
+  let link=''; const r0=await qMakePdf();
+  if(r0){ qBusy(true,'Getting your quote ready to email...'); try{ link=await quoteLink(r0.q,r0.f); }catch(e){ link=''; } qBusy(false); }
+  if(link){
+    const q1=r0.q, url='mailto:'+(to0.indexOf('@')>0?encodeURIComponent(to0):'')+'?subject='+encodeURIComponent('Quote: '+q1.job+(q1.company.name?' from '+q1.company.name:''))+'&body='+encodeURIComponent(quoteMessage(q1,{link:link}));
+    openExternal(url); markSent();
+    qOpenLink(url,'Email did not open? Tap here to email it');
+    return;
+  }
+  const q=q0, to=to0;
   openExternal('mailto:'+(to.indexOf('@')>0?encodeURIComponent(to):'')+'?subject='+encodeURIComponent('Quote: '+q.job+(q.company.name?' from '+q.company.name:''))+'&body='+encodeURIComponent(quoteMessage(q,{attached:true})));
   $('qMsg').textContent='Opening your email app. '+markSent();
   const r=await qMakePdf(); if(!r) return;
   downloadFile(r.f); $('qMsg').textContent='Your email draft is open and the PDF ('+r.f.name+') was saved to your device. Attach it, then press send.';
 });
 // Text it: the customer gets the quote itself (the PDF page, like the paper you see here) plus a short note.
+// A PDF attached to a text only reaches iPhones (iMessage); Android phones get regular MMS, which drops it.
+// So the text carries a short link to the quote instead, which opens on any phone.
+let qLink={key:'',url:''};
+function fileB64(f){ return new Promise(function(ok,no){ const r=new FileReader(); r.onload=function(){ ok(String(r.result).split(',')[1]||''); }; r.onerror=no; r.readAsDataURL(f); }); }
+async function quoteLink(q,f){
+  const key=qPdfKey(q); if(qLink.key===key&&qLink.url) return qLink.url;
+  const r=await fetch('/api/quote-link',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pdf:await fileB64(f),company:q.company.name||'',job:q.job||'',total:usd2.format(q.total),until:q.until||''})});
+  const d=await r.json().catch(function(){ return {}; });
+  if(!r.ok||!d.url) throw new Error(d.error||'no link');
+  qLink={key:key,url:d.url}; return d.url;
+}
+function smsUrl(phone,text){ return 'sms:'+String(phone||'').replace(/[^\d+]/g,'')+'?&body='+encodeURIComponent(text); }
+function qOpenLink(url,label){
+  $('qMsg').innerHTML=''; const a=document.createElement('a'); a.href=url; a.className='qopen'; a.textContent=label; $('qMsg').appendChild(a);
+}
 $('qText').addEventListener('click',async function(){
   const q0=renderQuote(); if(!q0) return;
   let q=q0, f=(qPdf.file&&qPdf.key===qPdfKey(q0))?qPdf.file:null;
   if(!f){ const r=await qMakePdf(); if(!r) return; q=r.q; f=r.f; }
+  let link=''; qBusy(true,'Getting your quote ready to text...');
+  try{ link=await quoteLink(q,f); }catch(e){ link=''; }
+  qBusy(false);
+  if(link){
+    const url=smsUrl(q.customer.phone,textMessage(q,{link:link}));
+    openExternal(url); markSent();
+    qOpenLink(url,'Messages did not open? Tap here to text it');
+    return;
+  }
   const note=textMessage(q,{attached:true});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
     try{ await navigator.share({files:[f],text:note}); $('qMsg').textContent='Sent. Your customer sees the full quote as a PDF page in the text. '+markSent(); return; }

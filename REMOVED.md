@@ -135,3 +135,10 @@ The version before this pass is git commit `d6771cc`.
 - Storage: small files on a Render disk (`DATA_DIR=/var/data`). Without the disk, accounts stay switched off in production rather than lose data on a redeploy.
 - Accounts are optional: anyone can still use the bid maker without one.
 - Privacy, Cookies, Terms and Delete-my-data pages and the home page FAQ were updated to match.
+
+## Changed (Dec 7, 2026, 3 pm): texts and emails send a link to the quote
+- Why: "Text it" attached the PDF to the text. iPhone to iPhone that goes over iMessage and works; to Samsung and other Android phones it falls back to MMS, which drops PDF files.
+- Now "Text it" opens Messages with the customer's number and a short note already filled in, including a link like bidmarginscout.com/q/…; the owner just presses send. The link opens a simple quote page (business name, job, total, good-until date) with an "Open the full quote" button for the PDF. Works on every phone.
+- "Email it" works the same way: the email opens ready to send with the link, so there is nothing to attach.
+- Quote links are kept on the server (Render disk) and deleted after 180 days. Only real PDFs are accepted, with a daily limit per connection. Privacy and Delete-my-data pages updated.
+- If the server cannot make a link (offline), the old way (share or save the PDF) is used as a backup.
