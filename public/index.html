@@ -605,7 +605,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   .moresheet .mlist button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;text-align:left;background:transparent;border:0;color:var(--ink);font-size:17px;font-weight:600;padding:8px 10px;border-radius:10px}
   .moresheet .mlist button:hover,.moresheet .mlist button:active{background:var(--field)}
   .moresheet .mlist svg{width:22px;height:22px;flex:none;color:var(--muted)}
-  input,select,textarea{font-size:16px}
+  input,select,textarea,.in{font-size:16px !important}
   .wrap button:not(.link):not(.sppill),dialog button:not(.link),.wrap summary.newbtn{min-height:44px}
   .wrap input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.wrap select,dialog input:not([type=checkbox]):not([type=radio]):not([type=range]),dialog select{min-height:44px}
   .wrap input[type=checkbox],.wrap input[type=radio],dialog input[type=checkbox],dialog input[type=radio]{width:22px;height:22px}
@@ -613,6 +613,14 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   select.stsel{font-size:16px;min-height:44px;padding:0 12px}
   .stable td.nm button.link{padding:8px 0;min-height:44px;text-align:left}
   .acts,.hbtns{gap:8px !important}
+  #quoteDlg .dlg-acts{position:sticky;bottom:-20px;z-index:4;margin:12px -20px -20px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--accent);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #quoteDlg .dlg-acts #qCopy,#quoteDlg .dlg-acts #qPrint{display:none}
+  #quoteDlg .dlg-acts button{padding-left:6px;padding-right:6px;font-size:14px}
+  #quoteDlg .dlg-acts #qSend{grid-column:1/-1}
+  #quoteDlg .dlg-acts #qSend{font-size:17px}
+  #quoteDlg>p.hint{display:none}
+  #quoteDlg .dlg-acts .hint{grid-column:1/-1;margin:0;min-height:0}
+  #quoteDlg .dlg-acts .hint:empty{display:none}
 }
 @media (max-width:720px){body:not([data-view="home"]):not([data-view="biz"]) .setupdock{display:none}}
 @media print{.bnav,.bar,.moresheet{display:none !important}}
@@ -748,7 +756,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   .l-navact{gap:12px}
   .l-navin{gap:12px}
 }
-@media (max-width:480px){ .l-signin{display:inline-flex;align-items:center;min-height:44px;font-size:15px} .l-xs{display:none} .l-nav .l-brand,.l-nav .l-logo,.l-navin>a:first-child{white-space:nowrap;font-size:15px} .l-navact{gap:6px} .l-navact .l-btn{padding:10px 12px;font-size:14px;min-height:44px} button.l-btn-ghost,.l-tryrow button{min-height:44px} .l-actions .l-btn{width:100%} .l-proof{grid-template-columns:1fr;gap:12px} .l-proof li{display:flex;gap:12px;align-items:baseline} .l-proof b{margin:0;min-width:72px} }
+@media (max-width:480px){ .l-signin{display:inline-flex;align-items:center;min-height:44px;font-size:15px} .l-xs{display:none} .l-nav .l-brand,.l-nav .l-logo,.l-navin>a:first-child{white-space:nowrap;font-size:15px} .l-navact{gap:6px} .l-navact .l-btn{padding:10px 12px;font-size:14px;min-height:44px} button.l-btn-ghost,.l-tryrow button{min-height:44px} .l-signin,.l-navact .l-btn{white-space:nowrap} .l-actions .l-btn{width:100%} .l-proof{grid-template-columns:1fr;gap:12px} .l-proof li{display:flex;gap:12px;align-items:baseline} .l-proof b{margin:0;min-width:72px} }
 
 .l-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .l-type{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -872,6 +880,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .l-foot a,.l-foot p a{color:var(--band-ink);text-decoration:underline;text-underline-offset:2px}
 
 .l-skip{position:absolute;left:-999px;top:8px;background:#EA580C;color:#0B1220;padding:8px 12px;border-radius:6px;font-weight:700;z-index:100;text-decoration:none}.l-skip:focus{left:8px}
+@media (max-width:400px){ .l-nav .l-brand{gap:8px;font-size:14px} .l-brand svg{width:20px;height:20px} .l-navact .l-btn{padding:10px 10px;font-size:13px} }
 .qc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;background:var(--surface,#fff);border:1px solid var(--line2,#cbd5e1);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 var(--line,#e2e8f0),0 24px 50px -30px rgba(15,23,42,.35);text-align:left}
 .qc *{box-sizing:border-box}
 .qc-in{padding:22px 24px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
