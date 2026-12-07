@@ -554,7 +554,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .hrow>button{flex:none}
 .hbtns{display:flex;gap:6px;flex:none}
 .hbtns button{padding:6px 10px}
-@media (max-width:1100px){.sbtn{grid-area:srch;width:auto;padding:9px 11px}.sbtn .sbl,.sbtn kbd{display:none}}
+@media (max-width:1100px){.sbtn{grid-area:srch;width:auto;padding:9px 11px}.sbtn kbd{display:none}.sbtn .sbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 </style>
 </head>
 <body data-view="home">
@@ -571,7 +571,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <button type="button" data-new="terms">Add legal terms</button>
     </div>
   </details>
-  <button type="button" class="sbtn" id="searchOpen" aria-label="Search bids, customers and invoices" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span class="sbl">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+  <button type="button" class="sbtn" id="searchOpen" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span class="sbl">Search<span class="sr"> bids, customers and invoices</span></span><kbd aria-hidden="true">Ctrl K</kbd></button>
   <nav class="snav" aria-label="Views">
     <span class="grp">Work</span>
     <button type="button" class="tab" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -646,7 +646,7 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       <section class="card" aria-labelledby="h1s">
         <div class="card-head"><span class="no">2</span><h2 id="h1s">Add the bid</h2></div>
         <div class="banner" id="exampleBanner"><span id="exampleText">A sample bid is loaded so you can see how this works.</span><button type="button" id="clearBtn">Start with my own bid</button></div>
-        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add a screenshot of the bid">
+        <div class="drop" id="drop" tabindex="0" role="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
           <strong>Drop a screenshot of the bid</strong>
           <span class="sub">or paste it with Ctrl+V, or tap to choose a picture</span>
