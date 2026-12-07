@@ -38,3 +38,5 @@
 @media (max-width:860px){.qc{grid-template-columns:minmax(0,1fr)}.qc-in,.qc-res{padding:18px 16px}}
 @media (max-width:420px){.qc-two{grid-template-columns:1fr 1fr;gap:10px}.qc-stamp{transform:none}}
 @media (prefers-reduced-motion:reduce){.qc-stamp{transform:none}}
+
+.qc-fine2 a{color:#e2e8f0;text-decoration:underline}
