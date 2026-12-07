@@ -32,7 +32,7 @@ table{border-collapse:collapse;width:100%;max-width:560px;font-size:16px;backgro
 .tw{overflow-x:auto}
 .ex{background:var(--surface);border:1px solid var(--line2);border-left:4px solid #ea580c;border-radius:10px;padding:16px 18px;max-width:70ch}.ex p{margin:0 0 8px}.ex p:last-child{margin:0}
 .faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin:0 0 8px;max-width:78ch}.faq summary{cursor:pointer;font-weight:650;padding:14px 0;line-height:1.35}.faq details[open] summary{padding-bottom:6px}.faq details p{margin:0 0 14px;color:var(--muted)}
-.cta{background:#0b1220;color:#f8fafc;border-radius:14px;padding:26px 24px;margin:44px 0 10px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cta h2{margin:0 0 4px;font-size:24px;color:#fff}.cta p{margin:0;color:#cbd5e1;max-width:52ch;font-size:16px}
+.cta{background:#0b1220;color:#f8fafc;border-radius:14px;padding:26px 24px;margin:44px 0 10px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cta h2{margin:0 0 4px;font-size:24px;color:#fff}.cta p{margin:0;color:#cbd5e1;max-width:52ch;font-size:16px}.cta .cf{margin-top:8px;font-size:14px}.cta .cf a{color:#e2e8f0}
 .rel{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.rel a{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:600;color:var(--ink)}.rel a:hover{border-color:#ea580c}
 .small{font-size:14px;color:var(--muted)}
 .skip{position:absolute;left:-999px;top:8px;background:#ea580c;color:#0b1220;padding:8px 12px;border-radius:6px;font-weight:700;z-index:30;text-decoration:none}.skip:focus{left:8px}
@@ -81,7 +81,7 @@ def related(current):
     return '<div class="rel">' + ''.join('<a href="%s">%s</a>' % (u, t) for u, t in TOOLS if u != current) + '<a href="/">The full tool: bid, quote and invoice</a></div>'
 
 def cta(h, p):
-    return '<section class="cta"><div><h2>%s</h2><p>%s</p></div><button type="button" class="btn btn-lg" data-buy>Start 7-day free trial</button></section>' % (h, p)
+    return '<section class="cta"><div><h2>%s</h2><p>%s</p><p class="cf">Cancel before the trial ends and you pay nothing. Renews monthly until you cancel. Charges are non-refundable. <a href="/terms">Terms</a> &middot; <a href="/refunds">Refund Policy</a></p></div><button type="button" class="btn btn-lg" data-buy>Start 7-day free trial</button></section>' % (h, p)
 
 def page(slug, title, desc, h1, lede, body, faq, widget_name, extra_css='', extra_js=''):
     url = SITE + '/' + slug

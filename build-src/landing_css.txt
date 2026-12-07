@@ -130,7 +130,7 @@
   .l-navact{gap:12px}
   .l-navin{gap:12px}
 }
-@media (max-width:480px){ .l-signin{display:none} .l-navact .l-btn{padding:9px 12px;font-size:14px} .l-actions .l-btn{width:100%} .l-proof{grid-template-columns:1fr;gap:12px} .l-proof li{display:flex;gap:12px;align-items:baseline} .l-proof b{margin:0;min-width:72px} }
+@media (max-width:480px){ .l-signin{display:inline-flex;align-items:center;min-height:44px;font-size:15px} .l-xs{display:none} .l-nav .l-brand,.l-nav .l-logo,.l-navin>a:first-child{white-space:nowrap;font-size:15px} .l-navact{gap:6px} .l-navact .l-btn{padding:10px 12px;font-size:14px;min-height:44px} button.l-btn-ghost,.l-tryrow button{min-height:44px} .l-actions .l-btn{width:100%} .l-proof{grid-template-columns:1fr;gap:12px} .l-proof li{display:flex;gap:12px;align-items:baseline} .l-proof b{margin:0;min-width:72px} }
 
 .l-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .l-type{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}

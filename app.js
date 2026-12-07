@@ -50,9 +50,60 @@ function cleanBase(v) {
   return '';
 }
 
+// What kind of device and browser asked for a sign-in link, in words a person recognises.
+function describeDevice(ua) {
+  ua = String(ua || '');
+  const os = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android device' : /Windows/.test(ua) ? 'Windows computer' : /CrOS/.test(ua) ? 'Chromebook' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux computer' : 'device';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  const kind = os === 'iPhone' || (os === 'Android device' && /Mobile/.test(ua)) ? 'phone' : (os === 'iPad' || os === 'Android device') ? 'tablet' : (os === 'device' ? 'device' : 'computer');
+  const text = (br || 'A browser') + ' on ' + (/^[aeiou]/i.test(os) ? 'an ' : 'a ') + os;
+  return { kind, text };
+}
+
+const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function signInShell(title, body) {
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + title + ' | Bid Margin Scout</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">' +
+    '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0b1220">' +
+    '<style>:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#cbd5e1}@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2e;--ink:#f8fafc;--muted:#cbd5e1;--line:#334155}}' +
+    '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}' +
+    'main{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 22px}' +
+    'h1{font-size:24px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}p b{color:var(--ink)}' +
+    '.who{background:rgba(234,88,12,.1);border-radius:10px;padding:12px 14px;margin:0 0 16px;color:var(--ink)}' +
+    'form{margin:0 0 10px}button{width:100%;min-height:54px;font:inherit;font-weight:700;border-radius:12px;border:2px solid #ea580c;cursor:pointer;padding:12px 16px}' +
+    '.yes{background:#ea580c;color:#0b1220}.alt{background:transparent;color:var(--ink);border-color:var(--line)}button:focus-visible,a:focus-visible{outline:3px solid #ea580c;outline-offset:2px}' +
+    '.small{font-size:15px}a{color:var(--ink)}</style></head><body><main>' + body + '</main></body></html>';
+}
+
+function signInConfirmPage(token, rec, now) {
+  const mins = Math.max(0, Math.round((now - rec.at) / 60000));
+  const when = mins < 1 ? 'just now' : mins === 1 ? '1 minute ago' : mins + ' minutes ago';
+  const who = rec.who || { kind: 'device', text: 'A browser' };
+  const target = who.kind === 'device' ? 'device' : who.kind;
+  const t = '<input type="hidden" name="token" value="' + escHtml(token) + '">';
+  return signInShell('Confirm sign-in',
+    '<h1>Sign in to Bid Margin Scout</h1>' +
+    '<p>A sign-in link was requested <b>' + when + '</b> from:</p>' +
+    '<p class="who"><b>' + escHtml(who.text) + '</b></p>' +
+    '<p>Was that you? <b>Only tap Yes if you just asked for a sign-in link on that device.</b></p>' +
+    '<form method="post" action="/api/login/approve">' + t + '<button class="yes" type="submit">Yes, sign in my ' + escHtml(target) + '</button></form>' +
+    '<p class="small">It will sign in by itself within a few seconds. Keep its page open, or open bidmarginscout.com there.</p>' +
+    '<form method="post" action="/api/login/here">' + t + '<button class="alt" type="submit">Sign in on this device instead</button></form>' +
+    '<p class="small">Not you, or not sure? Do not tap anything. Close this page. Nobody can sign in without your approval, and the link stops working after 15 minutes.</p>');
+}
+
+function signInDonePage(rec) {
+  const who = rec.who || { kind: 'device', text: 'A browser' };
+  return signInShell('Signing you in',
+    '<h1>Done</h1><p>Your <b>' + escHtml(who.kind) + '</b> is signing in now. This usually takes a few seconds.</p>' +
+    '<p class="small">You can close this page. If that device does not sign in, open <a href="/">bidmarginscout.com</a> on it and enter your email again.</p>');
+}
+
 // The text of the sign-in email. It says why the person got it and who sent it.
 function signInEmailBody(link, address) {
   return 'Hello,\n\nUse the link below to sign in to Bid Margin Scout. It is valid for 15 minutes.\n\n' + link +
+    '\n\nYou can open it on any device. If you asked for it on your computer and open it on your phone, tap "Yes" and your computer will sign in.' +
     '\n\nIf you did not request this email, you can safely ignore it. Nobody can sign in without this link.' +
     '\n\n--\nYou received this one-time message because someone asked for a sign-in link for this email address at bidmarginscout.com. We only send it when you ask for it, and we do not send marketing email from this address.' +
     '\nBid Margin Scout, ' + (address || DEFAULT_ADDRESS) + '\nPrivacy: https://bidmarginscout.com/privacy';
@@ -82,7 +133,9 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     if (cfg.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
     next();
   });
-  app.use(express.json({ limit: '7mb' }));
+  // Only the screenshot reader needs a big body. Everything else is tiny, so a stranger cannot make us parse megabytes.
+  app.use('/api/scan', express.json({ limit: '7mb' }));
+  app.use(express.json({ limit: '16kb' }));
 
   const activeCache = new Map();   // customerId -> { ok, t }
   const scanCounts = new Map();    // customerId:YYYY-MM -> count
@@ -118,7 +171,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     const parts = [COOKIE + '=' + encodeURIComponent(sign({ cid, exp, t: 's' }, cfg.secret)),
       'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=' + SESSION_DAYS * 86400];
     if (cfg.secure) parts.push('Secure');
-    res.setHeader('Set-Cookie', parts.join('; '));
+    res.append('Set-Cookie', parts.join('; '));
   }
 
   function session(req) { const p = verify(readCookie(req, COOKIE), cfg.secret); return p && p.t === 's' ? p : null; }
@@ -128,6 +181,13 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   function baseFor(req) {
     if (cfg.baseUrl && !PLACEHOLDER_HOST.test(cfg.baseUrl)) return cfg.baseUrl;
     return req.protocol + '://' + req.get('host');
+  }
+
+  // Behind Cloudflare the connecting address is Cloudflare's, so rate limits would be shared by everyone.
+  // Cloudflare puts the visitor's address in CF-Connecting-IP. If that header is missing or odd, use Express's own answer.
+  function clientIp(req) {
+    const h = String(req.get('cf-connecting-ip') || '').trim();
+    return /^[0-9a-fA-F:.]{3,45}$/.test(h) ? h : req.ip;
   }
 
   function needStripe(req, res, next) {
@@ -253,22 +313,74 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   }));
 
   // Sign-in by email link, for subscribers on a new device or after clearing cookies.
-  const restoreHits = new Map(); // ip -> [timestamps]
+  // The device that asks for the link waits (it holds a secret in a cookie and checks in every few
+  // seconds). The link can be opened on ANY device. Opening it somewhere else asks "was this you?",
+  // and a yes signs in the device that is waiting, not the one that tapped the link.
+  const PEND = 'bms_pend';
+  const LINK_MS = 15 * 60000;
+  const pending = new Map();      // request id -> { sec, status: 'pending'|'approved'|'used', cid, exp, at, who }
+  const restoreHits = new Map();  // ip -> [timestamps]
+  const mailHits = new Map();     // email -> [timestamps]  (so nobody can flood one person's inbox)
+  function setPend(res, rid, sec) {
+    res.append('Set-Cookie', PEND + '=' + rid + '.' + sec + '; Path=/api; HttpOnly; SameSite=Lax; Max-Age=' + LINK_MS / 1000 + (cfg.secure ? '; Secure' : ''));
+  }
+  function clearPend(res) {
+    res.append('Set-Cookie', PEND + '=; Path=/api; Max-Age=0; HttpOnly; SameSite=Lax' + (cfg.secure ? '; Secure' : ''));
+  }
+  function newPending(req) {
+    const now = Date.now();
+    for (const [k, v] of pending) if (v.exp < now) pending.delete(k);
+    prune(pending, 5000);
+    const rid = crypto.randomBytes(18).toString('base64url');
+    const sec = crypto.randomBytes(18).toString('base64url');
+    pending.set(rid, { sec, status: 'pending', cid: null, exp: now + LINK_MS, at: now, who: describeDevice(req.headers['user-agent']) });
+    return { rid, sec };
+  }
+  // The pending request that belongs to THIS browser, if any.
+  function pendMatch(req) {
+    const raw = readCookie(req, PEND);
+    const i = raw ? raw.indexOf('.') : -1;
+    if (i < 1) return null;
+    const rid = raw.slice(0, i), sec = raw.slice(i + 1);
+    const rec = pending.get(rid);
+    if (!rec || rec.exp < Date.now()) return null;
+    const a = Buffer.from(sec), b = Buffer.from(rec.sec);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    return { rid, rec };
+  }
+  function loginPayload(token) { const p = verify(String(token || ''), cfg.secret); return p && p.t === 'l' ? p : null; }
+  function page(res, html, status) {
+    res.status(status || 200).set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }).type('html').send(html);
+  }
+  const form = express.urlencoded({ extended: false, limit: '8kb' });
+
   app.post('/api/restore', needStripe, wrap(async (req, res) => {
     if (!cfg.mailOn) return res.status(503).json({ error: 'Email sign-in is not set up yet. Open the site on the device where you subscribed, or contact support.' });
     const reply = { ok: true, message: 'If that email has an active subscription, a sign-in link is on its way. It works for 15 minutes. If it does not arrive within a minute, check your spam folder.' };
     const raw = String((req.body && req.body.email) || '').trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw) || raw.length > 200) return res.json(reply);
     const now = Date.now();
-    const hits = (restoreHits.get(req.ip) || []).filter(t => now - t < 15 * 60000);
+    const hits = (restoreHits.get(clientIp(req)) || []).filter(t => now - t < 15 * 60000);
     if (hits.length >= 5) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
-    hits.push(now); prune(restoreHits, 5000); restoreHits.set(req.ip, hits);
-    for (const email of new Set([raw, raw.toLowerCase()])) {
+    hits.push(now); prune(restoreHits, 5000); restoreHits.set(clientIp(req), hits);
+    // Every valid-looking request gets a waiting slot, whether or not the email is a subscriber,
+    // so the answer never tells a stranger which emails are customers.
+    const wait = newPending(req);
+    setPend(res, wait.rid, wait.sec);
+    reply.pending = true;
+    // At most 4 emails per address per 15 minutes, counted the same for everyone, so a stranger cannot flood
+    // a customer's inbox from many computers. Over the limit the answer looks identical; no email is sent.
+    const lower = raw.toLowerCase();
+    const sent = (mailHits.get(lower) || []).filter(t => now - t < 15 * 60000);
+    sent.push(now); prune(mailHits, 5000); mailHits.set(lower, sent);
+    if (sent.length > 4) return res.json(reply);
+    for (const email of new Set([raw, lower])) {
       const found = await stripe.customers.list({ email, limit: 5 });
       for (const c of found.data) {
         if (await isActive(c.id)) {
-          const token = sign({ cid: c.id, exp: now + 15 * 60000, t: 'l' }, cfg.secret);
-          try { await sendMail(email, baseFor(req) + '/api/login?token=' + encodeURIComponent(token)); }
+          const token = sign({ cid: c.id, rid: wait.rid, exp: now + LINK_MS, t: 'l' }, cfg.secret);
+          // Not awaited: sending takes longer than not sending, and that difference would tell a stranger who is a customer.
+          try { Promise.resolve(sendMail(email, baseFor(req) + '/api/login?token=' + encodeURIComponent(token))).catch(e => console.error('sign-in email failed: ' + e.message)); }
           catch (e) { console.error('sign-in email failed: ' + e.message); }
           return res.json(reply);
         }
@@ -278,11 +390,53 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.json(reply);
   }));
 
+  // The link in the email.
   app.get('/api/login', needStripe, wrap(async (req, res) => {
-    const p = verify(String(req.query.token || ''), cfg.secret);
-    if (!p || p.t !== 'l' || !(await isActive(p.cid))) return res.redirect('/?claim=invalid');
+    const p = loginPayload(req.query.token);
+    if (!p || !(await isActive(p.cid))) return res.redirect('/?claim=invalid');
+    const rec = p.rid ? pending.get(p.rid) : null;
+    if (!rec || rec.exp < Date.now()) { setSession(res, p.cid); return res.redirect('/app'); }  // an older link, or the server restarted: sign in this device
+    if (rec.status !== 'pending') return res.redirect('/?claim=used');
+    const mine = pendMatch(req);
+    if (mine && mine.rid === p.rid) { rec.status = 'used'; clearPend(res); setSession(res, p.cid); return res.redirect('/app'); }  // same browser that asked
+    page(res, signInConfirmPage(req.query.token, rec, Date.now()));
+  }));
+
+  // "Yes, that was me": the device that asked will sign itself in within a few seconds.
+  app.post('/api/login/approve', form, needStripe, wrap(async (req, res) => {
+    const p = loginPayload(req.body && req.body.token);
+    if (!p || !(await isActive(p.cid))) return res.redirect(303, '/?claim=invalid');
+    const rec = p.rid ? pending.get(p.rid) : null;
+    if (!rec || rec.exp < Date.now()) { setSession(res, p.cid); return res.redirect(303, '/app'); }
+    if (rec.status !== 'pending') return res.redirect(303, '/?claim=used');
+    rec.status = 'approved'; rec.cid = p.cid;
+    page(res, signInDonePage(rec));
+  }));
+
+  // "Sign in on this device instead".
+  app.post('/api/login/here', form, needStripe, wrap(async (req, res) => {
+    const p = loginPayload(req.body && req.body.token);
+    if (!p || !(await isActive(p.cid))) return res.redirect(303, '/?claim=invalid');
+    const rec = p.rid ? pending.get(p.rid) : null;
+    if (rec && rec.exp >= Date.now()) {
+      if (rec.status !== 'pending') return res.redirect(303, '/?claim=used');
+      rec.status = 'used';
+    }
     setSession(res, p.cid);
-    res.redirect('/app');
+    res.redirect(303, '/app');
+  }));
+
+  // The waiting device checks in. Only the browser that holds the secret can finish the sign-in.
+  app.post('/api/login/poll', needStripe, wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const mine = pendMatch(req);
+    if (!mine) return res.json({ status: 'expired' });
+    const rec = mine.rec;
+    if (rec.status === 'pending') return res.json({ status: 'pending' });
+    const approved = rec.status === 'approved';
+    rec.status = 'used'; clearPend(res);          // kept (not deleted) until it expires, so the emailed link cannot be used a second time
+    if (approved && (await isActive(rec.cid))) { setSession(res, rec.cid); return res.json({ status: 'done', url: '/app' }); }
+    res.json({ status: 'expired' });
   }));
 
   // Pages. The tool itself is only served to active subscribers.
@@ -341,4 +495,4 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   return app;
 }
 
-module.exports = { createApp, sign, verify, cleanBase, signInEmailBody, DEFAULT_ADDRESS };
+module.exports = { createApp, sign, verify, cleanBase, signInEmailBody, DEFAULT_ADDRESS, describeDevice };

@@ -52,11 +52,39 @@ document.querySelectorAll('[data-buy]').forEach(function(b){
     if(r.ok&&r.data.url) window.location.href=r.data.url; else toast(r.data.error||'Checkout is not available right now.');
   });
 });
-$('restoreForm').addEventListener('submit',async function(e){
-  e.preventDefault(); $('restoreMsg').textContent='Sending…';
-  const r=await post('/api/restore',{email:$('restoreEmail').value});
-  $('restoreMsg').textContent=r.data.message||r.data.error||'Try again in a minute.';
-});
+// Sign-in by email link. This page waits while the link is opened on ANY device, then signs itself in.
+(function(){
+  const KEY='bms.signin.v1', msg=$('restoreMsg');
+  let timer=null, until=0;
+  function forget(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+  function stop(){ if(timer){ clearTimeout(timer); timer=null; } }
+  async function check(){
+    const r=await post('/api/login/poll');
+    return r.data.status||'expired';
+  }
+  async function tick(loud){
+    stop();
+    if(Date.now()>until){ forget(); if(loud) msg.textContent='That sign-in request has expired. Enter your email again to get a new link.'; return; }
+    let s='pending'; try{ s=await check(); }catch(e){}
+    if(s==='done'){ forget(); msg.textContent='Signed in. Opening your account…'; location.href='/app'; return; }
+    if(s==='expired'){ forget(); if(loud) msg.textContent='That sign-in request ended. Enter your email again to get a new link.'; return; }
+    timer=setTimeout(function(){ tick(true); },2500);
+  }
+  function wait(ms){ until=Date.now()+ms; try{ localStorage.setItem(KEY,String(until)); }catch(e){} tick(true); }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&timer){ tick(true); } });
+  $('restoreForm').addEventListener('submit',async function(e){
+    e.preventDefault(); msg.textContent='Sending…'; stop();
+    const r=await post('/api/restore',{email:$('restoreEmail').value});
+    msg.textContent=r.data.message||r.data.error||'Try again in a minute.';
+    if(r.ok&&r.data.pending){
+      msg.textContent+=' Open the link on any device, your phone or this computer. This page signs you in automatically.';
+      wait(15*60000);
+    }
+  });
+  // Came back to the page (or opened it in a new tab) after approving the link elsewhere.
+  let saved=0; try{ saved=Number(localStorage.getItem(KEY))||0; }catch(e){}
+  if(saved>Date.now()){ until=saved; tick(false); }
+})();
 (function(){
   const el=$('momentStamp');
   if('IntersectionObserver' in window&&el){

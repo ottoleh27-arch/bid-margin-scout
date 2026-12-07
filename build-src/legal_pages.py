@@ -78,7 +78,7 @@ TERMS = '''
 <li><strong>How to cancel.</strong> Open the app and select Manage billing. It opens Stripe&rsquo;s billing page, where you can cancel in a few clicks. You can also email us and we will cancel it for you. Cancelling takes effect at the end of the period you have already paid for, and you keep access until then. You will not be charged again.</li>
 <li><strong>Price changes.</strong> If we change the price, we will tell you at least 30 days before it applies to you, by email or on the site, and you can cancel before it takes effect.</li>
 <li><strong>Failed payments.</strong> If a payment fails, access may stop until it is fixed.</li>
-<li><strong>Refunds.</strong> See our <a href="/refunds">Refund Policy</a>.</li>
+<li><strong>Refunds.</strong> After a charge is made it is non-refundable, except for billing mistakes and the other cases in our <a href="/refunds">Refund Policy</a>. Cancel before the trial ends and you pay nothing.</li>
 </ul>
 
 <h2>Your data and your quotes</h2>
@@ -181,31 +181,41 @@ PRIVACY = '''
 
 # ------------------------------------------------------------------ Refunds
 REFUNDS = '''
-<p>We want billing to be simple and fair. Here is exactly how refunds work.</p>
+<p>This page says exactly when we refund a payment and when we do not. Please read it before you start your trial.</p>
 
 <div class="box">
-<p><strong>The short version.</strong> Cancel during the 7-day free trial and you are never charged. After you are charged, you have 7 days to ask for your money back. If we charged you by mistake, we will refund it.</p>
+<p><strong>The short version.</strong> Cancel before your 7-day free trial ends and you pay nothing. Once a monthly charge goes through, it is non-refundable, except for the billing mistakes and other cases listed below. Cancelling stops the next charge. It does not refund the one already made.</p>
 </div>
 
-<h2>Free trial</h2>
-<p>Your first 7 days are free. If you cancel before the trial ends, you pay nothing. Use the Manage billing button in the app, or email us.</p>
+<h2>The free trial is your time to decide</h2>
+<p>Your first 7 days are free, with full access. Checkout shows the price and the date your trial ends. If you cancel before that date, you are not charged at all. If you do not cancel, your card is charged $20 (taxes included) when the trial ends and every month after that until you cancel. Use the Manage billing button in the app, or email us.</p>
 
-<h2>7-day money-back window</h2>
-<p>If you are charged for the first time and the service is not right for you, email us within 7 days of that charge and we will refund it in full. We do not ask you to explain.</p>
+<h2>Payments are non-refundable</h2>
+<p>After a charge is made, we do not refund it. That includes a change of mind, forgetting to cancel, not using the service, unused days, partial months, and not using particular features. When you cancel, you keep access until the end of the period you already paid for, and you are not charged again.</p>
 
-<h2>Charged in error, or after you cancelled</h2>
-<p>If you were charged by mistake, charged twice, or charged after you cancelled, email us and we will refund the charge.</p>
+<h2>What we will refund</h2>
+<p>We will refund a charge, in full, in these cases:</p>
+<ul>
+<li><strong>A billing mistake on our side:</strong> you were charged twice for the same period, or charged the wrong amount.</li>
+<li><strong>Charged after you cancelled:</strong> you cancelled before the renewal date and were charged anyway. We check this against Stripe&rsquo;s records.</li>
+<li><strong>A charge you did not authorize:</strong> for example, someone used your card to start a subscription without your knowledge.</li>
+<li><strong>A price increase without notice:</strong> if we ever raise the price and charge the new price without telling you 30 days ahead, we will refund the difference.</li>
+<li><strong>We end the service:</strong> if we end or suspend the service for a reason other than your own misuse, we will refund the unused part of the period you paid for.</li>
+</ul>
+<p>In other cases we may, at our sole discretion, refund or credit all or part of a charge, for example if the service was unavailable for most of a billing period because of a problem on our side. Doing this once does not mean we will do it again.</p>
 
-<h2>Monthly renewals</h2>
-<p>After the first 7 days, you can cancel any time and you will not be charged again. We do not give partial-month refunds for a month that has already started, and you keep access until the end of the period you paid for.</p>
+<h2>How to ask</h2>
+<p>@@CONTACT@@ from the email address on your account. Tell us the date and amount of the charge and why you think it should be refunded. Please ask within 30 days of the charge, so we can check it against our payment records. We usually reply within 2 business days. Approved refunds go back to the card you paid with, through Stripe, and your bank may take 5 to 10 business days to show them. A refund includes any sales tax you paid on that charge.</p>
 
-<h2>If we end the service</h2>
-<p>If we end or suspend the service for a reason other than your own misuse, we will refund the unused part of the period you paid for.</p>
+<h2>Payments and Stripe</h2>
+<p>Payments are processed by Stripe. Stripe may also receive and handle refund or dispute requests that you send to it directly, and it may decide them under its own rules. We ask it to apply this policy.</p>
 
-<h2>How to ask for a refund</h2>
-<p>To ask, @@CONTACT@@ from the email address on your account, and tell us roughly when you were charged. We refund to the card you paid with through Stripe. Your bank may take 5 to 10 business days to show it. Please contact us before disputing a charge with your bank, because we can usually fix it faster.</p>
+<h2>Disputes with your bank</h2>
+<p>Please contact us before disputing a charge with your bank, because we can usually fix a real problem faster. If you dispute a charge that this policy treats as non-refundable, we will give your bank and Stripe our records, including your sign-up and the notice of these terms and this policy, and we may suspend access while the dispute is open.</p>
 
-<p>This policy does not limit any rights you have under the law where you live.</p>
+<h2>Your legal rights</h2>
+<p>Bid Margin Scout is sold for business use. This policy does not limit any right the law gives you that cannot be waived, wherever you live.</p>
+
 <p>See also the <a href="/terms">Terms of Service</a>.</p>
 '''
 
@@ -269,7 +279,7 @@ DELETE = '''
 PAGES = [
     ('terms', 'Terms of Service', 'The terms for using Bid Margin Scout: free trial, monthly subscription, automatic renewal, cancelling, and what the estimates are and are not.', 'Terms of Service', TERMS),
     ('privacy', 'Privacy Policy', 'What Bid Margin Scout collects, who sees it and how to control it. Your saved bids stay in your own browser.', 'Privacy Policy', PRIVACY),
-    ('refunds', 'Refund Policy', 'Cancel in the 7-day free trial and pay nothing. A 7-day money-back window after your first charge. How refunds work.', 'Refund Policy', REFUNDS),
+    ('refunds', 'Refund Policy', 'Cancel in the 7-day free trial and pay nothing. Monthly charges are non-refundable except for billing mistakes and the cases listed. How to ask.', 'Refund Policy', REFUNDS),
     ('cookies', 'Cookie Policy', 'Bid Margin Scout uses one sign-in cookie and no advertising or tracking cookies. What is stored in your browser.', 'Cookie Policy', COOKIES),
     ('delete-my-data', 'Delete My Data', 'How to delete your saved bids from your device and how to ask Bid Margin Scout to delete your account data.', 'Delete my data', DELETE),
 ]

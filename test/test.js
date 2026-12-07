@@ -112,13 +112,15 @@ test('email sign-in link: sent only to active subscribers, works once signed, on
   const msg = 'If that email has an active subscription';
   const nope = await (await post(base, '/api/restore', { email: 'stranger@example.com' })).json();
   assert.ok(nope.message.startsWith(msg)); assert.equal(mails.length, 0);
-  const yes = await (await post(base, '/api/restore', { email: 'sub@example.com' })).json();
+  const yesRes = await post(base, '/api/restore', { email: 'sub@example.com' });
+  const yes = await yesRes.json();
+  const pend = (yesRes.headers.get('set-cookie') || '').match(/bms_pend=[^;]+/)[0];
   assert.ok(yes.message.startsWith(msg)); assert.equal(mails.length, 1);
   assert.equal(mails[0].to, 'sub@example.com');
   const link = mails[0].link.replace(base.replace('127.0.0.1', 'localhost'), base).replace('http://localhost', base);
   const url = new URL(link); url.protocol = 'http:'; 
   const token = url.searchParams.get('token');
-  const ok = await fetch(base + '/api/login?token=' + encodeURIComponent(token), { redirect: 'manual' });
+  const ok = await fetch(base + '/api/login?token=' + encodeURIComponent(token), { redirect: 'manual', headers: { cookie: pend } });
   assert.equal(ok.headers.get('location'), '/app'); assert.match(ok.headers.get('set-cookie'), /bms_session/);
   // a login token is not a session cookie
   const asCookie = await post(base, '/api/scan', { image: PNG }, 'bms_session=' + encodeURIComponent(token));
@@ -135,6 +137,60 @@ test('sign-in requests are rate limited', async () => {
   let last;
   for (let i = 0; i < 7; i++) last = await post(base, '/api/restore', { email: 'sub@example.com' });
   assert.equal(last.status, 429); server.close();
+});
+
+const postFrom = (base, p, body, ip, extra) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip, ...(extra || {}) }, body: JSON.stringify(body || {}) });
+
+test('security: one address cannot be flooded with sign-in emails, and the answer never changes', async () => {
+  const { base, server, mails } = await boot('active');
+  const replies = [];
+  for (let i = 0; i < 6; i++) { const r = await postFrom(base, '/api/restore', { email: 'sub@example.com' }, '203.0.113.' + (10 + i)); assert.equal(r.status, 200, 'request ' + i); replies.push((await r.json()).message); }
+  assert.equal(mails.length, 4, 'only 4 emails go to one address in 15 minutes, even from 6 different computers');
+  assert.equal(new Set(replies).size, 1, 'the answer is identical whether or not an email was sent');
+  const stranger = await (await postFrom(base, '/api/restore', { email: 'nobody@example.com' }, '203.0.113.99')).json();
+  assert.equal(stranger.message, replies[0], 'strangers get the same words as customers');
+  server.close();
+});
+
+test('security: rate limits follow the visitor behind Cloudflare, not Cloudflare itself', async () => {
+  const { base, server } = await boot('active');
+  for (let i = 0; i < 8; i++) { const r = await postFrom(base, '/api/restore', { email: 'p' + i + '@example.com' }, '198.51.100.' + (i + 1)); assert.equal(r.status, 200, 'different visitors are not throttled together (' + i + ')'); }
+  let last; for (let i = 0; i < 7; i++) last = await postFrom(base, '/api/restore', { email: 'q' + i + '@example.com' }, '198.51.100.200');
+  assert.equal(last.status, 429, 'one visitor repeating is throttled');
+  const junk = await postFrom(base, '/api/restore', { email: 'z@example.com' }, 'not an address <script>');
+  assert.equal(junk.status, 200, 'a junk header is ignored, not trusted');
+  server.close();
+});
+
+test('security: a slow email provider cannot slow the answer (no timing tell for customers)', async () => {
+  const sendMail = () => new Promise(() => {});   // never finishes
+  const server = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail, env }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const t0 = Date.now();
+  const r = await postFrom(base, '/api/restore', { email: 'sub@example.com' }, '192.0.2.5');
+  assert.equal(r.status, 200); assert.ok(Date.now() - t0 < 2000, 'answered without waiting for the mail');
+  server.close();
+});
+
+test('security: big request bodies are refused everywhere except the screenshot reader', async () => {
+  const { base, server } = await boot('active');
+  const big = { email: 'a@b.co', junk: 'x'.repeat(40000) };
+  const r = await postFrom(base, '/api/restore', big, '192.0.2.7');
+  assert.equal(r.status, 413);
+  const ok = await post(base, '/api/scan', { image: PNG }, cookieFor('cus_1'));
+  assert.notEqual(ok.status, 413, 'the screenshot reader still accepts images');
+  server.close();
+});
+
+test('security: the "was this you" page warns people to only approve their own request', async () => {
+  const { base, server, mails } = await boot('active');
+  await postFrom(base, '/api/restore', { email: 'sub@example.com' }, '192.0.2.9', { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36' });
+  const page = await (await fetch(mails[0].link.replace(/^https?:\/\/[^/]+/, base))).text();
+  assert.ok(/Only tap Yes if you just asked for a sign-in link on that device/.test(page), 'warning is shown');
+  assert.ok(/Chrome on a Windows computer/.test(page), 'it names the asking device');
+  assert.ok(/Do not tap anything/.test(page), 'and what to do if it was not them');
+  server.close();
 });
 
 test('health reports setting status without exposing values', async () => {
@@ -512,6 +568,139 @@ test('free calculator pages are served with their own title, canonical link, sch
   srv.close();
 });
 
+// ---- sign-in from any device -------------------------------------------------------------
+async function askForLink(base, mails, email) {
+  const res = await post(base, '/api/restore', { email: email || 'sub@example.com' });
+  const body = await res.json();
+  const cookie = ((res.headers.get('set-cookie') || '').match(/bms_pend=[^;]+/) || [''])[0];
+  const link = mails.length ? new URL(mails[mails.length - 1].link) : null;
+  return { res, body, cookie, token: link && link.searchParams.get('token') };
+}
+const pollWith = (base, cookie) => post(base, '/api/login/poll', {}, cookie);
+const formPost = (base, p, token) => fetch(base + p, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(token) });
+
+test('sign-in on another device: the link opened on a phone signs in the computer that asked', async () => {
+  const { base, server, mails } = await boot('active');
+  const comp = await askForLink(base, mails);
+  assert.equal(comp.body.pending, true); assert.ok(comp.cookie.startsWith('bms_pend='), 'the asking device gets a waiting cookie');
+  assert.ok(/HttpOnly/i.test(comp.res.headers.get('set-cookie')), 'the waiting cookie cannot be read by scripts');
+  // while nobody has opened the link, the computer keeps waiting
+  assert.equal((await (await pollWith(base, comp.cookie)).json()).status, 'pending');
+  // the phone opens the link: no cookie from the computer, so it is asked to confirm, and is not signed in
+  const phone = await fetch(base + '/api/login?token=' + encodeURIComponent(comp.token), { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1' } });
+  assert.equal(phone.status, 200); assert.ok(!phone.headers.get('set-cookie'), 'the phone is not signed in by just opening the link');
+  const html = await phone.text();
+  assert.ok(/Was that you\?/.test(html) && /Yes, sign in my/.test(html) && /Sign in on this device instead/.test(html));
+  assert.equal(phone.headers.get('referrer-policy'), 'no-referrer'); assert.match(phone.headers.get('cache-control'), /no-store/);
+  assert.equal((await (await pollWith(base, comp.cookie)).json()).status, 'pending', 'still waiting until someone says yes');
+  // tapping yes
+  const yes = await formPost(base, '/api/login/approve', comp.token);
+  assert.equal(yes.status, 200); assert.ok(!yes.headers.get('set-cookie'), 'approving does not sign in the phone'); assert.match(await yes.text(), /signing in now/);
+  // the computer's next check signs it in
+  const done = await pollWith(base, comp.cookie); const d = await done.json();
+  assert.equal(d.status, 'done'); assert.equal(d.url, '/app'); assert.match(done.headers.get('set-cookie'), /bms_session=/);
+  // and works exactly once
+  assert.equal((await (await pollWith(base, comp.cookie)).json()).status, 'expired');
+  const again = await fetch(base + '/api/login?token=' + encodeURIComponent(comp.token), { redirect: 'manual' });
+  assert.match(again.headers.get('location'), /claim=used/);
+  server.close();
+});
+
+test('sign-in on the same browser still goes straight in, and the waiting slot is used up', async () => {
+  const { base, server, mails } = await boot('active');
+  const a = await askForLink(base, mails);
+  const r = await fetch(base + '/api/login?token=' + encodeURIComponent(a.token), { redirect: 'manual', headers: { cookie: a.cookie } });
+  assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/app'); assert.match(r.headers.get('set-cookie'), /bms_session=/);
+  assert.equal((await (await pollWith(base, a.cookie)).json()).status, 'expired');
+  server.close();
+});
+
+test('sign-in: "this device instead" signs in the phone and cancels the waiting computer', async () => {
+  const { base, server, mails } = await boot('active');
+  const a = await askForLink(base, mails);
+  const here = await formPost(base, '/api/login/here', a.token);
+  assert.equal(here.status, 303); assert.equal(here.headers.get('location'), '/app'); assert.match(here.headers.get('set-cookie'), /bms_session=/);
+  assert.equal((await (await pollWith(base, a.cookie)).json()).status, 'expired', 'the other device is not signed in too');
+  server.close();
+});
+
+test('sign-in: only the browser holding the secret can finish, a stranger or wrong secret cannot', async () => {
+  const { base, server, mails } = await boot('active');
+  const a = await askForLink(base, mails);
+  await formPost(base, '/api/login/approve', a.token);
+  const rid = a.cookie.split('=')[1].split('.')[0];
+  for (const c of ['', 'bms_pend=' + rid + '.wrongsecret', 'bms_pend=nonsense', 'bms_pend=' + rid]) {
+    const r = await pollWith(base, c); const d = await r.json();
+    assert.equal(d.status, 'expired', 'cookie "' + c + '"'); assert.ok(!r.headers.get('set-cookie'), 'no session for ' + c);
+  }
+  assert.equal((await (await pollWith(base, a.cookie)).json()).status, 'done', 'the real owner still can');
+  server.close();
+});
+
+test('sign-in: a stranger\'s email gets the same answer and a waiting slot that never completes', async () => {
+  const { base, server, mails } = await boot('active');
+  const nope = await askForLink(base, mails, 'stranger@example.com');
+  assert.equal(mails.length, 0); assert.equal(nope.body.pending, true); assert.ok(nope.cookie);
+  assert.equal((await (await pollWith(base, nope.cookie)).json()).status, 'pending');
+  server.close();
+});
+
+test('sign-in: older links and links after a server restart still sign in the device that opens them', async () => {
+  const { base, server } = await boot('active');
+  const old = sign({ cid: 'cus_1', exp: Date.now() + 1e6, t: 'l' }, env.SESSION_SECRET);
+  const r1 = await fetch(base + '/api/login?token=' + encodeURIComponent(old), { redirect: 'manual' });
+  assert.equal(r1.headers.get('location'), '/app'); assert.match(r1.headers.get('set-cookie'), /bms_session=/);
+  const lost = sign({ cid: 'cus_1', rid: 'not-in-memory', exp: Date.now() + 1e6, t: 'l' }, env.SESSION_SECRET);
+  const r2 = await fetch(base + '/api/login?token=' + encodeURIComponent(lost), { redirect: 'manual' });
+  assert.equal(r2.headers.get('location'), '/app');
+  const expired = sign({ cid: 'cus_1', rid: 'x', exp: Date.now() - 1, t: 'l' }, env.SESSION_SECRET);
+  assert.match((await fetch(base + '/api/login?token=' + encodeURIComponent(expired), { redirect: 'manual' })).headers.get('location'), /claim=invalid/);
+  assert.match((await formPost(base, '/api/login/approve', 'garbage')).headers.get('location'), /claim=invalid/);
+  server.close();
+});
+
+test('sign-in: the confirmation page names the device and escapes anything it shows', async () => {
+  const { base, server, mails } = await boot('active');
+  // the page describes the device that ASKED for the link (the one waiting), not the one that opened it
+  const a = await fetch(base + '/api/restore', { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0 Safari/537.36' }, body: JSON.stringify({ email: 'sub@example.com' }) });
+  const tok = new URL(mails[0].link).searchParams.get('token');
+  const r = await fetch(base + '/api/login?token=' + encodeURIComponent(tok), { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1' } });
+  const html = await r.text(); assert.ok(a.ok);
+  assert.ok(html.includes('Chrome on a Mac') && html.includes('Yes, sign in my computer') && /just now|1 minute ago/.test(html));
+  assert.ok(!/<script/i.test(html), 'no scripts on the approval page');
+  const { describeDevice } = require('../app');
+  assert.equal(describeDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1').text, 'Safari on an iPhone');
+  assert.equal(describeDevice('<script>alert(1)</script>').kind, 'device');
+  server.close();
+});
+
+test('the non-refundable rule is disclosed next to every free-trial button, before anyone enters a card', async () => {
+  const { base, server } = await boot('active');
+  const sub = await (await fetch(base + '/robots.txt')).text(); assert.ok(sub.length);
+  for (const p of ['/', '/construction-bid-calculator', '/government-bid-calculator', '/markup-vs-margin-calculator']) {
+    const t = await (await fetch(base + p)).text();
+    assert.ok(/non-refundable/i.test(t), p + ' says charges are non-refundable');
+    assert.ok(/Cancel (any time )?before the trial ends/i.test(t), p + ' says how to avoid the charge');
+    assert.ok(t.includes('href="/refunds"'), p + ' links the refund policy');
+  }
+  server.close();
+});
+
+test('PDF quote: the PDF maker is self-hosted (works under the strict script policy) and the app uses it', async () => {
+  const { base, server } = await boot('active');
+  const js = await fetch(base + '/vendor/jspdf-4.2.1.min.js');
+  assert.equal(js.status, 200); assert.match(js.headers.get('content-type'), /javascript/);
+  const body = await js.text(); assert.ok(body.length > 100000 && /jsPDF/.test(body), 'real library');
+  assert.ok(!/(^|[^\w.])eval\(|new Function\(/.test(body), 'needs no unsafe-eval');
+  const lic = await fetch(base + '/vendor/jspdf-LICENSE.txt'); assert.equal(lic.status, 200); assert.match(await lic.text(), /Permission is hereby granted/);
+  const csp = (await fetch(base + '/')).headers.get('content-security-policy') || '';
+  assert.ok(/script-src 'self'/.test(csp) && !/unsafe-eval/.test(csp) && !/https?:\/\/(?!127)/.test(csp.replace(/https:\/\/checkout\.stripe\.com/g, '')), 'csp keeps scripts on our own site: ' + csp);
+  const app = await (await fetch(base + '/app', { headers: { cookie: cookieFor('cus_1') } })).text();
+  for (const id of ['qSend', 'qPdf', 'qText', 'qEmail', 'moreDlg', 'bnav']) assert.ok(app.includes('id="' + id + '"'), id + ' is in the app');
+  assert.ok(app.includes('/vendor/jspdf-4.2.1.min.js') && !app.includes('id="qShare"'));
+  server.close();
+});
+
 test('checkout asks Stripe for a 7-day trial and sends nothing Stripe Managed Payments rejects (custom_text broke live checkout once)', async () => {
   const { base, server } = await boot();
   global.__lastCheckout = null;
@@ -548,7 +737,12 @@ test('legal pages: terms, privacy, refunds, cookies and data deletion are served
   }
   assert.ok(/renews automatically/.test(pages['/terms']) && /30 days/.test(pages['/terms']) && /Manage billing/.test(pages['/terms']) && /18/.test(pages['/terms']) && /California/.test(pages['/terms']));
   assert.ok(/Anthropic/.test(pages['/privacy']) && /Stripe/.test(pages['/privacy']) && /Resend/.test(pages['/privacy']) && /do not sell/.test(pages['/privacy']) && /under 18/.test(pages['/privacy']) && /30 days/.test(pages['/privacy']));
-  assert.ok(/7 days/.test(pages['/refunds']) && /7-day free trial/.test(pages['/refunds']) && /charged by mistake/.test(pages['/refunds']));
+  const rf = pages['/refunds'].replace(/&rsquo;/g, "'");
+  assert.ok(/7-day free trial/.test(rf) && /non-refundable/.test(rf), 'refund page: free trial, then non-refundable');
+  assert.ok(/charged twice/.test(rf) && /after you cancelled/.test(rf) && /did not authorize/.test(rf) && /30 days/.test(rf), 'refund page keeps the legally safe exceptions');
+  assert.ok(/right the law gives you that cannot be waived/.test(rf) && /Stripe/.test(rf), 'refund page keeps the "your legal rights" and Stripe lines');
+  assert.ok(!/money-back window/i.test(rf) && !/within 7 days of that charge/.test(rf), 'the old 7-day money-back window is gone');
+  assert.ok(/non-refundable/.test(pages['/terms']), 'terms summary says charges are non-refundable');
   assert.ok(/bms_session/.test(pages['/cookies']) && /35 days/.test(pages['/cookies']) && /no advertising|do not use advertising/.test(pages['/cookies']));
   assert.ok(/mailto:help@example\.com\?subject=Delete%20my%20data/.test(pages['/delete-my-data']) && /Delete everything on this device/.test(pages['/delete-my-data']));
   const sm = await get('/sitemap.xml');

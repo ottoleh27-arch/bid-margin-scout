@@ -40,3 +40,4 @@
 @media (prefers-reduced-motion:reduce){.qc-stamp{transform:none}}
 
 .qc-fine2 a{color:#e2e8f0;text-decoration:underline}
+@media (max-width:640px){.qc-link{min-height:44px;padding:0 4px}}
