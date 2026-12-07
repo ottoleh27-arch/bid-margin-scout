@@ -25,8 +25,22 @@ $('qEmail').addEventListener('click',async function(){
   const r=await qMakePdf(); if(!r) return;
   downloadFile(r.f); $('qMsg').textContent='Your email draft is open and the PDF ('+r.f.name+') was saved to your device. Attach it, then press send.';
 });
-$('qText').addEventListener('click',function(){
-  const q=renderQuote(); if(!q) return; const to=q.customer.phone.replace(/[^\d+]/g,'');
-  openExternal('sms:'+to+'?&body='+encodeURIComponent(textMessage(q)));
-  $('qMsg').textContent='Opening your messages with a short text. To attach the full PDF instead, use Send quote. '+markSent();
+// Text it: the customer gets the quote itself (the PDF page, like the paper you see here) plus a short note.
+$('qText').addEventListener('click',async function(){
+  const q0=renderQuote(); if(!q0) return;
+  let q=q0, f=(qPdf.file&&qPdf.key===qPdfKey(q0))?qPdf.file:null;
+  if(!f){ const r=await qMakePdf(); if(!r) return; q=r.q; f=r.f; }
+  const note=textMessage(q,{attached:true});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f],text:note}); $('qMsg').textContent='Sent. Your customer sees the full quote as a PDF page in the text. '+markSent(); return; }
+    catch(e){
+      if(e&&e.name==='AbortError'){ $('qMsg').textContent='Cancelled. Nothing was sent.'; return; }
+      if(e&&e.name==='NotAllowedError'){ $('qMsg').textContent='Your quote is ready. Tap Text it once more, then pick Messages and your customer.'; return; }
+    }
+  }
+  // This device cannot attach files from a web page (most computers): save the PDF and open Messages with the note.
+  downloadFile(f);
+  const to=q.customer.phone.replace(/[^\d+]/g,'');
+  openExternal('sms:'+to+'?&body='+encodeURIComponent(note));
+  $('qMsg').textContent='Saved '+f.name+'. Drag it into the text so your customer gets the full quote, then press send. '+markSent();
 });

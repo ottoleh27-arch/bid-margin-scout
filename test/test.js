@@ -775,3 +775,33 @@ test('sign-in email: the mail provider error is logged with its reason', async (
   assert.ok(/spam folder/.test(body.message));
   assert.ok(logged.some((l) => /403: domain is not verified/.test(l)));
 });
+
+// The "Text it" button sends the quote itself (the PDF page) with a short note, not a bare text.
+function appFn(src, name) {
+  const i = src.indexOf('function ' + name + '('); assert.ok(i >= 0, name + ' exists');
+  let d = 0; const j = src.indexOf('{', i);
+  for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } }
+  throw new Error('unbalanced ' + name);
+}
+test('Text it attaches the quote PDF and the note reads like a business text', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  const handler = src.slice(src.indexOf("$('qText').addEventListener"), src.indexOf("$('qText').addEventListener") + 1600);
+  assert.ok(/navigator\.share\(\{files:\[f\],text:note\}\)/.test(handler), 'shares the PDF file with the note');
+  assert.ok(/downloadFile\(f\)/.test(handler) && /sms:/.test(handler), 'computers without file sharing save the PDF and open Messages');
+  const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPhones = new Function(appFn(src, 'fmtPhones') + '; return fmtPhones;')();
+  const textMessage = new Function('usd2', appFn(src, 'textMessage') + '; return textMessage;')(usd2);
+  assert.equal(fmtPhones('7142723222'), '(714) 272-3222');
+  assert.equal(fmtPhones('+1 714 272 3222'), '(714) 272-3222');
+  assert.equal(fmtPhones('call 714.272.3222 or bids@canyon.com'), 'call (714) 272-3222 or bids@canyon.com');
+  assert.equal(fmtPhones('bids7142723222@canyon.com'), 'bids7142723222@canyon.com');
+  assert.equal(fmtPhones('Lic. 1048576'), 'Lic. 1048576');
+  const q = { company: { name: 'Canyon Concrete Cutting', contact: '(714) 272-3222' }, customer: { name: 'Maria' }, job: 'Federal building janitorial, 12 months',
+    total: 90523.12, dep: 25, depAmt: 22630.78, until: 'January 5, 2027' };
+  const t = textMessage(q, { attached: true });
+  assert.ok(t.startsWith('Hi Maria, this is Canyon Concrete Cutting.'));
+  assert.ok(t.includes('\nTotal: $90,523.12\n') && t.includes('Deposit to schedule: $22,630.78 (25%)') && t.includes('Valid until January 5, 2027'));
+  assert.ok(/attached\./.test(t) && !/I will send/.test(t));
+  assert.ok(t.endsWith('Canyon Concrete Cutting\n(714) 272-3222'));
+  assert.ok(src.includes('company:Object.assign({},biz.company,{contact:fmtPhones(biz.company.contact)})'), 'quotes show the phone formatted');
+});

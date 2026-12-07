@@ -167,7 +167,7 @@ function buildQuotePdf(J,q){
   P.need(30); P.text('This quote is valid until '+q.until+'.',{size:10.5,bold:true}); P.gap(10);
   // ---- signatures
   if(q.sign){
-    P.need(86); P.gap(30);
+    P.need(60); P.gap(26);   // keep the signature lines on the last page of the quote instead of alone on a new page
     const w=(CW-40)/2;
     doc.setDrawColor(P.INK); doc.setLineWidth(0.8); doc.line(M,P.y,M+w,P.y); doc.line(M+w+40,P.y,M+CW,P.y);
     P.font(8.5,false,P.MUTE); doc.text('Customer signature and date',M,P.y+12); doc.text('Contractor signature and date',M+w+40,P.y+12);
@@ -195,13 +195,20 @@ function quoteMessage(q,o){
   L.push('','To accept, or if you have any questions, just reply to this message.','','Thank you,'+(co.name?'\n'+co.name:'')+(co.contact?'\n'+co.contact:''));
   return L.join('\n');
 }
-function textMessage(q){   // for a plain text message: shorter, one block
-  const co=q.company, c=q.customer, usd=usd2.format.bind(usd2);
-  let t='Hi'+(c.name?' '+c.name:'')+', this is '+(co.name||'your contractor')+'. Your quote for '+q.job+' is '+usd(q.total)+'.';
-  if(q.dep>0) t+=' A '+usd(q.depAmt)+' deposit ('+q.dep+'%) schedules the work.';
-  t+=' Valid until '+q.until+'. I will send the full written quote (PDF) so you have the scope and terms. Reply here with any questions, or to accept.';
-  if(co.contact) t+=' '+co.contact;
-  return t;
+// Short note that rides along with the quote PDF in a text thread (the PDF is the paper the customer sees).
+function textMessage(q,o){
+  o=o||{}; const co=q.company, c=q.customer, usd=usd2.format.bind(usd2);
+  const L=['Hi'+(c.name?' '+c.name:'')+', this is '+(co.name||'your contractor')+'.','','Quote: '+q.job,'Total: '+usd(q.total)];
+  if(q.dep>0) L.push('Deposit to schedule: '+usd(q.depAmt)+' ('+q.dep+'%)');
+  L.push('Valid until '+q.until,'');
+  L.push(o.attached?'Your full quote, with the scope of work and terms, is attached.':'Your full written quote, with the scope of work and terms, is on its way as a PDF.');
+  L.push('Reply to accept, or with any questions.');
+  if(co.name||co.contact) L.push('',[co.name,co.contact].filter(Boolean).join('\n'));
+  return L.join('\n');
+}
+// Show phone numbers the way people write them: 7142723222 -> (714) 272-3222.
+function fmtPhones(s){
+  return String(s==null?'':s).replace(/(^|[^\w])(?:\+?1[\s.-]?)?\(?(\d{3})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})(?![\w@])/g,'$1($2) $3-$4');
 }
 const qPdf={key:'',file:null,pending:null,timer:null};
 function qPdfKey(q){ try{ return JSON.stringify(q); }catch(e){ return String(Date.now()); } }
