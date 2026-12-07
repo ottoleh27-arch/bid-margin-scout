@@ -69,7 +69,7 @@ function computeSupplies(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const q=num(r.qty), c=num(r.cost);
+    const c=num(r.cost), q=(num(r.qty)===null&&c!==null)?1:num(r.qty);
     if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const sugg=round2(upOf(c,p));
     const b=num(r.bid), price=b!==null?b:sugg;
@@ -94,7 +94,7 @@ function computeLabor(rows,p){
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
+    const hr=num(r.hrs), w=num(r.wage), n=(num(r.people)===null&&(hr!==null||w!==null))?1:num(r.people);
     if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
@@ -130,7 +130,7 @@ function computeConstruction(rows,p){
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const q=num(r.qty), c=num(r.cost);
+    const c=num(r.cost), q=(num(r.qty)===null&&c!==null)?1:num(r.qty);
     if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
     by[cat]+=q*c; priced++;
@@ -166,7 +166,7 @@ function computeFreight(rows,p){
   let rev=0,fuel=0,driver=0,maint=0,extra=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const t=num(r.trips), mi=num(r.miles);
+    const mi=num(r.miles), t=(num(r.trips)===null&&mi!==null)?1:num(r.trips);
     if(t===null||mi===null||!(t>0)||!(mi>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const all=mi*(1+dead), ex=num(r.extra)||0;
     const costTrip=all*(fuelPpm+drv+mnt)+ex;

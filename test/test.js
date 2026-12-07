@@ -355,3 +355,18 @@ test('drive time is added to the price exactly as typed, and not for freight', (
   const F = C.computeBid('freight', [{ desc: 'r', trips: 1, miles: 10 }], { ...p, fuel: 4, mpg: 6.5, driver: 0.65, maint: 0.2, dead: 10 });
   assert.equal(F.drive, 0);
 });
+
+test('a cost typed with no quantity is counted once', () => {
+  const C = loadCore();
+  const p = { margin: 0, pm: 'markup', allIn: true, fixed: 0, contPct: 0, ohPct: 0, burden: 0 };
+  assert.equal(C.computeBid('supplies', [{ desc: 'a', qty: null, cost: 250 }], p).rev, 250);
+  assert.equal(C.computeBid('construction', [{ desc: 'a', cat: 'Materials', qty: null, cost: 250 }], p).rev, 250);
+  assert.equal(C.computeBid('supplies', [{ desc: 'a', qty: null, cost: null }], p).priced, false);
+});
+
+test('the Bid maker starts blank and has Clear all and See an example', () => {
+  const html = read('private/app.html');
+  assert.ok(/id="newBtn"[^>]*>Clear all</.test(html) && /id="exampleBtn"[^>]*>See an example</.test(html));
+  assert.ok(!/id="margin"[^>]*value="/.test(html), 'no profit percent pre-filled');
+  assert.ok(html.includes("p[f.id]=f.h?(v===''?(f.opt?null:''):v):'';"), 'visible settings start blank');
+});

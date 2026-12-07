@@ -671,7 +671,8 @@ body[data-view="calc"] .setupdock{display:none !important}
     </div>
     <div class="toolrow">
       <button id="saveBtn" type="button" class="primary">Save bid</button>
-      <button id="newBtn" type="button" class="ghost">New bid</button>
+      <button id="newBtn" type="button" class="ghost">Clear all</button>
+      <button id="exampleBtn" type="button" class="ghost">See an example</button>
     </div>
     <div class="status" id="saveStatus" role="status" style="flex-basis:100%">Not saved yet</div>
   </div>
@@ -702,8 +703,8 @@ body[data-view="calc"] .setupdock{display:none !important}
       <section class="card" aria-labelledby="h2s">
         <div class="card-head"><span class="no">3</span><h2 id="h2s">Add your profit</h2></div>
         <div class="field"><label for="margin" id="marginLabel">How much to add on top of your cost</label>
-          <div class="rangewrap"><input type="number" id="margin" min="0" max="300" step="1" value="20" inputmode="decimal"><span>%</span></div>
-          <small>Most businesses add 15% to 30%.</small>
+          <div class="rangewrap"><input type="number" id="margin" min="0" max="300" step="1" placeholder="e.g. 20" inputmode="decimal"><span>%</span></div>
+          <small>Most businesses add 15% to 30%. Leave it blank and your price is just your cost.</small>
         </div>
         <div hidden><select id="pm"><option value="markup">markup</option><option value="margin">margin</option></select><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-hidden="true" tabindex="-1"></div>
       </section>
@@ -902,7 +903,7 @@ function computeSupplies(rows,p){
   const m=clamp(gv(p,'margin',15),0,90)/100;
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const q=num(r.qty), c=num(r.cost);
+    const c=num(r.cost), q=(num(r.qty)===null&&c!==null)?1:num(r.qty);
     if(c===null||c<0||q===null||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const sugg=round2(upOf(c,p));
     const b=num(r.bid), price=b!==null?b:sugg;
@@ -927,7 +928,7 @@ function computeLabor(rows,p){
   let hours=0,wages=0,fringe=0,hwTot=0,ohTot=0,laborRev=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const n=num(r.people), hr=num(r.hrs), w=num(r.wage);
+    const hr=num(r.hrs), w=num(r.wage), n=(num(r.people)===null&&(hr!==null||w!==null))?1:num(r.people);
     if(n===null||hr===null||w===null||w<0||!(n*hr>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const h=n*hr, wd=h*w, f=wd*fr, hwc=h*hw, o=(wd+f+hwc)*oh;
     const perHr=(w*(1+fr)+hw)*(1+oh);
@@ -963,7 +964,7 @@ function computeConstruction(rows,p){
   let priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const q=num(r.qty), c=num(r.cost);
+    const c=num(r.cost), q=(num(r.qty)===null&&c!==null)?1:num(r.qty);
     if(q===null||c===null||c<0||!(q>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const cat=by[r.cat]!==undefined?r.cat:'Other';
     by[cat]+=q*c; priced++;
@@ -999,7 +1000,7 @@ function computeFreight(rows,p){
   let rev=0,fuel=0,driver=0,maint=0,extra=0,priced=0,missing=0; const lines=[];
   for(const r of rows){
     if(r.off){ lines.push({ok:false,sugg:null,off:true}); continue; }
-    const t=num(r.trips), mi=num(r.miles);
+    const mi=num(r.miles), t=(num(r.trips)===null&&mi!==null)?1:num(r.trips);
     if(t===null||mi===null||!(t>0)||!(mi>0)){ missing++; lines.push({ok:false,sugg:null}); continue; }
     const all=mi*(1+dead), ex=num(r.extra)||0;
     const costTrip=all*(fuelPpm+drv+mnt)+ex;
@@ -1091,8 +1092,8 @@ const MODELS={
     label:'Supplies & printing', sub:'Office and medical supplies, furniture, equipment, printing',
     hint:'You buy items and resell them. Type each item and what one of them costs you.',
     tableHint:'One line per item. Cost each is what you pay for one.',
-    totalLabel:'Profit', focus:'cost', blank:function(){ return {desc:'',qty:1,unit:'EA',cost:null,bid:null}; },
-    cols:[{k:'desc',l:'Item',t:'text',cls:'item'},{k:'qty',l:'How many',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
+    totalLabel:'Profit', focus:'cost', blank:function(){ return {desc:'',qty:null,unit:'EA',cost:null,bid:null}; },
+    cols:[{k:'desc',l:'Item',t:'text',cls:'item'},{k:'qty',l:'How many',t:'num',cls:'qty',ph:'1'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
           {k:'cost',l:'Cost each',lab:'Cost each',t:'num',cls:'money',ph:'0.00'},{k:'bid',l:'Your price',lab:'Your price / unit',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,qty:f.qty,unit:f.unit,cost:null,bid:null}; },
@@ -1103,8 +1104,8 @@ const MODELS={
     label:'Labor & services', sub:'Cleaning, staffing, IT, engineering, consulting, training',
     hint:'You sell your workers’ time. Type each kind of worker, how many, their hours and their pay.',
     tableHint:'One line per kind of worker. Hours is for one person for the whole job.',
-    whole:true,totalLabel:'Price', focus:'wage', blank:function(){ return {title:'',people:1,hrs:null,wage:null,rate:null}; },
-    cols:[{k:'title',l:'Worker',lab:'Kind of worker',t:'text',cls:'item'},{k:'people',l:'How many',t:'num',cls:'qty'},{k:'hrs',l:'Hours',lab:'Hours per person',t:'num',cls:'qty'},
+    whole:true,totalLabel:'Price', focus:'wage', blank:function(){ return {title:'',people:null,hrs:null,wage:null,rate:null}; },
+    cols:[{k:'title',l:'Worker',lab:'Kind of worker',t:'text',cls:'item'},{k:'people',l:'How many',t:'num',cls:'qty',ph:'1'},{k:'hrs',l:'Hours',lab:'Hours per person',t:'num',cls:'qty'},
           {k:'wage',l:'Pay per hour',lab:'Pay per hour',t:'num',cls:'money',ph:'0.00'},{k:'rate',l:'Bill rate $/hr',lab:'Your bill rate per hour',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.rev; },
     scan:function(f){ return {title:f.desc+(f.qty?' ('+f.qty+' '+f.unit+')':''),people:1,hrs:/^HRS?$/.test(f.unit)?f.qty:null,wage:null,rate:null}; },
@@ -1115,8 +1116,8 @@ const MODELS={
     label:'Construction & trades', sub:'Renovation, electrical, mechanical, elevators, landscaping',
     hint:'Building or trade work. Type every cost: materials, labor, equipment.',
     tableHint:'One line per cost. Pick what kind of cost it is.',
-    whole:true,totalLabel:'Cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null,sec:''}; },
-    cols:[{k:'desc',l:'What it is',t:'text',cls:'item'},{k:'cat',l:'Kind',t:'cat',cls:'cat'},{k:'qty',l:'How many',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
+    whole:true,totalLabel:'Cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:null,unit:'LS',cost:null,sec:''}; },
+    cols:[{k:'desc',l:'What it is',t:'text',cls:'item'},{k:'cat',l:'Kind',t:'cat',cls:'cat'},{k:'qty',l:'How many',t:'num',cls:'qty',ph:'1'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
           {k:'cost',l:'Cost each',lab:'Cost each',t:'num',cls:'money',ph:'0.00'},{k:'sec',l:'Section',lab:'Section (optional, such as Kitchen or Phase 1)',t:'text',cls:'sec',ph:'optional',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,cat:'Other',qty:f.qty,unit:f.unit,cost:null,sec:''}; },
@@ -1127,8 +1128,8 @@ const MODELS={
     label:'Freight & logistics', sub:'Delivery, hauling, moving, courier, supply chain',
     hint:'You haul or deliver. Type each trip and how many miles it is.',
     tableHint:'One line per route. Miles is one way.',
-    totalLabel:'Profit', focus:'miles', blank:function(){ return {desc:'',trips:1,miles:null,extra:null,price:null}; },
-    cols:[{k:'desc',l:'Route',t:'text',cls:'item'},{k:'trips',l:'Trips',t:'num',cls:'qty'},{k:'miles',l:'Miles',lab:'Miles per trip',t:'num',cls:'qty'},
+    totalLabel:'Profit', focus:'miles', blank:function(){ return {desc:'',trips:null,miles:null,extra:null,price:null}; },
+    cols:[{k:'desc',l:'Route',t:'text',cls:'item'},{k:'trips',l:'Trips',t:'num',cls:'qty',ph:'1'},{k:'miles',l:'Miles',lab:'Miles per trip',t:'num',cls:'qty'},
           {k:'extra',l:'Tolls',lab:'Tolls per trip',t:'num',cls:'money',ph:'0.00'},{k:'price',l:'Price / trip',lab:'Your price per trip',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,trips:f.qty,miles:null,extra:null,price:null}; },
@@ -1196,28 +1197,29 @@ function applyFieldLabels(){
     box.hidden=!on; if(!on) return;
     box.querySelector('label').textContent=pick(f.l,model);
     const s=pick(f.s,model); const sm=box.querySelector('small'); sm.textContent=s; sm.hidden=!s;
+    const d=defOf(f,model); inputs[f.id].placeholder=(d!==''&&Number(d)!==0)?'e.g. '+d:'0';
   });
 }
 function defaultsFor(m){
-  const p={margin:20,pm:'markup',allIn:true,buyer:'private',setAside:false};
-  FIELDS.forEach(function(f){ const v=defOf(f,m); p[f.id]=(v===''?(f.opt?null:''):v); });
+  const p={margin:'',pm:'markup',allIn:true,buyer:'private',setAside:false};
+  FIELDS.forEach(function(f){ const v=defOf(f,m); p[f.id]=f.h?(v===''?(f.opt?null:''):v):''; });
   return p;
 }
 function params(){
   const mv=num($('margin').value);
-  const p={margin:clamp(mv===null?20:mv,0,300),pm:'markup',allIn:true,buyer:'private',setAside:false};
+  const p={margin:clamp(mv===null?0:mv,0,300),pm:'markup',allIn:true,buyer:'private',setAside:false};
   FIELDS.forEach(function(f){
     if(f.h){ const v=defOf(f,model); p[f.id]=f.kind==='sel'?v:(v===''?null:num(v)); return; }
-    const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:num(el.value);
+    const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:(num(el.value)||0);   // blank counts as 0
   });
   return p;
 }
 function syncPm(){ $('pm').value='markup'; $('margin').max=300; }
 function setParams(p){
-  let m=num(p.margin); if(m===null) m=20;
+  let m=num(p.margin);
   // older bids stored a margin (profit as % of price); show it as the same price added on top of cost
-  if(p.pm!=='markup') m=m>=99?300:Math.round(m/(100-m)*1000)/10;
-  $('margin').value=m; $('pm').value='markup';
+  if(m!==null&&p.pm!=='markup') m=m>=99?300:Math.round(m/(100-m)*1000)/10;
+  $('margin').value=m===null?'':m; $('pm').value='markup';
   FIELDS.forEach(function(f){ const v=p[f.id]; inputs[f.id].value=(v===null||v===undefined)?'':v; });
 }
 
@@ -1618,7 +1620,33 @@ $('savedRows').addEventListener('click',function(e){
 });
 
 $('saveBtn').addEventListener('click',function(){ saveCurrent(); });
-$('newBtn').addEventListener('click',newBid);
+$('newBtn').addEventListener('click',function(){
+  const typed=dirty||cur.id||$('bidName').value.trim()||R().some(function(r){ return Object.keys(r).some(function(k){ return k!=='unit'&&k!=='cat'&&k!=='off'&&r[k]!==null&&r[k]!==''; }); });
+  if(typed&&!confirm(cur.id?'Clear everything and start a blank bid? Your saved bid stays in Bids.':'Clear everything you typed and start over?')) return;
+  resetBid(); $('copyMsg').textContent=''; window.scrollTo({top:0,behavior:'smooth'}); $('bidName').focus();
+});
+// A filled-in example for the kind of work picked, so people can see how each box is used.
+const EXAMPLES={
+  supplies:{name:'Example: Office supplies for Smith Dental',rows:[{desc:'Copy paper, case of 10 reams',qty:10,cost:42},{desc:'Toner cartridge',qty:4,cost:68},{desc:'Pens, box of 12',qty:12,cost:6.5}],p:{margin:20,ship:3,drive:40},
+    q:{cust:'Maria Lopez',phone:'(714) 555-0123',addr:'123 Main St, Anaheim, CA',scope:'Deliver and unload all items to the front office.'}},
+  labor:{name:'Example: Office cleaning, one month',rows:[{title:'Janitor',people:2,hrs:80,wage:20},{title:'Supervisor',people:1,hrs:20,wage:28}],p:{margin:20,fringe:22,oh:12,odc:150,drive:60},
+    q:{cust:'Maria Lopez',phone:'(714) 555-0123',addr:'123 Main St, Anaheim, CA',scope:'Nightly cleaning of offices, restrooms and break room, Monday to Friday.'}},
+  construction:{name:'Example: Kitchen floor tile',rows:[{desc:'Floor tile (square feet)',cat:'Materials',qty:300,cost:4},{desc:'Installer (hours)',cat:'Labor',qty:24,cost:45},{desc:'Tile saw rental',cat:'Equipment',qty:1,cost:150}],p:{margin:20,burden:20,contPct:5,ohPct:10,fixed:75,drive:100},
+    q:{cust:'Maria Lopez',phone:'(714) 555-0123',addr:'123 Main St, Anaheim, CA',scope:'Remove old flooring, prepare the floor, install new tile and grout, clean up.'}},
+  freight:{name:'Example: Lumber deliveries to a job site',rows:[{desc:'Lumber yard to job site',trips:6,miles:40,extra:8}],p:{margin:20,fuel:4.75,mpg:7,driver:0.7,maint:0.2,dead:50},
+    q:{cust:'Maria Lopez',phone:'(714) 555-0123',addr:'123 Main St, Anaheim, CA',scope:'Six loads of lumber, picked up and delivered as scheduled.'}}
+};
+$('exampleBtn').addEventListener('click',function(){
+  if((dirty||cur.id)&&!confirm('Replace what is on the screen with an example? Anything you have not saved will be lost.')) return;
+  const ex=EXAMPLES[model], M=MODELS[model];
+  lines[model]=ex.rows.map(function(r){ return Object.assign(M.blank(),r); });
+  setParams(Object.assign(defaultsFor(model),ex.p));
+  $('bidName').value=ex.name; qSet(ex.q);
+  cur={id:null,createdAt:null}; dirty=false; savedAt=null;
+  renderTable(); update(); refreshStatus();
+  $('copyMsg').textContent='This is an example. Press Clear all to start your own.';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
 $('bidName').addEventListener('input',touch);
 window.addEventListener('beforeunload',function(e){ if(dirty){ e.preventDefault(); e.returnValue=''; } });
 document.addEventListener('keydown',function(e){

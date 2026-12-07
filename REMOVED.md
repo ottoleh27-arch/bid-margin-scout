@@ -120,3 +120,9 @@ The version before this pass is git commit `d6771cc`.
 ## Added (Dec 7, 2026, later): Drive time
 - One box under the costs in step 2 of the Bid maker: **Drive time ($)**, for supplies, labor and construction (freight already counts fuel per trip). Whatever the owner types is added to the price exactly as typed (no percent on top) and shows as its own "Drive time" line on the customer's quote.
 - Quote options now start **off**: "Show a price on each line" (the quote shows only the total unless ticked) and "Add signature lines".
+
+## Changed (Dec 7, 2026, 2 pm): nothing pre-filled
+- A new bid starts **blank**: no profit percent, no shipping, payroll, overhead, contingency, fuel or other numbers typed in for you. The usual number shows only as a grey hint ("e.g. 20"). A blank box counts as 0.
+- "How many" starts blank too; a cost typed with no quantity counts once.
+- The Bid maker's "New bid" button is now **Clear all**: it empties everything on the screen (job, costs, percent, drive time, customer) and starts over. A saved bid stays in Bids.
+- New **See an example** button at the top: fills in a sample job for the kind of work picked, so people can see how each box is used.
