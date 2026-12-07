@@ -114,7 +114,8 @@ def page(slug, title, desc, h1, lede, body, faq, widget_name, extra_css='', extr
 <meta property="og:url" content="%(url)s">
 <meta property="og:image" content="%(site)s/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%%3E%%3Crect width='24' height='24' rx='5' fill='%%23EA580C'/%%3E%%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='%%230B1220' stroke-width='2.4' stroke-linecap='round'/%%3E%%3C/svg%%3E">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 %(ld)s<style>%(css)s%(qc)s%(extra)s</style>
 </head>
 <body>

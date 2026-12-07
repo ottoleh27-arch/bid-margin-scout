@@ -508,6 +508,7 @@ test('free calculator pages are served with their own title, canonical link, sch
   assert.equal(redir.status, 301); assert.equal(redir.headers.get('location'), '/construction-bid-calculator');
   for (const raw of ['/index.html', '/construction-bid-calculator.html', '/government-bid-calculator.html']) assert.equal((await fetch(base + raw)).status, 404, raw + ' must not be served raw');
   assert.equal((await fetch(base + '/qc.js')).status, 200);
+  for (const f of ['/favicon.ico', '/favicon.png', '/apple-touch-icon.png', '/og.png']) assert.equal((await fetch(base + f)).status, 200, f + ' should exist');
   srv.close();
 });
 
