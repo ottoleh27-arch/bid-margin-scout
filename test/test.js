@@ -512,16 +512,15 @@ test('free calculator pages are served with their own title, canonical link, sch
   srv.close();
 });
 
-test('checkout tells the buyer about the trial, automatic renewal, how to cancel, and links the legal pages', async () => {
+test('checkout asks Stripe for a 7-day trial and sends nothing Stripe Managed Payments rejects (custom_text broke live checkout once)', async () => {
   const { base, server } = await boot();
   global.__lastCheckout = null;
   const r = await post(base, '/api/checkout', {});
   assert.equal(r.status, 200);
-  const msg = global.__lastCheckout.custom_text.submit.message;
-  assert.ok(/7-day free trial/.test(msg) && /\$20 a month/.test(msg) && /renews automatically/.test(msg) && /Cancel any time/.test(msg), 'renewal terms are stated');
-  ['/terms', '/privacy', '/refunds'].forEach(p => assert.ok(msg.includes(p + ')'), 'links ' + p));
-  assert.ok(msg.length < 1000, 'stays under the Stripe limit');
   assert.equal(global.__lastCheckout.subscription_data.trial_period_days, 7);
+  assert.equal(global.__lastCheckout.mode, 'subscription');
+  assert.ok(!('custom_text' in global.__lastCheckout), 'custom_text is refused by Stripe Managed Payments');
+  assert.ok(!('consent_collection' in global.__lastCheckout), 'consent_collection needs a dashboard setting');
   server.close();
 });
 

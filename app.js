@@ -186,7 +186,6 @@ function createApp({ stripe, extractRows, sendMail, env }) {
         line_items: [{ price: await priceFor(), quantity: 1 }],
         allow_promotion_codes: true,
         subscription_data: { trial_period_days: 7 },
-        custom_text: { submit: { message: 'Your 7-day free trial starts today. You are not charged until it ends. After that it is $20 a month, taxes included, and renews automatically until you cancel. Cancel any time from Manage billing in the app. By continuing you agree to the [Terms](' + baseFor(req) + '/terms), the [Privacy Policy](' + baseFor(req) + '/privacy) and the [Refund Policy](' + baseFor(req) + '/refunds).' } },
         success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
         cancel_url: baseFor(req) + '/?canceled=1'
       });
