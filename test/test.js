@@ -449,7 +449,7 @@ test('app: the Finish setting up panel ships, keeps nagging until done, and is n
 });
 
 test('public pages show no stray backslash text (a build bug once printed \\n at the top of the page)', () => {
-  ['index.html', 'markup-vs-margin-calculator.html'].forEach((f) => {
+  ['index.html', 'markup-vs-margin-calculator.html', 'construction-bid-calculator.html', 'government-bid-calculator.html'].forEach((f) => {
     const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', f), 'utf8');
     const outsideScripts = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
     assert.ok(!/\\n/.test(outsideScripts), f + ' has a literal backslash-n in the page text');
@@ -461,6 +461,54 @@ test('home page: office preview, new FAQ answers and pricing are present and SEO
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
   ['id="office"', 'Can I send invoices?', 'Can I use my own contract wording and license numbers?', 'Customer records, won and lost tracking, invoices with part payments, reports and spreadsheet downloads', '$20', 'Win the job.', 'data-buy', 'id="restoreForm"', '<link rel="canonical" href="https://bidmarginscout.com/">', '<title>Construction Bid Calculator'].forEach((t) => assert.ok(html.includes(t), 'missing ' + t));
   assert.ok((html.match(/"@type": ?"Question"/g) || []).length >= 10, 'FAQ schema should list every question');
+});
+
+test('quick bid check math: the worked example, a quote under the goal, and bad typing', () => {
+  const q = require('../public/qc.js');
+  const v = { mat: 6200, hrs: 120, rate: 46.5, sub: 1800, oth: 400, oh: 10, mode: 'margin', pct: 20, quote: 0 };
+  const r = q.calc(v);
+  assert.equal(Math.round(r.cost), 15378); assert.equal(q.money(r.price), '$19,223'); assert.equal(q.money(r.profit), '$3,845');
+  assert.equal(q.pct(r.margin), '20%'); assert.equal(q.pct(r.markup), '25%');
+  const under = q.calc(Object.assign({}, v, { quote: 17000 }));
+  assert.equal(q.pct(under.margin), '9.5%'); assert.ok(/Thin/.test(under.verdict.text));
+  const loss = q.calc(Object.assign({}, v, { quote: 15000 }));
+  assert.ok(loss.profit < 0); assert.ok(/Reprice/.test(loss.verdict.text));
+  assert.equal(q.num('$6,200.50'), 6200.5); assert.equal(q.num('abc'), 0); assert.equal(q.num('-5'), 5);
+  const blank = q.calc({ mat: 0, hrs: 0, rate: 0, sub: 0, oth: 0, oh: 10, mode: 'margin', pct: 20, quote: 0 });
+  assert.ok(isFinite(blank.price) && isFinite(blank.margin));
+  const big = q.calc(Object.assign({}, v, { pct: 99999 }));
+  assert.ok(isFinite(big.price));
+  const mk = q.calc(Object.assign({}, v, { mode: 'markup', pct: 25 }));
+  assert.equal(q.money(mk.price), '$19,223');
+});
+
+test('free calculator pages are served with their own title, canonical link, schema, contact email and a working trial button', async () => {
+  const srv = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail: async () => {}, env: Object.assign({}, env, { CONTACT_EMAIL: 'help@example.com' }) }).listen(0);
+  await new Promise(r => srv.once('listening', r));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const seen = new Set();
+  for (const p of ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator']) {
+    const r = await fetch(base + p); assert.equal(r.status, 200, p);
+    const t = await r.text();
+    assert.ok(t.includes('<link rel="canonical" href="https://bidmarginscout.com' + p + '">'), p + ' canonical');
+    const title = (t.match(/<title>([^<]+)<\/title>/) || [])[1]; assert.ok(title && title.length > 20 && title.length < 75, p + ' title length'); assert.ok(!seen.has(title), 'titles must differ'); seen.add(title);
+    assert.ok(!t.includes('@@CONTACT@@') && t.includes('mailto:help@example.com'), p + ' contact');
+    assert.ok(t.includes('data-buy') && t.includes("'/api/checkout'"), p + ' has a working trial button');
+    const ld = [...t.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(ld.length, 3, p + ' schema blocks'); assert.ok(ld.some(x => x['@type'] === 'FAQPage' && x.mainEntity.length >= 5), p + ' FAQ schema');
+    assert.ok(!/<[a-z][^>]*>[^<]*&lt;/.test(JSON.stringify(ld)), p + ' schema holds plain text');
+  }
+  assert.ok((await (await fetch(base + '/construction-bid-calculator')).text()).includes('data-qc'), 'construction page has the quick check');
+  assert.ok((await (await fetch(base + '/government-bid-calculator')).text()).includes('13 CFR 125.6'), 'government page cites its rule');
+  const home = await (await fetch(base + '/')).text();
+  assert.ok(home.includes('data-qc') && home.includes('id="try"') && home.includes('mailto:help@example.com') && !home.includes('@@CONTACT@@'), 'home shows the free check and the contact line');
+  const sm = await (await fetch(base + '/sitemap.xml')).text();
+  ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator', '/terms', '/privacy'].forEach(p => assert.ok(sm.includes(p), 'sitemap has ' + p));
+  const redir = await fetch(base + '/contractor-bid-calculator', { redirect: 'manual' });
+  assert.equal(redir.status, 301); assert.equal(redir.headers.get('location'), '/construction-bid-calculator');
+  for (const raw of ['/index.html', '/construction-bid-calculator.html', '/government-bid-calculator.html']) assert.equal((await fetch(base + raw)).status, 404, raw + ' must not be served raw');
+  assert.equal((await fetch(base + '/qc.js')).status, 200);
+  srv.close();
 });
 
 test('sign-in email: the mail provider error is logged with its reason', async () => {

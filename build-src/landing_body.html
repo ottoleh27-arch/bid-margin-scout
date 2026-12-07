@@ -3,7 +3,7 @@
   <header class="l-nav">
     <div class="l-wrap l-navin">
       <a class="l-brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</a>
-      <nav class="l-links" aria-label="Page sections"><a href="#who">Who it is for</a><a href="#office">Your office</a><a href="#features">Features</a><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#price">Price</a></nav>
+      <nav class="l-links" aria-label="Page sections"><a href="#try">Free bid check</a><a href="#who">Who it is for</a><a href="#office">Your office</a><a href="#features">Features</a><a href="#costs">Hidden costs</a><a href="#how">How it works</a><a href="#price">Price</a></nav>
       <div class="l-navact"><a class="l-signin" href="#signin">Sign in</a><button class="l-btn l-btn-primary" type="button" data-buy>Start 7-day free trial</button></div>
     </div>
   </header>
@@ -14,12 +14,12 @@
       </div>
       <div class="l-wrap l-herogrid">
         <div>
-          <p class="l-eyebrow" data-e>For contractors, trades and small businesses bidding on any job</p>
+          <p class="l-eyebrow" data-e>Bid calculator and quote maker for contractors, trades and small businesses</p>
           <h1 data-e>Win the job.<br><span class="hl">Keep the profit.</span></h1>
           <p class="l-sub" data-e>Many contractors have won a bid that ultimately lost money. Enter your costs and see your <b>real profit</b> in about a minute, after labor, overhead, taxes, change orders and financing. Then send a polished quote that shows the price and scope only, and invoice the job when you win it.</p>
           <div class="l-actions" data-e>
             <button class="l-btn l-btn-primary l-btn-lg" type="button" data-buy>Start 7-day free trial</button>
-            <a class="l-btn l-btn-quiet l-btn-lg" href="#how">See how it works</a>
+            <a class="l-btn l-btn-quiet l-btn-lg" href="#try">Try a bid free, no sign-up</a>
           </div>
           <p class="l-fine" data-e><strong>7 days free, then $20 a month, taxes included.</strong> Secure checkout by Stripe. Cancel any time before the trial ends and you pay nothing.</p>
           <ul class="l-proof" data-e>
@@ -67,6 +67,16 @@
         <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.6-2.5 1.8-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/></svg><b>$20 a month</b><span>Taxes included, no add-on fees</span></div>
         <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><b>Your numbers stay yours</b><span>Saved bids live in your own browser</span></div>
         <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg><b>Customer-safe quotes</b><span>Price and scope only, never your costs</span></div>
+      </div>
+    </section>
+
+    <section class="l-sec l-alt l-try" id="try">
+      <div class="l-wrap">
+        <p class="l-kicker">Try it now. No sign-up.</p>
+        <h2>Check any bid in 20 seconds.</h2>
+        <p class="l-lead">Type in your costs and the profit you want. You get the price to quote, your real margin and a verdict on whether the job is worth bidding. The full tool adds taxes, change orders, bonds and financing, then builds the customer quote.</p>
+        <!--QC-->
+        <p class="l-fine" style="margin-top:18px">Free calculators: <a href="/construction-bid-calculator">construction bid calculator</a> · <a href="/markup-vs-margin-calculator">markup vs margin</a> · <a href="/government-bid-calculator">government bid check</a></p>
       </div>
     </section>
 
@@ -232,7 +242,7 @@
         </div>
         <div class="l-frame"><div class="l-scroll">
           <table class="l-cmp" aria-label="Example comparison of three bids">
-            <thead><tr><th></th><th>School district</th><th>VA cleaning</th><th>County uniforms</th></tr></thead>
+            <thead><tr><th scope="col"><span class="sr">Bid</span></th><th>School district</th><th>VA cleaning</th><th>County uniforms</th></tr></thead>
             <tbody>
               <tr><th scope="row">Verdict</th><td><span class="pill good">Worth bidding</span></td><td><span class="pill warn">Thin margin</span></td><td><span class="pill bad">Reprice or skip</span></td></tr>
               <tr><th scope="row">Profit</th><td class="f b">$2,979</td><td class="f">$1,240</td><td class="f">$310</td></tr>
@@ -279,6 +289,10 @@
           <details><summary>Where are my saved bids kept?</summary><p>Your saved bids, customers, legal terms and invoices are kept in your own browser, on your device. You can export a backup file at any time and import it on another computer.</p></details>
           <details><summary>Can I send invoices?</summary><p>Yes. Mark a bid as Won, then create an invoice for the full amount, a deposit, or the balance after a deposit. Add sales tax or a discount, print it, save it as a PDF or email it from your own mail app. Record each payment as it comes in, including part payments, and a Who owes you report shows what is late. It does not take payments or replace accounting software.</p></details>
           <details><summary>Can I use my own contract wording and license numbers?</summary><p>Yes. Paste your terms and legal notices from Word into My business, add your license and insurance numbers, and choose which ones apply to each trade. They go on your customer quote when you tick them. Use the wording your attorney or trade association approved.</p></details>
+          <details><summary>Is there a contract? Can I cancel any time?</summary><p>There is no contract. It is month to month at $20, and you can cancel from the Manage billing button inside the app. If you cancel during the 7-day trial you are not charged.</p></details>
+          <details><summary>Can my customer accept or sign the quote online?</summary><p>Not yet. You send the quote by email, text or as a PDF, and your customer replies to approve it. Add your own terms and a deposit line, and use your own e-signature tool if you want a signature. Customer-accepts-online is not built in.</p></details>
+          <details><summary>Can I use it on my phone?</summary><p>Yes. It works in the browser on a phone, tablet or computer. Your saved bids live in the browser you use, so export a backup file to move them to another device.</p></details>
+          <details><summary>I only bid a few jobs a month. Is it worth it?</summary><p>One unprofitable bid avoided pays for months of the plan. Try the free check above on a real job first. If the numbers surprise you, start the trial.</p></details>
           <details><summary>Do you keep my screenshots?</summary><p>No. A screenshot is sent to be read, the items come back, and Bid Margin Scout does not store the image.</p></details>
           <details><summary>Is this legal advice?</summary><p>No. The checks are estimates based on federal rules and are there to help you decide. Read the clauses in the actual solicitation before you bid.</p></details>
           <details><summary>How does the free trial work?</summary><p>You get 7 days of full access. Checkout asks for a card, but you are not charged until the trial ends, and you can cancel before then from the Manage billing button inside the app. After the trial it is $20 a month, taxes included, with no add-on fees.</p></details>
@@ -325,7 +339,9 @@
       <div>
         <h3>Bid Margin Scout</h3>
         <p>These figures are estimates intended to support your bidding decisions. They are not legal advice. For public work, read the clauses in the actual solicitation before you submit.</p>
-        <p><a href="/markup-vs-margin-calculator" style="color:inherit">Free markup vs margin calculator</a> · <a href="/terms" style="color:inherit">Terms</a> · <a href="/privacy" style="color:inherit">Privacy</a></p>
+        <p>Questions or a problem? We read every message: @@CONTACT@@.</p>
+        <p><a href="/construction-bid-calculator" style="color:inherit">Construction bid calculator</a> · <a href="/markup-vs-margin-calculator" style="color:inherit">Markup vs margin</a> · <a href="/government-bid-calculator" style="color:inherit">Government bid check</a></p>
+        <p><a href="/terms" style="color:inherit">Terms</a> · <a href="/privacy" style="color:inherit">Privacy</a></p>
       </div>
     </div>
   </footer>

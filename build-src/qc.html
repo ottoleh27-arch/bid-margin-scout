@@ -1,0 +1,41 @@
+<div class="qc" data-qc>
+  <div class="qc-in">
+    <p class="qc-h">1. Your costs</p>
+    <div class="qc-f"><label for="qcMat">Materials and supplies</label><span class="qc-money"><input id="qcMat" data-f="mat" type="text" inputmode="decimal" autocomplete="off" value="6,200"></span></div>
+    <div class="qc-two">
+      <div class="qc-f"><label for="qcHrs">Labor hours</label><input id="qcHrs" data-f="hrs" type="text" inputmode="decimal" autocomplete="off" value="120"></div>
+      <div class="qc-f"><label for="qcRate">Cost per hour</label><span class="qc-money"><input id="qcRate" data-f="rate" type="text" inputmode="decimal" autocomplete="off" value="46.50"></span></div>
+    </div>
+    <p class="qc-help">Cost per hour is what an hour of labor really costs you: wages plus payroll taxes and insurance.</p>
+    <div class="qc-two">
+      <div class="qc-f"><label for="qcSub">Subcontractors</label><span class="qc-money"><input id="qcSub" data-f="sub" type="text" inputmode="decimal" autocomplete="off" value="1,800"></span></div>
+      <div class="qc-f"><label for="qcOth">Other costs</label><span class="qc-money"><input id="qcOth" data-f="oth" type="text" inputmode="decimal" autocomplete="off" value="400"></span></div>
+    </div>
+    <p class="qc-help">Other costs: permits, equipment rental, fuel, dump fees.</p>
+    <div class="qc-f"><label for="qcOh">Overhead</label><span class="qc-pctbox"><input id="qcOh" data-f="oh" type="text" inputmode="decimal" autocomplete="off" value="10"></span><span class="qc-unit2">of the costs above: office, insurance, tools, trucks</span></div>
+
+    <p class="qc-h">2. Your profit goal</p>
+    <div class="qc-two qc-goal">
+      <div class="qc-f"><label for="qcMode">I think in</label><select id="qcMode" data-f="mode"><option value="margin" selected>Margin</option><option value="markup">Markup</option></select></div>
+      <div class="qc-f"><label for="qcPct">Percent</label><span class="qc-pctbox"><input id="qcPct" data-f="pct" type="text" inputmode="decimal" autocomplete="off" value="20"></span></div>
+    </div>
+    <p class="qc-help"><span class="qc-unit">of the price is your profit</span>. Not sure which to pick? Margin is the safer way to think about profit.</p>
+
+    <p class="qc-h">3. Price you are thinking of <span class="qc-opt">(optional)</span></p>
+    <div class="qc-f"><label for="qcQuote" class="qc-sr">Price you are thinking of quoting</label><span class="qc-money"><input id="qcQuote" data-f="quote" type="text" inputmode="decimal" autocomplete="off" placeholder="Leave empty to see the price that reaches your goal"></span></div>
+    <div class="qc-btns"><button type="button" class="qc-link" data-act="blank">Clear the example</button><button type="button" class="qc-link" data-act="example">Use the example</button></div>
+  </div>
+  <div class="qc-res">
+    <div class="qc-top"><div><div class="qc-k" data-o="priceLabel">Price to quote</div><div class="qc-big" data-o="price">$0</div></div><div class="qc-stamp none" data-o="stamp">Enter your costs</div></div>
+    <p class="qc-say" data-o="say" role="status" aria-live="polite"></p>
+    <dl class="qc-dl">
+      <div><dt>Your total cost</dt><dd data-o="cost">$0</dd></div>
+      <div><dt>Your profit</dt><dd data-o="profit">$0</dd></div>
+      <div><dt>Margin</dt><dd data-o="margin">0%</dd></div>
+      <div><dt>Markup</dt><dd data-o="markup">0%</dd></div>
+    </dl>
+    <p class="qc-fine">This is a quick check. Real bids also carry sales tax, change orders, bonds, financing and slow payment. The full tool adds them and builds the customer quote.</p>
+    <button type="button" class="qc-cta" data-buy>Save this bid and make the quote: start 7-day free trial</button>
+    <p class="qc-fine2">7 days free, then $20 a month, taxes included. Cancel any time before the trial ends.</p>
+  </div>
+</div>

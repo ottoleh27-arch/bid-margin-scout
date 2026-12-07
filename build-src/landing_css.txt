@@ -143,7 +143,7 @@
 
 /* ---- landing redesign: industrial slate + safety orange (UI UX Pro Max: Minimalism/Swiss, hero-centric, trust) ---- */
 .l{--bg:#F8FAFC;--surface:#FFFFFF;--field:#F1F5F9;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--line2:#CBD5E1;--band:#0B1220;--band-ink:#F8FAFC;--accent:#EA580C;--accent-ink:#0B1220;--accent-text:#C2410C;
-  --good:#15803d;--good-bg:#e7f5ec;--warn:#92580a;--warn-bg:#fbf0d9;--bad:#b42318;--bad-bg:#fbe8e6;--info:#3f3f46;--info-bg:#f4f4f5;
+  --good:#166534;--good-bg:#e7f5ec;--warn:#92580a;--warn-bg:#fbf0d9;--bad:#b42318;--bad-bg:#fbe8e6;--info:#3f3f46;--info-bg:#f4f4f5;
   font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;color-scheme:light}
 .l h1,.l h2,.l h3,.l-brand,.l-btn,.l-kicker,.l-proof b,.l-trustrow b{font-family:"Lexend",system-ui,sans-serif}
 .l-btn-primary,.l-btn-light{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 20px -10px rgba(234,88,12,.7)}
@@ -179,7 +179,7 @@
 .l-frame-you .l-frame-body{padding:16px 18px 18px;gap:10px}
 .l-frame-you .big{align-items:flex-start}
 .l-stampside .stamp{transform:rotate(-4deg);font-size:15px;padding:6px 10px}
-.l-frame-you .big .v{color:#15803d}
+.l-frame-you .big .v{color:#166534}
 /* trust strip */
 .l-trust{padding:0;background:var(--surface);border-bottom:1px solid var(--line)}
 .l-trustrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
@@ -250,3 +250,5 @@
 .l-app-row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px;line-height:1.35}
 .l-app-row .pill{margin-right:4px}
 @media (max-width:900px){.l-app{grid-template-columns:minmax(0,1fr)}.l-app-side{display:none}.l-app-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.l-app-cols{grid-template-columns:minmax(0,1fr)}}
+
+.l-foot a,.l-foot p a{color:var(--band-ink);text-decoration:underline;text-underline-offset:2px}

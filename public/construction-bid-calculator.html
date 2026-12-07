@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Construction Bid Calculator | Bid Margin Scout</title>
+<meta name="description" content="Free construction bid calculator: enter materials, labor, subs and overhead to get the price to quote, your profit and margin. No sign-up.">
+<link rel="canonical" href="https://bidmarginscout.com/construction-bid-calculator">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bid Margin Scout">
+<meta property="og:title" content="Free Construction Bid Calculator | Bid Margin Scout">
+<meta property="og:description" content="Free construction bid calculator: enter materials, labor, subs and overhead to get the price to quote, your profit and margin. No sign-up.">
+<meta property="og:url" content="https://bidmarginscout.com/construction-bid-calculator">
+<meta property="og:image" content="https://bidmarginscout.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23EA580C'/%3E%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='%230B1220' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Construction Bid Calculator", "url": "https://bidmarginscout.com/construction-bid-calculator", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "description": "Free construction bid calculator: enter materials, labor, subs and overhead to get the price to quote, your profit and margin. No sign-up.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Bid Margin Scout", "url": "https://bidmarginscout.com"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I calculate a construction bid?", "acceptedAnswer": {"@type": "Answer", "text": "Add your direct costs: materials, labor, subcontractors and other costs. Add overhead as a percentage of those costs. Then divide the total by one minus the margin you want. A $15,378 total cost at a 20% margin gives a price of about $19,223."}}, {"@type": "Question", "name": "What markup should a contractor use?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the job and your overhead. To keep a given margin, the markup has to be higher than the margin: a 20% margin needs a 25% markup, and a 25% margin needs a 33.3% markup. The markup vs margin calculator shows the conversion for any number."}}, {"@type": "Question", "name": "How do I estimate my overhead percentage?", "acceptedAnswer": {"@type": "Answer", "text": "Add up a year of costs that are not tied to one job, such as insurance, office, vehicles, tools, software and your own admin time. Divide that by a year of direct job costs. The 10% in the calculator is a placeholder, so replace it with your real number."}}, {"@type": "Question", "name": "Should I add contingency to a bid?", "acceptedAnswer": {"@type": "Answer", "text": "On jobs with unknowns, yes. In this quick check, add it to Other costs. The full Bid Margin Scout tool has a separate contingency line so the quote shows the scope and price only."}}, {"@type": "Question", "name": "Does this include sales tax, change orders, bonds or financing?", "acceptedAnswer": {"@type": "Answer", "text": "No. This is a quick check of price, profit and margin. Taxes, change orders, bond premiums and the cost of waiting to be paid come out of your profit too. The full tool adds them."}}, {"@type": "Question", "name": "Is my data saved or sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The calculator runs in your browser. What you type is not sent to us or stored."}}, {"@type": "Question", "name": "Does it work for plumbing, electrical, roofing and remodeling?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Any trade can use it. The inputs are costs every job has: materials, labor, subs and overhead."}}, {"@type": "Question", "name": "What does the verdict mean?", "acceptedAnswer": {"@type": "Answer", "text": "It compares your margin with simple bands: 10% and above is worth bidding, 5% to 10% is thin, under 5% is reprice or skip. It is a rule of thumb, not advice."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bid Margin Scout", "item": "https://bidmarginscout.com/"}, {"@type": "ListItem", "position": 2, "name": "Construction Bid Calculator", "item": "https://bidmarginscout.com/construction-bid-calculator"}]}</script>
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--field:#f1f5f9;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--line2:#cbd5e1;--accent:#ea580c;--accent-text:#c2410c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent-text)}a:focus-visible,button:focus-visible{outline:3px solid #ea580c;outline-offset:2px}
+.top{background:#0b1220;border-bottom:3px solid #ea580c}.topin{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.brand{color:#f8fafc;text-decoration:none;font-weight:700;font-size:18px;white-space:nowrap}
+.nav{display:flex;gap:18px;margin-left:auto;align-items:center}.nav a{color:#cbd5e1;text-decoration:none;font-size:15px}.nav a:hover{color:#fff}
+.btn{font:inherit;font-weight:700;font-size:15px;background:#ea580c;color:#0b1220;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}.btn:hover{background:#f97316}
+.nowrap{white-space:nowrap}
+.btn-lg{font-size:17px;padding:14px 22px;border-radius:10px}
+main{max-width:1040px;margin:0 auto;padding:30px 20px 20px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px;max-width:20ch}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.02em;margin:46px 0 10px}
+h3{font-size:18px;margin:0 0 4px}
+.lede{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}.badges li{background:#e7f5ec;color:#14532d;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.prose{max-width:70ch}.prose p{margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.cell p{margin:0;font-size:15px;color:var(--muted)}
+ol.steps{padding-left:22px;max-width:70ch}ol.steps li{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;max-width:560px;font-size:16px;background:var(--surface)}th,td{border:1px solid var(--line2);padding:8px 12px;text-align:left}th{background:var(--field)}
+.tw{overflow-x:auto}
+.ex{background:var(--surface);border:1px solid var(--line2);border-left:4px solid #ea580c;border-radius:10px;padding:16px 18px;max-width:70ch}.ex p{margin:0 0 8px}.ex p:last-child{margin:0}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin:0 0 8px;max-width:78ch}.faq summary{cursor:pointer;font-weight:650;padding:14px 0;line-height:1.35}.faq details[open] summary{padding-bottom:6px}.faq details p{margin:0 0 14px;color:var(--muted)}
+.cta{background:#0b1220;color:#f8fafc;border-radius:14px;padding:26px 24px;margin:44px 0 10px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cta h2{margin:0 0 4px;font-size:24px;color:#fff}.cta p{margin:0;color:#cbd5e1;max-width:52ch;font-size:16px}
+.rel{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.rel a{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:600;color:var(--ink)}.rel a:hover{border-color:#ea580c}
+.small{font-size:14px;color:var(--muted)}
+footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);font-size:14px}footer p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:#0b1220;color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:20}.toast.on{opacity:1;transform:translateX(-50%)}
+.sticky{display:none}
+.mk{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:20px;max-width:640px}
+.mk label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}.mk label:first-child{margin-top:0}
+.mk input,.mk select{width:100%;padding:11px 12px;font:inherit;font-size:17px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);min-height:46px}
+.mk .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mk .out{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.mk .out div{background:var(--field);border-radius:10px;padding:12px}.mk .out b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.mk .out span{font-size:13px;color:var(--muted)}
+@media(max-width:720px){.nav a{display:none}.nav{margin-left:auto}.topin{padding:10px 16px}main{padding:22px 16px 10px}.mk .row{grid-template-columns:1fr}
+ .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line2);padding:10px 14px;gap:10px;align-items:center}.sticky .btn{flex:1;text-align:center}.sticky span{font-size:13px;color:var(--muted);max-width:90px;line-height:1.2}}
+.qc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;background:var(--surface,#fff);border:1px solid var(--line2,#cbd5e1);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 var(--line,#e2e8f0),0 24px 50px -30px rgba(15,23,42,.35);text-align:left}
+.qc *{box-sizing:border-box}
+.qc-in{padding:22px 24px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.qc-res{padding:22px 24px;background:#0b1220;color:#f8fafc;display:flex;flex-direction:column;gap:14px;min-width:0}
+.qc-h{margin:6px 0 0;font-size:15px;font-weight:700;letter-spacing:0}
+.qc-h:first-child{margin-top:0}
+.qc-opt{font-weight:500;color:var(--muted,#475569)}
+.qc-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.qc-f label{font-size:14px;font-weight:600}
+.qc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qc-in input,.qc-in select{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line2,#cbd5e1);border-radius:8px;background:var(--bg,#f8fafc);color:var(--ink,#0f172a);min-height:46px}
+.qc-in input:focus,.qc-in select:focus{outline:3px solid #ea580c;outline-offset:1px;border-color:#ea580c}
+.qc-money{position:relative;display:block}
+.qc-money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted,#475569);font-size:17px;pointer-events:none}
+.qc-money input{padding-left:26px}
+.qc-pctbox{position:relative;display:block}
+.qc-pctbox::after{content:"%";position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted,#475569);font-size:17px;pointer-events:none}
+.qc-pctbox input{padding-right:30px}
+.qc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qc-help,.qc-unit2{margin:-4px 0 0;font-size:13px;color:var(--muted,#475569);line-height:1.4}
+.qc-btns{display:flex;gap:18px;flex-wrap:wrap;margin-top:2px}
+.qc-link{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent-text,#c2410c);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+.qc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.qc-k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;font-weight:600}
+.qc-big{font-size:clamp(34px,5vw,46px);font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.qc-stamp{border:3px solid currentColor;border-radius:6px;padding:5px 11px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-3deg);white-space:nowrap;margin-top:6px}
+.qc-stamp.good{color:#4ade80}.qc-stamp.warn{color:#fbbf24}.qc-stamp.bad{color:#f87171}.qc-stamp.none{color:#94a3b8;border-style:dashed}
+.qc-say{margin:0;font-size:16px;line-height:1.5;color:#e2e8f0}
+.qc-dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e293b;border:1px solid #1e293b;border-radius:8px;overflow:hidden}
+.qc-dl>div{background:#111a2e;padding:11px 13px;min-width:0}
+.qc-dl dt{font-size:12px;color:#94a3b8;font-weight:600}
+.qc-dl dd{margin:2px 0 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.qc-fine{margin:0;font-size:13px;color:#94a3b8;line-height:1.5}
+.qc-cta{font:inherit;font-weight:700;font-size:16px;background:#ea580c;color:#0b1220;border:0;border-radius:10px;padding:14px 16px;cursor:pointer;min-height:50px;text-align:center;line-height:1.25}
+.qc-cta:hover{background:#f97316}
+.qc-cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.qc-fine2{margin:-6px 0 0;font-size:13px;color:#cbd5e1}
+@media (max-width:860px){.qc{grid-template-columns:minmax(0,1fr)}.qc-in,.qc-res{padding:18px 16px}}
+@media (max-width:420px){.qc-two{grid-template-columns:1fr 1fr;gap:10px}.qc-stamp{transform:none}}
+@media (prefers-reduced-motion:reduce){.qc-stamp{transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/markup-vs-margin-calculator">Markup vs margin</a><a href="/government-bid-calculator">Government bid check</a></nav><button type="button" class="btn nowrap" data-buy>Start free trial</button></div></header>
+<main>
+<h1>Free construction bid calculator</h1>
+<p class="lede">Enter your costs and the profit you want. You get the price to quote, your real margin and a clear verdict on whether the job is worth bidding. It runs in your browser, so nothing is sent or saved.</p>
+<ul class="badges"><li>Free</li><li>Instant results</li><li>No sign-up</li><li>Nothing is saved or sent</li></ul><div class="qc" data-qc>
+  <div class="qc-in">
+    <p class="qc-h">1. Your costs</p>
+    <div class="qc-f"><label for="qcMat">Materials and supplies</label><span class="qc-money"><input id="qcMat" data-f="mat" type="text" inputmode="decimal" autocomplete="off" value="6,200"></span></div>
+    <div class="qc-two">
+      <div class="qc-f"><label for="qcHrs">Labor hours</label><input id="qcHrs" data-f="hrs" type="text" inputmode="decimal" autocomplete="off" value="120"></div>
+      <div class="qc-f"><label for="qcRate">Cost per hour</label><span class="qc-money"><input id="qcRate" data-f="rate" type="text" inputmode="decimal" autocomplete="off" value="46.50"></span></div>
+    </div>
+    <p class="qc-help">Cost per hour is what an hour of labor really costs you: wages plus payroll taxes and insurance.</p>
+    <div class="qc-two">
+      <div class="qc-f"><label for="qcSub">Subcontractors</label><span class="qc-money"><input id="qcSub" data-f="sub" type="text" inputmode="decimal" autocomplete="off" value="1,800"></span></div>
+      <div class="qc-f"><label for="qcOth">Other costs</label><span class="qc-money"><input id="qcOth" data-f="oth" type="text" inputmode="decimal" autocomplete="off" value="400"></span></div>
+    </div>
+    <p class="qc-help">Other costs: permits, equipment rental, fuel, dump fees.</p>
+    <div class="qc-f"><label for="qcOh">Overhead</label><span class="qc-pctbox"><input id="qcOh" data-f="oh" type="text" inputmode="decimal" autocomplete="off" value="10"></span><span class="qc-unit2">of the costs above: office, insurance, tools, trucks</span></div>
+
+    <p class="qc-h">2. Your profit goal</p>
+    <div class="qc-two qc-goal">
+      <div class="qc-f"><label for="qcMode">I think in</label><select id="qcMode" data-f="mode"><option value="margin" selected>Margin</option><option value="markup">Markup</option></select></div>
+      <div class="qc-f"><label for="qcPct">Percent</label><span class="qc-pctbox"><input id="qcPct" data-f="pct" type="text" inputmode="decimal" autocomplete="off" value="20"></span></div>
+    </div>
+    <p class="qc-help"><span class="qc-unit">of the price is your profit</span>. Not sure which to pick? Margin is the safer way to think about profit.</p>
+
+    <p class="qc-h">3. Price you are thinking of <span class="qc-opt">(optional)</span></p>
+    <div class="qc-f"><label for="qcQuote" class="qc-sr">Price you are thinking of quoting</label><span class="qc-money"><input id="qcQuote" data-f="quote" type="text" inputmode="decimal" autocomplete="off" placeholder="Leave empty to see the price that reaches your goal"></span></div>
+    <div class="qc-btns"><button type="button" class="qc-link" data-act="blank">Clear the example</button><button type="button" class="qc-link" data-act="example">Use the example</button></div>
+  </div>
+  <div class="qc-res">
+    <div class="qc-top"><div><div class="qc-k" data-o="priceLabel">Price to quote</div><div class="qc-big" data-o="price">$0</div></div><div class="qc-stamp none" data-o="stamp">Enter your costs</div></div>
+    <p class="qc-say" data-o="say" role="status" aria-live="polite"></p>
+    <dl class="qc-dl">
+      <div><dt>Your total cost</dt><dd data-o="cost">$0</dd></div>
+      <div><dt>Your profit</dt><dd data-o="profit">$0</dd></div>
+      <div><dt>Margin</dt><dd data-o="margin">0%</dd></div>
+      <div><dt>Markup</dt><dd data-o="markup">0%</dd></div>
+    </dl>
+    <p class="qc-fine">This is a quick check. Real bids also carry sales tax, change orders, bonds, financing and slow payment. The full tool adds them and builds the customer quote.</p>
+    <button type="button" class="qc-cta" data-buy>Save this bid and make the quote: start 7-day free trial</button>
+    <p class="qc-fine2">7 days free, then $20 a month, taxes included. Cancel any time before the trial ends.</p>
+  </div>
+</div>
+
+<h2>How to use the bid calculator</h2>
+<ol class="steps">
+<li><strong>Enter your costs.</strong> Materials, labor hours, what an hour of labor really costs you, subcontractors and other costs such as permits and equipment.</li>
+<li><strong>Add overhead.</strong> A percentage of those costs for the office, insurance, tools and trucks that every job has to help pay for.</li>
+<li><strong>Pick your profit goal.</strong> Choose margin or markup and a percentage. The calculator gives you the price that reaches it.</li>
+<li><strong>Test a price.</strong> Type the price you are thinking of quoting to see what you would keep and whether the job is worth bidding.</li>
+</ol>
+
+<h2>What a construction bid should include</h2>
+<div class="prose"><p>Most bids that lose money did not have a bad markup. They left something out. Check this list before you send a price.</p></div>
+<div class="grid">
+<div class="cell"><h3>Materials, with waste</h3><p>Cut-offs, breakage and the extra trip to the store.</p></div>
+<div class="cell"><h3>Labor, with burden</h3><p>Wages plus payroll taxes, workers' compensation and insurance. Your cost per hour is higher than the paycheck.</p></div>
+<div class="cell"><h3>Subcontractors</h3><p>Their price, plus your time to manage them.</p></div>
+<div class="cell"><h3>Equipment and fuel</h3><p>Rentals, dump fees, delivery and the truck.</p></div>
+<div class="cell"><h3>Permits and fees</h3><p>Permits, inspections, licensing and bonds.</p></div>
+<div class="cell"><h3>Overhead</h3><p>The cost of being in business that is not tied to one job.</p></div>
+<div class="cell"><h3>Contingency</h3><p>A cushion for the surprise behind the wall. Add it under Other costs here.</p></div>
+<div class="cell"><h3>Slow payment</h3><p>Financing a job you are not paid for yet is a real cost on bigger jobs.</p></div>
+</div>
+
+<h2>A worked example</h2>
+<div class="ex">
+<p>Materials $6,200. Labor 120 hours at $46.50 is $5,580. Subcontractors $1,800. Other costs $400. That is $13,980 in direct costs.</p>
+<p>Add 10% overhead, $1,398, and your total cost is $15,378.</p>
+<p>To keep a 20% margin you quote $15,378 divided by 0.80, which is about $19,223. Your profit is about $3,845. As a markup on cost, that is 25%, not 20%.</p>
+</div>
+
+<h2>Margin or markup?</h2>
+<div class="prose"><p>Margin is the share of the price you keep. Markup is the percentage you add to cost. They are different numbers: a 20% markup is only a 16.7% margin. If your goal is to keep a set share of every job, think in margin. The <a href="/markup-vs-margin-calculator">markup vs margin calculator</a> converts one into the other.</p></div>
+
+<h2>How much margin is enough?</h2>
+<div class="prose"><p>There is no single right number. Many contractors aim for roughly 10% to 20% after overhead, and charge more for small, rushed or risky jobs. Under 10% leaves little room for a surprise, because one change order nobody agreed to in writing can erase it. The verdict above uses 10% and up as worth bidding, 5% to 10% as thin and under 5% as reprice or skip. It is a rule of thumb, so use your own judgment.</p></div>
+<section class="cta"><div><h2>Ready to save the bid and send the quote?</h2><p>Bid Margin Scout adds sales tax, change orders, bonds and financing, then builds a customer quote that leaves your costs out, and invoices the job when you win it. 7 days free, then $20 a month.</p></div><button type="button" class="btn btn-lg" data-buy>Start 7-day free trial</button></section>
+<h2>Questions</h2>
+<div class="faq"><details><summary>How do I calculate a construction bid?</summary><p>Add your direct costs: materials, labor, subcontractors and other costs. Add overhead as a percentage of those costs. Then divide the total by one minus the margin you want. A $15,378 total cost at a 20% margin gives a price of about $19,223.</p></details><details><summary>What markup should a contractor use?</summary><p>It depends on the job and your overhead. To keep a given margin, the markup has to be higher than the margin: a 20% margin needs a 25% markup, and a 25% margin needs a 33.3% markup. The markup vs margin calculator shows the conversion for any number.</p></details><details><summary>How do I estimate my overhead percentage?</summary><p>Add up a year of costs that are not tied to one job, such as insurance, office, vehicles, tools, software and your own admin time. Divide that by a year of direct job costs. The 10% in the calculator is a placeholder, so replace it with your real number.</p></details><details><summary>Should I add contingency to a bid?</summary><p>On jobs with unknowns, yes. In this quick check, add it to Other costs. The full Bid Margin Scout tool has a separate contingency line so the quote shows the scope and price only.</p></details><details><summary>Does this include sales tax, change orders, bonds or financing?</summary><p>No. This is a quick check of price, profit and margin. Taxes, change orders, bond premiums and the cost of waiting to be paid come out of your profit too. The full tool adds them.</p></details><details><summary>Is my data saved or sent anywhere?</summary><p>No. The calculator runs in your browser. What you type is not sent to us or stored.</p></details><details><summary>Does it work for plumbing, electrical, roofing and remodeling?</summary><p>Yes. Any trade can use it. The inputs are costs every job has: materials, labor, subs and overhead.</p></details><details><summary>What does the verdict mean?</summary><p>It compares your margin with simple bands: 10% and above is worth bidding, 5% to 10% is thin, under 5% is reprice or skip. It is a rule of thumb, not advice.</p></details></div>
+<h2>More free tools</h2>
+<div class="rel"><a href="/markup-vs-margin-calculator">Markup vs margin</a><a href="/government-bid-calculator">Government bid check</a><a href="/">The full tool: bid, quote and invoice</a></div>
+</main>
+<footer>
+<p>These are estimates to help you decide, not legal, tax or accounting advice. Questions or a problem? @@CONTACT@@.</p>
+<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/">Bid Margin Scout</a></p>
+</footer>
+<div class="sticky"><button type="button" class="btn" data-buy>Start 7-day free trial</button><span>Then $20 a month</span></div>
+<div class="toast" id="buyMsg" role="status"></div>
+<script src="/qc.js" defer></script>
+<script>
+document.querySelectorAll('[data-buy]').forEach(function(b){
+  b.addEventListener('click',async function(){
+    var t=document.getElementById('buyMsg');function say(m){t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},6000)}
+    say('Opening secure checkout…');
+    try{
+      var r=await fetch('/api/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+      var d={};try{d=await r.json()}catch(e){}
+      if(r.ok&&d.url) window.location.href=d.url; else say(d.error||'Checkout is not available right now.');
+    }catch(e){say('Checkout is not available right now. Please try again.')}
+  });
+});
+</script>
+</body>
+</html>

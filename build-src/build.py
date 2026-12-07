@@ -4,6 +4,8 @@ core=open(H+'core.js',encoding='utf-8').read()
 tool=open(H+'template.html',encoding='utf-8').read().replace('@@CORE@@',core)
 lcss=open(H+'landing_css.txt').read()
 land=open(H+'landing_body.html',encoding='utf-8').read()
+land=land.replace('<!--QC-->',open(H+'qc.html',encoding='utf-8').read())
+lcss=lcss+open(H+'qc.css').read()
 os.makedirs(A+'private',exist_ok=True)
 open(A+'private/app.html','w',encoding='utf-8').write(tool.replace('<!--PREVIEW-->',''))
 
@@ -34,7 +36,8 @@ _seo='''<title>Construction Bid Calculator: Profit &amp; Margin | Bid Margin Sco
 '''+''.join('<script type="application/ld+json">'+_json.dumps(x,ensure_ascii=False).replace('</','<\\/')+'</script>\n' for x in _ld)
 head=head[:_t0]+_seo+head[_t1:]
 
-land_js='''<script>
+land_js='''<script src="/qc.js" defer></script>
+<script>
 const $=function(id){ return document.getElementById(id); };
 function toast(t){ const el=$('buyMsg'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('on'); },6000); }
 async function post(path,body){

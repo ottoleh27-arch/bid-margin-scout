@@ -129,6 +129,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     next();
   }
 
+  const fs = require('fs');
   const wrap = fn => (req, res) => fn(req, res).catch(err => {
     console.error(err.message);
     res.status(500).json({ error: 'Something went wrong. Try again.' });
@@ -284,31 +285,41 @@ function createApp({ stripe, extractRows, sendMail, env }) {
   }
   app.get('/', wrap(async (req, res) => {
     if (await subscriber(req)) return res.redirect('/app');
-    res.sendFile(path.join(PUB, 'index.html'));
+    res.type('html').send(publicPage('index.html'));
   }));
   app.get('/app', wrap(async (req, res) => {
     if (!(await subscriber(req))) return res.redirect('/');
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(PRIV, 'app.html'));
   }));
-  const fs = require('fs');
+  function contactHtml() {
+    const contact = String(env.CONTACT_EMAIL || '').trim().replace(/[^A-Za-z0-9@._+-]/g, '');
+    return contact ? 'email us at <a href="mailto:' + contact + '">' + contact + '</a>' : 'use the contact details on your Stripe receipt';
+  }
+  function publicPage(file) {
+    return fs.readFileSync(path.join(PUB, file), 'utf8').replace(/@@CONTACT@@/g, contactHtml());
+  }
   function legal(file) {
     return (req, res) => {
-      const contact = String(env.CONTACT_EMAIL || '').trim();
-      const html = fs.readFileSync(path.join(__dirname, 'legal', file), 'utf8')
-        .replace(/@@CONTACT@@/g, contact ? 'email us at <a href="mailto:' + contact.replace(/[^A-Za-z0-9@._+-]/g, '') + '">' + contact.replace(/[^A-Za-z0-9@._+-]/g, '') + '</a>' : 'use the contact details on your Stripe receipt');
+      const html = fs.readFileSync(path.join(__dirname, 'legal', file), 'utf8').replace(/@@CONTACT@@/g, contactHtml());
       res.type('html').send(html);
     };
   }
   app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
+  // Free calculator pages. They exist so that a search for the tool lands on the tool.
+  const PAGES = ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator'];
   app.get('/sitemap.xml', (req, res) => {
     const b = baseFor(req);
-    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/', '/markup-vs-margin-calculator', '/terms', '/privacy'].map(p => '<url><loc>' + b + p + '</loc><lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod></url>').join('') + '</urlset>');
+    const day = new Date().toISOString().slice(0, 10);
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/'].concat(PAGES, ['/terms', '/privacy']).map(p => '<url><loc>' + b + p + '</loc><lastmod>' + day + '</lastmod></url>').join('') + '</urlset>');
   });
-  app.get('/markup-vs-margin-calculator', (req, res) => res.type('html').send(fs.readFileSync(path.join(PUB, 'markup-vs-margin-calculator.html'), 'utf8')));
+  PAGES.forEach(p => app.get(p, (req, res) => res.type('html').send(publicPage(p.slice(1) + '.html'))));
+  app.get('/contractor-bid-calculator', (req, res) => res.redirect(301, '/construction-bid-calculator'));
+  // the raw .html files are templates, never served as they are
+  app.get(/\.html?$/i, (req, res) => res.status(404).type('text/plain').send('Not found'));
   app.get('/terms', legal('terms.html'));
   app.get('/privacy', legal('privacy.html'));
-  app.use(express.static(PUB, { index: false, extensions: [] }));
+  app.use(express.static(PUB, { index: false, extensions: [], maxAge: '30m' }));
   return app;
 }
 
