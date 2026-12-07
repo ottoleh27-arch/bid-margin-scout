@@ -117,5 +117,5 @@ The version before this pass is git commit `d6771cc`.
 - Removed: job site address and "Same as customer address", job title (it uses the job name), field/trade picker, "Add scope checklist", exclusions for this job and "Add suggested exclusions", the "From My business" tick list (your license and terms are always included), and the separate "Send quote as PDF" button.
 - Now: Your customer (name, phone, email, job address), The work (what the job includes), More options (closed), and three buttons: **Text it to my customer**, **Email it**, **Save as PDF**.
 
-## Added (Dec 7, 2026, later): Fuel and drive time
-- One box under the costs in step 2 of the Bid maker: **Fuel and drive time ($)**, for supplies, labor and construction (freight already counts fuel per trip). It is priced in like every other cost, with the same percent on top.
+## Added (Dec 7, 2026, later): Drive time
+- One box under the costs in step 2 of the Bid maker: **Drive time ($)**, for supplies, labor and construction (freight already counts fuel per trip). Whatever the owner types is added to the price exactly as typed (no percent on top) and shows as its own "Drive time" line on the customer's quote.

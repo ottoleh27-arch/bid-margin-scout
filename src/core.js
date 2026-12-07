@@ -44,10 +44,10 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
   rev=rev+coAmt+allow;
   // allIn: the price also covers the one-off "other costs" for the job, with the same percent added on top
   if(p.allIn&&priced){ const fx=gv(p,'fixed',0); if(fx>0) rev+=upOf(fx,p); }
-  // fuel and drive time to the job (freight already counts fuel per trip)
+  // drive time: a flat amount the owner charges. It goes on the price exactly as typed (no percent on top).
   const drive=(priced&&model!=='freight')?gv(p,'drive',0):0;
-  if(p.allIn&&drive>0) rev+=upOf(drive,p);
-  items=items.concat([{label:'Fuel and drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
+  rev+=drive;
+  items=items.concat([{label:'Drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;
@@ -58,7 +58,7 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
     if(model==='supplies') cash=(gap>0?cashCosts:0)+fixed;
     else cash=Math.min(cashCosts,cashCosts/monthsOf(p)*(gap/30))+fixed;
   }
-  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
+  const out={model:model,drive:drive,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
   if(extra) for(const k in extra) out[k]=extra[k];
   return out;
 }

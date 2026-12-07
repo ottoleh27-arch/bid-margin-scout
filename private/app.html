@@ -877,10 +877,10 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
   rev=rev+coAmt+allow;
   // allIn: the price also covers the one-off "other costs" for the job, with the same percent added on top
   if(p.allIn&&priced){ const fx=gv(p,'fixed',0); if(fx>0) rev+=upOf(fx,p); }
-  // fuel and drive time to the job (freight already counts fuel per trip)
+  // drive time: a flat amount the owner charges. It goes on the price exactly as typed (no percent on top).
   const drive=(priced&&model!=='freight')?gv(p,'drive',0):0;
-  if(p.allIn&&drive>0) rev+=upOf(drive,p);
-  items=items.concat([{label:'Fuel and drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
+  rev+=drive;
+  items=items.concat([{label:'Drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;
@@ -891,7 +891,7 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
     if(model==='supplies') cash=(gap>0?cashCosts:0)+fixed;
     else cash=Math.min(cashCosts,cashCosts/monthsOf(p)*(gap/30))+fixed;
   }
-  const out={model:model,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
+  const out={model:model,drive:drive,rev:rev,items:live,cost:cost,profit:profit,margin:rev>0?profit/rev:null,markup:cost>0?profit/cost:null,breakEven:cost,coAmt:coAmt,allow:allow,cash:cash,priced:priced,pricedCount:pricedCount,missing:missing,lines:lines,gap:gap,subPct:0,mats:0};
   if(extra) for(const k in extra) out[k]=extra[k];
   return out;
 }
@@ -1172,7 +1172,7 @@ const FIELDS=[
   {h:1,id:'govDays',m:MODEL_KEYS,l:'Buyer pays you after (days)',d:45,step:1},
   {h:1,id:'apr',m:MODEL_KEYS,l:'Cost of borrowing (% a year)',s:'Charged on cash you front while waiting.',d:0,step:0.5},
   {h:1,id:'bond',m:MODEL_KEYS,l:'Bond premium (% of bid)',s:'Ask a surety for a quote on construction.',d:0,step:0.1},
-  {id:'drive',m:['supplies','labor','construction'],l:'Fuel and drive time ($)',s:'Gas, and what you charge for the time spent driving to the job.',d:0,step:5,isNew:true},
+  {id:'drive',m:['supplies','labor','construction'],l:'Drive time ($)',s:'What you charge to drive to the job. It is added to the price.',d:0,step:10,isNew:true},
   {id:'fixed',m:MODEL_KEYS,l:'Other costs for this job ($)',s:'Permits, insurance, your own time, anything not in the rows above.',d:0,step:10}
 ];
 function pick(v,m){ if(v===undefined||v===null) return ''; if(typeof v==='object') return v[m]!==undefined?v[m]:(v.def!==undefined?v.def:''); return v; }
@@ -1645,7 +1645,7 @@ function quoteBuild(job){ return quoteBuildFor(model,R(),params(),job); }
 function quoteBuildFor(m,rs,p,job){
   const N=computeBid(m,rs,p);
   if(!N.priced||!(N.rev>0)) return null;
-  const co=gv(p,'coAmt',0), al=gv(p,'allow',0), core=Math.max(0,N.rev-co-al);
+  const co=gv(p,'coAmt',0), al=gv(p,'allow',0), dv=N.drive||0, core=Math.max(0,N.rev-co-al-dv);
   const W=N.lines.map(function(L){ return L.ok?(L.rev!==undefined?L.rev:(L.cost||0)):0; });
   const sum=W.reduce(function(a,b){ return a+b; },0);
   const items=[]; let used=0;
@@ -1660,6 +1660,7 @@ function quoteBuildFor(m,rs,p,job){
     items.sort(function(a,b){ return order.indexOf(a.sec)-order.indexOf(b.sec); });
   }
   else { items.push({desc:job||'Work as described',qty:'',price:round2(core)}); used=round2(core); }
+  if(dv>0){ items.push({desc:'Drive time',qty:'',price:round2(dv),sec:''}); used=round2(used+dv); }
   return {items:items,co:co,allow:al,total:round2(used+co+al)};
 }
 function quoteModel(){
