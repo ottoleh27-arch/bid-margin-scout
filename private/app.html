@@ -13,10 +13,14 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts are hosted on this site (SIL Open Font License, see /fonts/LICENSES.txt). No request goes to Google. */
+@font-face{font-family:"Lexend";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/lexend-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/source-sans-3-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/dm-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* See DESIGN.md. Black and white. One grotesk, mono for figures, hairlines, no decoration.
    The only color is meaning: the verdict stamp and the rule-check pills. */
 :root{
@@ -871,10 +875,16 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       </section>
     </div>
     <p class="hint" style="margin-top:14px;max-width:70ch">Everything here is stored in this browser on this device. Use Export backup on the Saved bids page to keep a copy or move it to another computer.</p>
+    <section class="card" id="privacyCard" aria-labelledby="privacyH" style="margin-top:14px;max-width:70ch">
+      <h2 id="privacyH">Your data</h2>
+      <p class="hint">We do not keep copies of your bids, customers or invoices. To erase everything saved in this browser, use the button below. This cannot be undone, so export a backup first if you want one. To ask us to delete your account record too, see <a href="/delete-my-data">Delete my data</a>.</p>
+      <div class="btnrow"><button type="button" class="ghost" id="wipeBtn">Delete everything on this device</button></div>
+      <p class="status" id="wipeMsg" role="status"></p>
+    </section>
   </div>
 
   <footer>
-    <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+    <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a> · <a href="/cookies">Cookies</a> · <a href="/delete-my-data">Delete my data</a></p>
     <p>These are estimates to help you decide whether to bid, not legal advice. Subcontracting limits come from FAR 52.219-14 and 13 CFR 125.6, the nonmanufacturer rule from 13 CFR 121.406, and bond thresholds from FAR 28.102. The SBA has said it may revise the subcontracting limits, so confirm them. Read the clauses in the actual solicitation, and never assign a contract to another company without the buyer's written approval.</p>
   </footer>
 </div>
@@ -3003,6 +3013,20 @@ function setupNudge(){
   const at=+ssGet(SETUP_AT_KEY)||0; if(at&&Date.now()-at<15*60*1000) return;
   if(setupSteps().complete) return; setupOpen=true; ssSet(SETUP_OPEN_KEY,'1'); setupHtml=''; setupRefresh();
 }
+
+// ===== Delete everything stored on this device =====
+(function(){
+  const btn=$('wipeBtn'); if(!btn) return;
+  btn.addEventListener('click',function(){
+    if(!confirm('Delete everything saved in this browser?\n\nThis permanently removes your saved bids, customers, invoices, business details and settings on this device. It cannot be undone. Use Export backup first if you want a copy.')) return;
+    let failed=false;
+    [localStorage,sessionStorage].forEach(function(st){ try{ Object.keys(st).filter(function(k){ return k.indexOf('bms.')===0; }).forEach(function(k){ st.removeItem(k); }); }catch(e){ failed=true; } });
+    if(failed){ $('wipeMsg').textContent='This browser would not let us erase everything. Clear this site\'s data in your browser settings instead.'; return; }
+    dirty=false; isExample=true;
+    $('wipeMsg').textContent='Deleted. Reloading.';
+    setTimeout(function(){ location.replace('/app'); },400);
+  });
+})();
 
 // ===== Search and spreadsheet downloads =====
 const GS_PAGES=[['home','Home'],['calc','Bid calculator'],['saved','Saved bids'],['compare','Compare bids'],['customers','Customers'],['invoices','Invoices'],['reports','Reports'],['biz','My business']];

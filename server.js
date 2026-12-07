@@ -1,5 +1,5 @@
 'use strict';
-const { createApp } = require('./app');
+const { createApp, signInEmailBody } = require('./app');
 const { makeExtractor } = require('./extract');
 
 const env = process.env;
@@ -19,7 +19,7 @@ async function sendMail(to, link) {
       from: env.MAIL_FROM || 'Bid Margin Scout <onboarding@resend.dev>',
       to: [to],
       subject: 'Your Bid Margin Scout sign-in link',
-      text: 'Hello,\n\nUse the link below to sign in to Bid Margin Scout. It is valid for 15 minutes.\n\n' + link + '\n\nIf you did not request this email, you may safely ignore it.\n\nBid Margin Scout\nhttps://bidmarginscout.com'
+      text: signInEmailBody(link, env.BUSINESS_ADDRESS)
     })
   });
   if (!r.ok) {

@@ -252,3 +252,5 @@
 @media (max-width:900px){.l-app{grid-template-columns:minmax(0,1fr)}.l-app-side{display:none}.l-app-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.l-app-cols{grid-template-columns:minmax(0,1fr)}}
 
 .l-foot a,.l-foot p a{color:var(--band-ink);text-decoration:underline;text-underline-offset:2px}
+
+.l-skip{position:absolute;left:-999px;top:8px;background:#EA580C;color:#0B1220;padding:8px 12px;border-radius:6px;font-weight:700;z-index:100;text-decoration:none}.l-skip:focus{left:8px}

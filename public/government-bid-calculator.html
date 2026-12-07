@@ -48,6 +48,7 @@ table{border-collapse:collapse;width:100%;max-width:560px;font-size:16px;backgro
 .cta{background:#0b1220;color:#f8fafc;border-radius:14px;padding:26px 24px;margin:44px 0 10px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cta h2{margin:0 0 4px;font-size:24px;color:#fff}.cta p{margin:0;color:#cbd5e1;max-width:52ch;font-size:16px}
 .rel{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.rel a{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:600;color:var(--ink)}.rel a:hover{border-color:#ea580c}
 .small{font-size:14px;color:var(--muted)}
+.skip{position:absolute;left:-999px;top:8px;background:#ea580c;color:#0b1220;padding:8px 12px;border-radius:6px;font-weight:700;z-index:30;text-decoration:none}.skip:focus{left:8px}
 footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);font-size:14px}footer p{margin:0 0 8px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:#0b1220;color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:20}.toast.on{opacity:1;transform:translateX(-50%)}
 .sticky{display:none}
@@ -101,8 +102,9 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
 <header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/markup-vs-margin-calculator">Markup vs margin</a><a href="/government-bid-calculator">Government bid check</a></nav><button type="button" class="btn nowrap" data-buy>Start free trial</button></div></header>
-<main>
+<main id="main">
 <h1>Government bid calculator and checklist</h1>
 <p class="lede">Check your price, profit and margin, then check the rules that decide whether you can perform the job the way you priced it. Runs in your browser, nothing is sent or saved.</p>
 <ul class="badges"><li>Free</li><li>Instant results</li><li>No sign-up</li><li>Nothing is saved or sent</li></ul><div class="qc" data-qc>
@@ -150,7 +152,7 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 <h2>Before you bid on a government job</h2>
 <div class="prose"><p>A price that looks profitable can still be a bad bid if you cannot legally perform it the way you priced it. Run through these before you submit.</p></div>
 <div class="grid">
-<div class="cell"><h3>Are you registered?</h3><p>Federal bids need a SAM.gov registration and a Unique Entity ID. Many states and cities have their own vendor lists.</p></div>
+<div class="cell"><h3>Are you registered?</h3><p>To win most federal contracts you need a SAM.gov registration and a Unique Entity ID. Many states and cities have their own vendor lists.</p></div>
 <div class="cell"><h3>Is it a set-aside?</h3><p>Small business, 8(a), HUBZone, women-owned and service-disabled veteran set-asides add rules on who may do the work.</p></div>
 <div class="cell"><h3>How much can you subcontract?</h3><p>On set-asides, limits cap what you may pay firms that are not similarly situated. See the table below.</p></div>
 <div class="cell"><h3>Are bonds required?</h3><p>Federal construction above $150,000 needs a bid guarantee plus performance and payment bonds. Smaller jobs may need an alternative.</p></div>
@@ -178,7 +180,8 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 </main>
 <footer>
 <p>These are estimates to help you decide, not legal, tax or accounting advice. Questions or a problem? @@CONTACT@@.</p>
-<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/">Bid Margin Scout</a></p>
+<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/refunds">Refunds</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/delete-my-data">Delete my data</a> &middot; <a href="/">Bid Margin Scout</a></p>
+<p>&copy; 2026 Bid Margin Scout &middot; @@ADDRESS@@</p>
 </footer>
 <div class="sticky"><button type="button" class="btn" data-buy>Start 7-day free trial</button><span>Then $20 a month</span></div>
 <div class="toast" id="buyMsg" role="status"></div>

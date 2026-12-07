@@ -1,5 +1,6 @@
 <div class="l" id="landing">
   <!--PREVIEWBANNER-->
+  <a class="l-skip" href="#main">Skip to main content</a>
   <header class="l-nav">
     <div class="l-wrap l-navin">
       <a class="l-brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M6.5 17V12M12 17V7.5M17.5 17v-3.5" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/></svg>Bid Margin Scout</a>
@@ -7,7 +8,7 @@
       <div class="l-navact"><a class="l-signin" href="#signin">Sign in</a><button class="l-btn l-btn-primary" type="button" data-buy>Start 7-day free trial</button></div>
     </div>
   </header>
-  <main>
+  <main id="main">
     <section class="l-hero" id="top">
       <div class="l-bp" aria-hidden="true">
         <svg viewBox="0 0 520 360" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 300h440"/><path d="M90 300V170l170-110 170 110v130"/><path d="M90 170h340"/><rect x="225" y="215" width="70" height="85"/><rect x="130" y="205" width="55" height="48"/><rect x="335" y="205" width="55" height="48"/><path d="M90 330h340M90 322v16M430 322v16"/><path d="M470 60v240M462 60h16M462 300h16"/><path d="M130 205v48M185 205v48M130 229h55"/><path d="M335 229h55"/><text x="238" y="346" fill="currentColor" stroke="none" font-size="12" font-family="DM Mono,monospace">34'-0"</text><text x="478" y="186" fill="currentColor" stroke="none" font-size="12" font-family="DM Mono,monospace">22'-6"</text></svg>
@@ -73,7 +74,7 @@
     <section class="l-sec l-alt l-try" id="try">
       <div class="l-wrap">
         <p class="l-kicker">Try it now. No sign-up.</p>
-        <h2>Check any bid in 20 seconds.</h2>
+        <h2>Check any bid in about a minute.</h2>
         <p class="l-lead">Type in your costs and the profit you want. You get the price to quote, your real margin and a verdict on whether the job is worth bidding. The full tool adds taxes, change orders, bonds and financing, then builds the customer quote.</p>
         <!--QC-->
         <p class="l-fine" style="margin-top:18px">Free calculators: <a href="/construction-bid-calculator">construction bid calculator</a> · <a href="/markup-vs-margin-calculator">markup vs margin</a> · <a href="/government-bid-calculator">government bid check</a></p>
@@ -292,7 +293,7 @@
           <details><summary>Is there a contract? Can I cancel any time?</summary><p>There is no contract. It is month to month at $20, and you can cancel from the Manage billing button inside the app. If you cancel during the 7-day trial you are not charged.</p></details>
           <details><summary>Can my customer accept or sign the quote online?</summary><p>Not yet. You send the quote by email, text or as a PDF, and your customer replies to approve it. Add your own terms and a deposit line, and use your own e-signature tool if you want a signature. Customer-accepts-online is not built in.</p></details>
           <details><summary>Can I use it on my phone?</summary><p>Yes. It works in the browser on a phone, tablet or computer. Your saved bids live in the browser you use, so export a backup file to move them to another device.</p></details>
-          <details><summary>I only bid a few jobs a month. Is it worth it?</summary><p>One unprofitable bid avoided pays for months of the plan. Try the free check above on a real job first. If the numbers surprise you, start the trial.</p></details>
+          <details><summary>I only bid a few jobs a month. Is it worth it?</summary><p>The plan is $20 a month, which is small next to a single bid that loses money. Try the free check above on a real job first. If the numbers surprise you, start the trial.</p></details>
           <details><summary>Do you keep my screenshots?</summary><p>No. A screenshot is sent to be read, the items come back, and Bid Margin Scout does not store the image.</p></details>
           <details><summary>Is this legal advice?</summary><p>No. The checks are estimates based on federal rules and are there to help you decide. Read the clauses in the actual solicitation before you bid.</p></details>
           <details><summary>How does the free trial work?</summary><p>You get 7 days of full access. Checkout asks for a card, but you are not charged until the trial ends, and you can cancel before then from the Manage billing button inside the app. After the trial it is $20 a month, taxes included, with no add-on fees.</p></details>
@@ -307,7 +308,7 @@
           <p class="l-kicker">Price</p>
           <h2>One plan for every bid</h2>
           <div class="l-amount">$20<small>a month, taxes included</small></div>
-          <p class="l-payback"><b>Try it free for 7 days.</b> Avoid a single unprofitable bid and the subscription has paid for itself.</p>
+          <p class="l-payback"><b>Try it free for 7 days.</b> If it helps you skip even one bid that would have lost money, it has likely paid for itself.</p>
         </div>
         <div>
           <ul class="l-incl">
@@ -329,7 +330,7 @@
     <div class="l-wrap l-footgrid">
       <div>
         <h3>Already subscribed? Sign in</h3>
-        <p>Enter the email address you used at checkout and we will send a sign-in link that remains valid for 15 minutes.</p>
+        <p>Enter the email address you used at checkout and we will send a sign-in link that remains valid for 15 minutes. We use your email only to send this link. See our <a href="/privacy" style="color:inherit">Privacy Policy</a>.</p>
         <form id="restoreForm">
           <input type="email" id="restoreEmail" placeholder="you@example.com" autocomplete="email" required aria-label="Email address">
           <button class="l-btn l-btn-light" type="submit">Email me a sign-in link</button>
@@ -339,9 +340,10 @@
       <div>
         <h3>Bid Margin Scout</h3>
         <p>These figures are estimates intended to support your bidding decisions. They are not legal advice. For public work, read the clauses in the actual solicitation before you submit.</p>
-        <p>Questions or a problem? We read every message: @@CONTACT@@.</p>
+        <p>Questions or a problem? @@CONTACT@@.</p>
         <p><a href="/construction-bid-calculator" style="color:inherit">Construction bid calculator</a> · <a href="/markup-vs-margin-calculator" style="color:inherit">Markup vs margin</a> · <a href="/government-bid-calculator" style="color:inherit">Government bid check</a></p>
-        <p><a href="/terms" style="color:inherit">Terms</a> · <a href="/privacy" style="color:inherit">Privacy</a></p>
+        <p><a href="/terms" style="color:inherit">Terms</a> · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/refunds" style="color:inherit">Refunds</a> · <a href="/cookies" style="color:inherit">Cookies</a> · <a href="/delete-my-data" style="color:inherit">Delete my data</a></p>
+        <p>&copy; 2026 Bid Margin Scout · @@ADDRESS@@</p>
       </div>
     </div>
   </footer>

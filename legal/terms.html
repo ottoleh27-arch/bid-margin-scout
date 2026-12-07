@@ -1,31 +1,93 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Terms of Service · Bid Margin Scout</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2309090b'/%3E%3Cpath d='M6.5 17V12M12 17V7.5M17.5 17v-3.5' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Service | Bid Margin Scout</title>
+<meta name="description" content="The terms for using Bid Margin Scout: free trial, monthly subscription, automatic renewal, cancelling, and what the estimates are and are not.">
+<link rel="canonical" href="https://bidmarginscout.com/terms">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-body{margin:0;background:#fafafa;color:#09090b;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
-a{color:#09090b}
-h1{font-size:36px;letter-spacing:-.03em;line-height:1.1;margin:24px 0 6px}
-h2{font-size:20px;margin:34px 0 6px;letter-spacing:-.01em}
-p,li{color:#3f3f46} .meta{color:#5b5b63;font-size:14px}
-nav a{font-weight:600;text-decoration:none}
-@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}a{color:#fafafa}p,li{color:#d4d4d8}.meta{color:#a1a1aa}}
-</style></head><body><main>
-<nav><a href="/">← Bid Margin Scout</a></nav>
+:root{--bg:#fafafa;--ink:#09090b;--body:#3f3f46;--muted:#52525b;--line:#d4d4d8;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#09090b;--ink:#fafafa;--body:#d4d4d8;--muted:#a1a1aa;--line:#3f3f46;--card:#111114}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.skip{position:absolute;left:-999px;top:8px;background:#ea580c;color:#0b1220;padding:8px 12px;border-radius:6px;font-weight:700;z-index:5}.skip:focus{left:8px}
+main{max-width:740px;margin:0 auto;padding:32px 20px 40px}
+a{color:var(--ink)}a:focus-visible{outline:3px solid #ea580c;outline-offset:2px}
+h1{font-size:clamp(30px,6vw,38px);letter-spacing:-.03em;line-height:1.1;margin:22px 0 6px}
+h2{font-size:21px;margin:34px 0 6px;letter-spacing:-.01em;line-height:1.25}
+p,li{color:var(--body)}li{margin:0 0 6px}
+.meta{color:var(--muted);font-size:14px}
+.top a{font-weight:600;text-decoration:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.box p{margin:0 0 8px}.box p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0;background:var(--card)}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:var(--body)}th{color:var(--ink)}
+.tw{overflow-x:auto}
+footer{max-width:740px;margin:0 auto;padding:10px 20px 70px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer p{margin:10px 0;color:var(--muted)}footer a{color:var(--muted)}
+@media (max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{position:absolute;left:-999px}tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 8px;background:var(--card)}td{border:0;padding:4px 2px}td::before{content:attr(data-label) ": ";font-weight:650;color:var(--ink)}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<nav class="top" aria-label="Back to the site"><a href="/">&larr; Bid Margin Scout</a></nav>
 <h1>Terms of Service</h1>
-<p class="meta">Last updated December 2026. This is a plain-language summary of how the service works.</p>
+<p class="meta">Last updated December 6, 2026.</p>
+
+<p>These Terms are an agreement between you and Bid Margin Scout (&ldquo;we&rdquo;, &ldquo;us&rdquo;), @@ADDRESS@@. By starting a free trial, subscribing or using the paid tool, you agree to these Terms and to our <a href="/privacy">Privacy Policy</a>. If you do not agree, please do not use the service. The free calculators on our site can be used without an account.</p>
+
 <h2>What Bid Margin Scout is</h2>
-<p>Bid Margin Scout is a calculator that estimates the profit on a government or private bid, flags common rules on public work, and helps you prepare a customer quote. It gives estimates only. It is not legal, tax, accounting or contracting advice. You are responsible for the prices, terms and wording of every quote you send to a customer. For public work, always read the solicitation and its clauses, and check current rules, before you bid.</p>
-<h2>Your account and subscription</h2>
-<p>New subscribers get a 7-day free trial. Checkout asks for a card, and you are not charged until the trial ends. Cancel before then and you pay nothing. After the trial, access costs $20 a month, taxes included, billed monthly through Stripe until you cancel. You can cancel at any time from the Manage billing button in the app. After you cancel, your access ends at the end of the period you have already paid for, unless the billing page says otherwise. If a payment fails, access may stop until it is fixed.</p>
-<h2>Refunds</h2>
-<p>If you think you were charged in error, @@CONTACT@@ and we will look into it.</p>
+<p>Bid Margin Scout is a calculator that estimates the profit on a government or private bid, flags common rules on public work, and helps you prepare a customer quote and invoice. It gives estimates only. It is not legal, tax, accounting or contracting advice, and it does not submit bids for you. You are responsible for the prices, terms and wording of every quote and invoice you send to a customer. For public work, always read the solicitation and its clauses, and check current rules, before you bid.</p>
+
+<h2>Who can use it</h2>
+<p>The service is for businesses and the people who run them. You must be at least 18 years old and able to enter into a contract. The service is not directed to children, and we do not knowingly collect information from anyone under 18.</p>
+
+<h2>Free trial, subscription and automatic renewal</h2>
+<div class="box">
+<p><strong>The short version:</strong> 7 days free. Then $20 a month, taxes included, charged automatically every month until you cancel. Cancel any time from the Manage billing button in the app.</p>
+</div>
+<ul>
+<li><strong>Free trial.</strong> New subscribers get a 7-day free trial. Checkout asks for a card so the subscription can start, and you are not charged during the trial. If you cancel before the trial ends, you pay nothing.</li>
+<li><strong>Automatic renewal.</strong> When the trial ends, your card is charged $20, taxes included, and then again every month on the same date, through Stripe, until you cancel. Your subscription renews automatically each month unless you cancel.</li>
+<li><strong>How to cancel.</strong> Open the app and select Manage billing. It opens Stripe&rsquo;s billing page, where you can cancel in a few clicks. You can also email us and we will cancel it for you. Cancelling takes effect at the end of the period you have already paid for, and you keep access until then. You will not be charged again.</li>
+<li><strong>Price changes.</strong> If we change the price, we will tell you at least 30 days before it applies to you, by email or on the site, and you can cancel before it takes effect.</li>
+<li><strong>Failed payments.</strong> If a payment fails, access may stop until it is fixed.</li>
+<li><strong>Refunds.</strong> See our <a href="/refunds">Refund Policy</a>.</li>
+</ul>
+
+<h2>Your data and your quotes</h2>
+<p>Your saved bids, customers, invoices, and the business details you enter are stored in your own browser on your own device. We do not receive them and we cannot recover them if you clear your browser data or lose the device, so use Export backup to keep a copy. You are responsible for the information you enter about your own customers and for sending quotes and invoices lawfully. When you use screenshot reading, you give us permission to send that image to our reading provider only to read the line items for you. See the <a href="/privacy">Privacy Policy</a> for details.</p>
+
 <h2>Using the service</h2>
-<p>Do not misuse the service, resell access, share your sign-in with others, or try to break or overload it. Screenshot reading has monthly and daily limits so it stays available to everyone.</p>
+<p>Do not misuse the service, resell access, share your sign-in with others, scrape it, upload content you do not have the right to use, use it for anything unlawful, or try to break or overload it. Screenshot reading has monthly and daily limits so it stays available to everyone.</p>
+
+<h2>Our rights</h2>
+<p>We own the service, its design and the Bid Margin Scout name. While your subscription is active, we give you a limited, non-exclusive, non-transferable right to use it for your own business. You keep ownership of your own data and quotes.</p>
+
+<h2>Availability and changes</h2>
+<p>We may update, change or pause the service, for example for maintenance. If we decide to end the service, we will tell you in advance and refund any time you have paid for and not used.</p>
+
 <h2>No guarantee</h2>
-<p>The service is provided as is. We do not promise that results are correct, that rules have not changed, or that the service will always be available. To the extent the law allows, we are not liable for lost profits, lost bids or other losses that come from using the estimates. Your decisions about what to bid are your own.</p>
-<h2>Changes</h2>
-<p>We may update the service and these terms. If a change is significant we will say so on the site.</p>
+<p>The service is provided &ldquo;as is&rdquo;. We do not promise that results are correct, that rules have not changed, or that the service will always be available. Your decisions about what to bid and what to charge are your own.</p>
+
+<h2>Limit of liability</h2>
+<p>To the extent the law allows, we are not liable for lost profits, lost bids, lost data or other indirect losses that come from using the estimates or the service, and our total liability to you for any claim is limited to the amount you paid us in the 12 months before the claim. Some places do not allow certain limits, so these apply only as far as your local law permits. Nothing in these Terms limits rights you have under law that cannot be waived.</p>
+
+<h2>Ending your account</h2>
+<p>You can stop using the service and cancel at any time. We may suspend or end your access if you break these Terms or misuse the service; if we do this for a reason other than your misuse, we will refund the unused part of the period you paid for.</p>
+
+<h2>Governing law</h2>
+<p>These Terms are governed by the laws of the State of California, USA, without regard to its conflict-of-law rules.</p>
+
+<h2>Changes to these Terms</h2>
+<p>We may update these Terms. The date at the top shows when they last changed. If a change is significant, we will tell you on the site or by email before it applies to you.</p>
+
 <h2>Contact</h2>
-<p>To reach us, @@CONTACT@@.</p>
-</main></body></html>
+<p>Bid Margin Scout, @@ADDRESS@@. To reach us, @@CONTACT@@.</p>
+
+</main>
+<footer>
+<nav aria-label="Legal pages"><p><a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/refunds">Refund Policy</a> &middot; <a href="/cookies">Cookie Policy</a> &middot; <a href="/delete-my-data">Delete my data</a></p></nav>
+<p>Bid Margin Scout &middot; @@ADDRESS@@ &middot; @@CONTACT@@</p>
+</footer>
+</body></html>

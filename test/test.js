@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { createApp, sign, cleanBase } = require('../app');
+const { createApp, sign, cleanBase, signInEmailBody } = require('../app');
 const { parseModelJson } = require('../extract');
 
 const env = { SESSION_SECRET: 'x'.repeat(32), STRIPE_PRICE_ID: 'price_1', BASE_URL: 'http://localhost', SCANS_PER_MONTH: '2', RESEND_API_KEY: 'test' };
@@ -509,6 +509,62 @@ test('free calculator pages are served with their own title, canonical link, sch
   for (const raw of ['/index.html', '/construction-bid-calculator.html', '/government-bid-calculator.html']) assert.equal((await fetch(base + raw)).status, 404, raw + ' must not be served raw');
   assert.equal((await fetch(base + '/qc.js')).status, 200);
   for (const f of ['/favicon.ico', '/favicon.png', '/apple-touch-icon.png', '/og.png']) assert.equal((await fetch(base + f)).status, 200, f + ' should exist');
+  srv.close();
+});
+
+test('checkout tells the buyer about the trial, automatic renewal, how to cancel, and links the legal pages', async () => {
+  const { base, server } = await boot();
+  global.__lastCheckout = null;
+  const r = await post(base, '/api/checkout', {});
+  assert.equal(r.status, 200);
+  const msg = global.__lastCheckout.custom_text.submit.message;
+  assert.ok(/7-day free trial/.test(msg) && /\$20 a month/.test(msg) && /renews automatically/.test(msg) && /Cancel any time/.test(msg), 'renewal terms are stated');
+  ['/terms', '/privacy', '/refunds'].forEach(p => assert.ok(msg.includes(p + ')'), 'links ' + p));
+  assert.ok(msg.length < 1000, 'stays under the Stripe limit');
+  assert.equal(global.__lastCheckout.subscription_data.trial_period_days, 7);
+  server.close();
+});
+
+test('sign-in email says why it was sent, who sent it, and where they are', () => {
+  const body = signInEmailBody('https://bidmarginscout.com/api/login?token=abc');
+  assert.ok(body.includes('https://bidmarginscout.com/api/login?token=abc') && /15 minutes/.test(body));
+  assert.ok(/P\.O\. Box 19036, Anaheim, California 92817/.test(body), 'postal address in the footer');
+  assert.ok(/someone asked for a sign-in link/.test(body) && /do not send marketing email/.test(body) && body.includes('/privacy'));
+  assert.ok(signInEmailBody('x', 'PO Box 5, Town').includes('PO Box 5, Town'), 'address can be overridden');
+});
+
+test('legal pages: terms, privacy, refunds, cookies and data deletion are served with business details and the right facts', async () => {
+  const srv = createApp({ stripe: fakeStripe('active'), extractRows: async () => [], sendMail: async () => {}, env: Object.assign({}, env, { CONTACT_EMAIL: 'help@example.com' }) }).listen(0);
+  await new Promise(r => srv.once('listening', r));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const get = async p => { const r = await fetch(base + p); assert.equal(r.status, 200, p); return r.text(); };
+  const pages = {};
+  for (const p of ['/terms', '/privacy', '/refunds', '/cookies', '/delete-my-data']) {
+    const t = pages[p] = await get(p);
+    assert.ok(!t.includes('@@'), p + ' has no leftover placeholder');
+    assert.ok(t.includes('P.O. Box 19036, Anaheim, California 92817') && t.includes('mailto:help@example.com'), p + ' shows address and contact');
+    assert.ok(t.includes('<link rel="canonical" href="https://bidmarginscout.com' + p + '">') && /<h1>/.test(t) && t.includes('href="#main"'), p + ' canonical, heading, skip link');
+    ['/terms', '/privacy', '/refunds', '/cookies', '/delete-my-data'].forEach(q => assert.ok(t.includes('href="' + q + '"'), p + ' links to ' + q));
+    assert.ok(!/fonts\.googleapis|google-analytics|googletagmanager|facebook\.net/.test(t), p + ' loads nothing third party');
+  }
+  assert.ok(/renews automatically/.test(pages['/terms']) && /30 days/.test(pages['/terms']) && /Manage billing/.test(pages['/terms']) && /18/.test(pages['/terms']) && /California/.test(pages['/terms']));
+  assert.ok(/Anthropic/.test(pages['/privacy']) && /Stripe/.test(pages['/privacy']) && /Resend/.test(pages['/privacy']) && /do not sell/.test(pages['/privacy']) && /under 18/.test(pages['/privacy']) && /30 days/.test(pages['/privacy']));
+  assert.ok(/7 days/.test(pages['/refunds']) && /7-day free trial/.test(pages['/refunds']) && /charged by mistake/.test(pages['/refunds']));
+  assert.ok(/bms_session/.test(pages['/cookies']) && /35 days/.test(pages['/cookies']) && /no advertising|do not use advertising/.test(pages['/cookies']));
+  assert.ok(/mailto:help@example\.com\?subject=Delete%20my%20data/.test(pages['/delete-my-data']) && /Delete everything on this device/.test(pages['/delete-my-data']));
+  const sm = await get('/sitemap.xml');
+  ['/refunds', '/cookies', '/delete-my-data'].forEach(p => assert.ok(sm.includes(p), 'sitemap has ' + p));
+  const home = await get('/');
+  ['/terms', '/privacy', '/refunds', '/cookies', '/delete-my-data'].forEach(p => assert.ok(home.includes('href="' + p + '"'), 'home links ' + p));
+  assert.ok(home.includes('P.O. Box 19036') && !home.includes('@@'), 'home footer has the postal address');
+  for (const p of ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator']) {
+    const t = await get(p); assert.ok(t.includes('href="/refunds"') && t.includes('P.O. Box 19036') && t.includes('href="#main"'), p + ' footer and skip link');
+  }
+  const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'private', 'app.html'), 'utf8');
+  assert.ok(app.includes('id="wipeBtn"') && app.includes('href="/delete-my-data"') && !/fonts\.googleapis|fonts\.gstatic/.test(app) && !/fonts\.googleapis|fonts\.gstatic/.test(home), 'app has the delete button and no Google fonts');
+  const csp = (await fetch(base + '/')).headers.get('content-security-policy');
+  assert.ok(/font-src 'self';/.test(csp) && !/googleapis|gstatic/.test(csp), 'CSP no longer allows Google');
+  for (const f of ['lexend-latin-wght-normal.woff2', 'source-sans-3-latin-wght-normal.woff2', 'dm-mono-latin-400-normal.woff2', 'dm-mono-latin-500-normal.woff2', 'LICENSES.txt']) assert.equal((await fetch(base + '/fonts/' + f)).status, 200, f);
   srv.close();
 });
 

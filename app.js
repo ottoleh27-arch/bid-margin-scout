@@ -5,6 +5,7 @@ const express = require('express');
 
 const COOKIE = 'bms_session';
 const SESSION_DAYS = 35;
+const DEFAULT_ADDRESS = 'P.O. Box 19036, Anaheim, California 92817';
 const ACTIVE = new Set(['active', 'trialing']);
 const IMG_RE = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/;
 
@@ -49,6 +50,14 @@ function cleanBase(v) {
   return '';
 }
 
+// The text of the sign-in email. It says why the person got it and who sent it.
+function signInEmailBody(link, address) {
+  return 'Hello,\n\nUse the link below to sign in to Bid Margin Scout. It is valid for 15 minutes.\n\n' + link +
+    '\n\nIf you did not request this email, you can safely ignore it. Nobody can sign in without this link.' +
+    '\n\n--\nYou received this one-time message because someone asked for a sign-in link for this email address at bidmarginscout.com. We only send it when you ask for it, and we do not send marketing email from this address.' +
+    '\nBid Margin Scout, ' + (address || DEFAULT_ADDRESS) + '\nPrivacy: https://bidmarginscout.com/privacy';
+}
+
 function createApp({ stripe, extractRows, sendMail, env }) {
   const cfg = {
     secret: String(env.SESSION_SECRET || '').trim(),
@@ -69,7 +78,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
     if (cfg.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
     next();
   });
@@ -177,6 +186,7 @@ function createApp({ stripe, extractRows, sendMail, env }) {
         line_items: [{ price: await priceFor(), quantity: 1 }],
         allow_promotion_codes: true,
         subscription_data: { trial_period_days: 7 },
+        custom_text: { submit: { message: 'Your 7-day free trial starts today. You are not charged until it ends. After that it is $20 a month, taxes included, and renews automatically until you cancel. Cancel any time from Manage billing in the app. By continuing you agree to the [Terms](' + baseFor(req) + '/terms), the [Privacy Policy](' + baseFor(req) + '/privacy) and the [Refund Policy](' + baseFor(req) + '/refunds).' } },
         success_url: baseFor(req) + '/api/claim?session_id={CHECKOUT_SESSION_ID}',
         cancel_url: baseFor(req) + '/?canceled=1'
       });
@@ -292,35 +302,44 @@ function createApp({ stripe, extractRows, sendMail, env }) {
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(PRIV, 'app.html'));
   }));
+  function contactEmail() { return String(env.CONTACT_EMAIL || '').trim().replace(/[^A-Za-z0-9@._+-]/g, ''); }
   function contactHtml() {
-    const contact = String(env.CONTACT_EMAIL || '').trim().replace(/[^A-Za-z0-9@._+-]/g, '');
+    const contact = contactEmail();
     return contact ? 'email us at <a href="mailto:' + contact + '">' + contact + '</a>' : 'use the contact details on your Stripe receipt';
   }
+  function addressHtml() {
+    return String(env.BUSINESS_ADDRESS || DEFAULT_ADDRESS).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  }
+  function fill(html) {
+    const contact = contactEmail();
+    return html.replace(/@@CONTACT@@/g, contactHtml()).replace(/@@ADDRESS@@/g, addressHtml())
+      .replace(/@@DELETEMAIL@@/g, contact ? 'mailto:' + contact + '?subject=' + encodeURIComponent('Delete my data') : '/privacy');
+  }
   function publicPage(file) {
-    return fs.readFileSync(path.join(PUB, file), 'utf8').replace(/@@CONTACT@@/g, contactHtml());
+    return fill(fs.readFileSync(path.join(PUB, file), 'utf8'));
   }
   function legal(file) {
     return (req, res) => {
-      const html = fs.readFileSync(path.join(__dirname, 'legal', file), 'utf8').replace(/@@CONTACT@@/g, contactHtml());
-      res.type('html').send(html);
+      res.type('html').send(fill(fs.readFileSync(path.join(__dirname, 'legal', file), 'utf8')));
     };
   }
   app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
   // Free calculator pages. They exist so that a search for the tool lands on the tool.
+  const LEGAL = [{ slug: 'terms', file: 'terms.html' }, { slug: 'privacy', file: 'privacy.html' }, { slug: 'refunds', file: 'refunds.html' }, { slug: 'cookies', file: 'cookies.html' }, { slug: 'delete-my-data', file: 'delete-my-data.html' }];
   const PAGES = ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator'];
   app.get('/sitemap.xml', (req, res) => {
     const b = baseFor(req);
     const day = new Date().toISOString().slice(0, 10);
-    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/'].concat(PAGES, ['/terms', '/privacy']).map(p => '<url><loc>' + b + p + '</loc><lastmod>' + day + '</lastmod></url>').join('') + '</urlset>');
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/'].concat(PAGES, LEGAL.map(l => '/' + l.slug)).map(p => '<url><loc>' + b + p + '</loc><lastmod>' + day + '</lastmod></url>').join('') + '</urlset>');
   });
   PAGES.forEach(p => app.get(p, (req, res) => res.type('html').send(publicPage(p.slice(1) + '.html'))));
   app.get('/contractor-bid-calculator', (req, res) => res.redirect(301, '/construction-bid-calculator'));
   // the raw .html files are templates, never served as they are
   app.get(/\.html?$/i, (req, res) => res.status(404).type('text/plain').send('Not found'));
-  app.get('/terms', legal('terms.html'));
-  app.get('/privacy', legal('privacy.html'));
+  LEGAL.forEach(l => app.get('/' + l.slug, legal(l.file)));
+  app.use('/fonts', express.static(path.join(PUB, 'fonts'), { maxAge: '30d', immutable: true }));
   app.use(express.static(PUB, { index: false, extensions: [], maxAge: '30m' }));
   return app;
 }
 
-module.exports = { createApp, sign, verify, cleanBase };
+module.exports = { createApp, sign, verify, cleanBase, signInEmailBody, DEFAULT_ADDRESS };
