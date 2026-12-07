@@ -42,6 +42,8 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
   // change orders and allowances apply to every bid type
   const coAmt=priced?gv(p,'coAmt',0):0, coCost=priced?gv(p,'coCost',0):0, allow=priced?gv(p,'allow',0):0;
   rev=rev+coAmt+allow;
+  // allIn: the price also covers the one-off "other costs" for the job, with the same percent added on top
+  if(p.allIn&&priced){ const fx=gv(p,'fixed',0); if(fx>0) rev+=upOf(fx,p); }
   items=items.concat([{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
@@ -76,9 +78,10 @@ function computeSupplies(rows,p){
   const fin=cost*(gv(p,'apr',0)/100)*gap/365;
   const bond=rev*gv(p,'bond',0)/100;
   const fixed=priced>0?gv(p,'fixed',0):0;
+  if(p.allIn&&priced>0&&ship>0) rev+=upOf(ship,p);   // shipping is priced in too
   return finish('supplies',p,rev,[
-    {label:'Goods',amt:cost},{label:'Freight and handling',amt:ship},{label:'Financing while you wait',amt:fin},
-    {label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
+    {label:'Goods',amt:cost},{label:'Shipping',amt:ship},{label:'Financing while you wait',amt:fin},
+    {label:'Bond premium',amt:bond},{label:'Other costs',amt:fixed}
   ],cost+ship,priced>0,priced,missing,lines);
 }
 
@@ -109,7 +112,7 @@ function computeLabor(rows,p){
   const out=finish('labor',p,rev,[
     {label:'Wages',amt:wages},{label:'Taxes and benefits',amt:fringe+hwTot},{label:'Overhead',amt:ohTot},
     {label:'Other direct costs',amt:odc},{label:'Subcontractors',amt:subs},
-    {label:'Financing while you wait',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
+    {label:'Financing while you wait',amt:fin},{label:'Bond premium',amt:bond},{label:'Other costs',amt:fixed}
   ],cashCosts,any,priced,missing,lines,{hours:hours});
   out.subPct=rev>0?subs/rev*100:0;
   out.avgRate=hours>0&&rev>0?(rev-upOf(odc+subs,p))/hours:null;
@@ -146,7 +149,7 @@ function computeConstruction(rows,p){
     {label:'Materials',amt:by.Materials},{label:'Material waste',amt:waste},{label:'Sales tax on materials',amt:salesTax},{label:'Labor',amt:by.Labor},{label:'Labor burden',amt:burden},{label:'Equipment',amt:by.Equipment},
     {label:'Subcontractors',amt:by.Subcontractor},{label:'Permits and fees',amt:by['Permits and fees']},{label:'Other direct',amt:by.Other},
     {label:'Contingency',amt:cont},{label:'Overhead',amt:ohAmt},
-    {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
+    {label:'Financing and retainage',amt:fin},{label:'Bond premium',amt:bond},{label:'Other costs',amt:fixed}
   ],direct,direct>0,priced,missing,lines,{suggRev:sugg,mats:by.Materials});
   const base=rev-by.Materials;
   out.subPct=base>0?by.Subcontractor/base*100:0;
@@ -176,7 +179,7 @@ function computeFreight(rows,p){
   return finish('freight',p,rev,[
     {label:'Fuel',amt:fuel},{label:'Driver pay',amt:driver},{label:'Maintenance, tires',amt:maint},
     {label:'Tolls and trip costs',amt:extra},{label:'Financing while you wait',amt:fin},
-    {label:'Bond premium',amt:bond},{label:'Fixed costs',amt:fixed}
+    {label:'Bond premium',amt:bond},{label:'Other costs',amt:fixed}
   ],cashCosts,priced>0,priced,missing,lines);
 }
 

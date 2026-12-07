@@ -610,6 +610,26 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 }
 @media (max-width:720px){body:not([data-view="home"]):not([data-view="biz"]) .setupdock{display:none}}
 @media print{.bnav,.bar,.moresheet{display:none !important}}
+
+/* ===== Dec 7 simplification: big, plain, few choices ===== */
+.bigbtn{display:block;width:100%;font-size:20px;padding:18px 20px;border-radius:12px;margin:0 0 4px}
+#homeSetup .sp{box-shadow:none;margin:0 0 16px;animation:none}
+#homeSetup .splist{max-height:none}
+.splist li.now .spacts button.primary{font-size:16px;padding:12px 18px}
+.sptitle{font-size:16px}
+.spwhy{font-size:14px}
+.bzsimple{max-width:640px}
+.bzsimple .field input,.bzsimple .field textarea{font-size:17px}
+.bzsimple .field label{font-size:16px}
+.bzsimple em{font-style:normal;color:var(--muted);font-weight:400}
+.hrow .hfig{white-space:nowrap}
+.danger-zone{margin-top:18px;max-width:640px}
+.danger-zone summary{cursor:pointer;color:var(--muted);font-size:14px}
+body[data-view="calc"] .setupdock{display:none !important}
+@media (max-width:720px){
+  .setupdock{display:none !important}
+  #quoteDlg .dlg-acts #qText{grid-column:1/-1;font-size:17px}
+}
 </style>
 </head>
 <body data-view="home">
@@ -629,32 +649,14 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <!-- ===== Home ===== -->
   <div id="viewHome">
     <div class="viewhead">
-      <div><h1>Home</h1><p class="lede" id="homeLede" style="margin:6px 0 0">Here is where your bids stand.</p></div>
-      <div class="toolrow"><button type="button" class="primary" data-new="bid">New bid</button></div>
+      <div><h1>Home</h1><p class="lede" id="homeLede" style="margin:6px 0 0">Price a job, then send your customer a quote.</p></div>
     </div>
-    <section class="card welcome" id="homeWelcome" hidden aria-labelledby="homeWelcomeH">
-      <h2 id="homeWelcomeH">Make your first quote in about two minutes.</h2>
-      <ol class="wsteps">
-        <li><span><b>Price the job.</b> Enter your costs and see your profit before you bid.</span></li>
-        <li><span><b>Send the quote.</b> Email it, text it or download a clean PDF for your customer.</span></li>
-        <li><span><b>Track the result.</b> Mark each bid Won or Lost and your win rate shows up here.</span></li>
-      </ol>
-      <div class="btnrow"><button type="button" class="primary" data-new="bid">Make your first bid</button></div>
+    <div id="homeSetup"></div>
+    <button type="button" class="primary bigbtn" data-new="bid">+ Start a new bid</button>
+    <section class="card" style="margin-top:16px" aria-labelledby="homeRecH">
+      <div class="bzhead"><h2 id="homeRecH">Your bids</h2><button type="button" class="ghost" data-view="saved">See all bids</button></div>
+      <div id="homeRecent"></div>
     </section>
-    <div id="homeBody">
-      <div class="kpis" id="repKpis"></div>
-      <div class="homegrid" id="homeGrid">
-        <section class="card" aria-labelledby="homeRemH"><h2 id="homeRemH">Needs your attention</h2><div id="homeRem"></div></section>
-        <section class="card" aria-labelledby="homeRecH"><div class="bzhead"><h2 id="homeRecH">Recent bids</h2><button type="button" class="ghost" data-view="saved">View all</button></div><div id="homeRecent"></div></section>
-      </div>
-      <section class="card" style="margin-top:16px" aria-labelledby="repH1">
-        <h2 id="repH1">Pipeline by field</h2>
-        <p class="hint" style="margin:0">Total bid value of open and won bids in each field.</p>
-        <div id="repBars"></div>
-        <details class="rtbl"><summary>Show as a table</summary><div class="tablewrap"><table class="rtable" id="repTable"></table></div></details>
-      </section>
-      <section class="card" style="margin-top:16px" aria-labelledby="repH6"><h2 id="repH6">Why bids were lost</h2><p class="hint" style="margin:0 0 8px">Pick a reason on the Bids tab when you mark a bid Lost.</p><div id="repLost"></div></section>
-    </div>
   </div>
 
   <!-- ===== Bid maker ===== -->
@@ -662,8 +664,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <h1 class="sr">Bid maker</h1>
   <div class="bidhead">
     <div class="nm">
-      <label for="bidName">Bid name</label>
-      <input type="text" id="bidName" maxlength="120" placeholder="Untitled bid" autocomplete="off">
+      <label for="bidName">Job name</label>
+      <input type="text" id="bidName" maxlength="120" placeholder="Example: Smith kitchen" autocomplete="off">
     </div>
     <div class="toolrow">
       <button id="saveBtn" type="button" class="primary">Save bid</button>
@@ -676,14 +678,14 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
     <div class="col">
 
       <section class="card" aria-labelledby="hMod">
-        <div class="card-head"><span class="no">1</span><h2 id="hMod">What are you bidding on?</h2></div>
+        <div class="card-head"><span class="no">1</span><h2 id="hMod">What kind of work is it?</h2></div>
         <div class="models" id="models" role="radiogroup" aria-label="Type of bid"></div>
         <p class="hint" id="modelHint"></p>
       </section>
 
 
       <section class="card" aria-labelledby="h3s">
-        <div class="card-head"><span class="no">2</span><h2 id="h3s">Enter your numbers</h2></div>
+        <div class="card-head"><span class="no">2</span><h2 id="h3s">Type in your costs</h2></div>
         <p class="hint" id="tableHint"></p>
         <div class="tablewrap">
           <table>
@@ -695,16 +697,17 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
       </section>
 
       <section class="card" aria-labelledby="h2s">
-        <div class="card-head"><span class="no">3</span><h2 id="h2s">Set your price</h2></div>
-        <div class="field"><label for="pm">Price my bid using</label><select id="pm"><option value="margin">Target margin (profit as % of the price)</option><option value="markup">Target markup (% added on top of cost)</option></select></div>
-        <div class="field"><label for="margin" id="marginLabel">Target margin</label>
-          <div class="rangewrap"><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-label="Target margin slider"><input type="number" id="margin" min="0" max="90" step="0.5" value="15"><span>%</span></div>
-          </div>
+        <div class="card-head"><span class="no">3</span><h2 id="h2s">Add your profit</h2></div>
+        <div class="field"><label for="margin" id="marginLabel">How much to add on top of your cost</label>
+          <div class="rangewrap"><input type="number" id="margin" min="0" max="300" step="1" value="20" inputmode="decimal"><span>%</span></div>
+          <small>Most businesses add 15% to 30%.</small>
+        </div>
+        <div hidden><select id="pm"><option value="markup">markup</option><option value="margin">margin</option></select><input type="range" id="marginRange" min="0" max="50" step="0.5" value="15" aria-hidden="true" tabindex="-1"></div>
       </section>
 
 
-      <details open>
-        <summary><span>Add-on costs</span></summary>
+      <details>
+        <summary><span>Other costs (optional)</span></summary>
         <div class="inner">
           <div class="grid" id="assume"></div>
         </div>
@@ -713,14 +716,14 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 
     <aside class="aside" id="result" aria-label="Bid result">
       <section class="card sheet">
-        <div class="sheet-head"><h2>Bid sheet</h2><span class="hint" id="priced"></span></div>
+        <div class="sheet-head"><h2>Your price</h2><span class="hint" id="priced"></span></div>
         <div class="sheet-body">
           <div class="stampbox"><div class="stamp none" id="stamp">Enter costs</div></div>
-          <div class="big"><div><div class="k">Your profit</div><div class="v" id="bigProfit">—</div></div><div><div class="k" style="text-align:right">Margin</div><div class="m" id="bigMargin">—</div></div></div>
+          <div class="big"><div><div class="k">Price for your customer</div><div class="v" id="bigPrice">—</div></div><div><div class="k" style="text-align:right">Your profit</div><div class="m" id="bigProfit">—</div></div></div>
           <div class="ledger" id="ledger"></div>
         </div>
       </section>
-      <div class="btnrow"><button id="quoteBtn" type="button" class="primary">Create customer quote</button><span id="copyMsg" class="hint" role="status"></span></div>
+      <div class="btnrow"><button id="quoteBtn" type="button" class="primary bigbtn">Make the customer quote</button><span id="copyMsg" class="hint" role="status"></span></div>
     </aside>
   </div>
   </div><!-- /viewCalc -->
@@ -728,18 +731,17 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <!-- ===== Bids ===== -->
   <div id="viewSaved" hidden>
     <div class="viewhead">
-      <div><h1>Bids</h1><p class="lede" style="margin:6px 0 0">Every bid you have made. Open one to change it or send the quote, and mark it Won or Lost.</p></div>
+      <div><h1>Bids</h1><p class="lede" style="margin:6px 0 0">Every bid you have saved. Press Open to change it or send the quote.</p></div>
       <div class="toolrow">
-        <div class="sorter"><label for="statusSel" style="font-weight:500">Show</label>
-          <select id="statusSel"><option value="all">All bids</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+        <div hidden><select id="statusSel" aria-hidden="true" tabindex="-1"><option value="all">All bids</option></select></div>
         <button type="button" class="primary" data-new="bid">New bid</button>
       </div>
     </div>
     <div class="card" style="padding:0;gap:0;overflow:hidden">
-      <div id="savedEmpty" class="note-empty"><strong>No bids yet</strong><span>Make a bid and press Save bid. It will show up here.</span><button type="button" class="primary" data-new="bid">Make a bid</button></div>
+      <div id="savedEmpty" class="note-empty"><strong>No bids yet</strong><span>Your bids show up here after you save them.</span><button type="button" class="primary" data-new="bid">Start a new bid</button></div>
       <div class="tablewrap" id="savedTableWrap" style="border:0;border-radius:0">
         <table class="stable">
-          <thead><tr><th>Bid</th><th class="fig">Bid total</th><th class="fig">Profit</th><th class="fig">Margin</th><th></th></tr></thead>
+          <thead><tr><th>Bid</th><th class="fig">Price</th><th class="fig">Your profit</th><th></th></tr></thead>
           <tbody id="savedRows"></tbody>
         </table>
       </div>
@@ -751,53 +753,24 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   <!-- ===== My business ===== -->
   <div id="viewBiz" hidden>
     <div class="viewhead">
-      <div><h1>My business</h1><p class="lede" style="margin:6px 0 0">Your company details, licenses and legal terms. Add any of them to a quote with a tick.</p></div>
+      <div><h1>My business</h1><p class="lede" style="margin:6px 0 0">This goes at the top of every quote. Fill it in once.</p></div>
     </div>
-    <div class="bzgrid">
-      <section class="card" aria-labelledby="bzH1">
-        <div class="bzhead"><h2 id="bzH1">Company</h2><span class="hint" id="bzCoMsg" role="status"></span></div>
-        <div class="bzcols">
-          <div class="field"><label for="bzName">Company name</label><input type="text" id="bzName" maxlength="80" autocomplete="organization"></div>
-          <div class="field"><label for="bzContact">Phone or email</label><input type="text" id="bzContact" maxlength="80"></div>
-          <div class="field"><label for="bzAddr">Business address</label><input type="text" id="bzAddr" maxlength="160" autocomplete="street-address"></div>
-          <div class="field"><label for="bzWeb">Website</label><input type="text" id="bzWeb" maxlength="80" autocomplete="url"></div>
-        </div>
-      </section>
-      <section class="card" aria-labelledby="bzH2">
-        <div class="bzhead"><div><h2 id="bzH2">Licenses, insurance and credentials</h2><p class="hint" style="margin:4px 0 0">Contractor licenses, insurance, bonds and registration numbers.</p></div><button type="button" class="primary" id="bzCredAdd">Add a license or credential</button></div>
-        <form class="bzform" id="bzCredForm" hidden>
-          <div class="bzcols">
-            <div class="field"><label for="bzCredInd">Applies to</label><select id="bzCredInd"></select></div>
-            <div class="field"><label for="bzCredLabel">What it is</label><input type="text" id="bzCredLabel" maxlength="80" list="bzCredList" placeholder="For example: Plumbing contractor license" required></div>
-            <div class="field"><label for="bzCredNum">Number or details</label><input type="text" id="bzCredNum" maxlength="120" placeholder="License number, policy number or code"></div>
-            <div class="field"><label for="bzCredExp">Expires (optional)</label><input type="date" id="bzCredExp"></div>
-          </div>
-          <datalist id="bzCredList"></datalist>
-          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzCredCancel">Cancel</button></div>
-        </form>
-        <div id="bzCreds"></div>
-      </section>
-      <section class="card" aria-labelledby="bzH3">
-        <div class="bzhead"><div><h2 id="bzH3">Legal terms library</h2><p class="hint" style="margin:4px 0 0">Terms, warranties and exclusions you want on your quotes.</p></div><button type="button" class="primary" id="bzClAdd">Add terms</button></div>
-        <form class="bzform" id="bzClForm" hidden>
-          <div class="bzcols">
-            <div class="field"><label for="bzClTitle">Title</label><input type="text" id="bzClTitle" maxlength="80" placeholder="For example: Payment terms" required></div>
-            <div class="field"><label for="bzClKind">Type</label><select id="bzClKind"></select></div>
-            <div class="field"><label for="bzClInd">Applies to</label><select id="bzClInd"></select></div>
-          </div>
-          <div class="field"><label for="bzClText">Text <em>(paste from Word)</em></label><textarea id="bzClText" class="qta qbig" rows="10" maxlength="60000" placeholder="Paste your wording here. Blank lines separate paragraphs. For exclusions, put one per line." required></textarea></div>
-          <div class="btnrow"><button type="submit" class="primary">Save</button><button type="button" id="bzClCancel">Cancel</button><button type="button" class="ghost" id="bzClStarter" hidden>Fill with suggested exclusions</button></div>
-          <p class="hint">Suggested exclusions are general starting points, not legal advice. Use the wording your attorney or trade association approved for anything that protects your company.</p>
-        </form>
-        <div id="bzClauses"></div>
-      </section>
-    </div>
-    <section class="card" id="privacyCard" aria-labelledby="privacyH" style="margin-top:14px;max-width:70ch">
-      <h2 id="privacyH">Your data</h2>
-      <p class="hint">We do not keep copies of your bids. To erase everything saved in this browser, use the button below. This cannot be undone.</p>
+    <section class="card bzsimple" aria-labelledby="bzH1">
+      <h2 id="bzH1" class="sr">Business info</h2>
+      <div class="field"><label for="bzName">Business name</label><input type="text" id="bzName" maxlength="80" autocomplete="organization"></div>
+      <div class="field"><label for="bzPhone">Phone number</label><input type="tel" id="bzPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
+      <div class="field"><label for="bzEmail">Email <em>(optional)</em></label><input type="email" id="bzEmail" maxlength="80" autocomplete="email"></div>
+      <div class="field"><label for="bzAddr">Address <em>(optional)</em></label><input type="text" id="bzAddr" maxlength="160" autocomplete="street-address"></div>
+      <div class="field"><label for="bzLic">License number <em>(optional)</em></label><input type="text" id="bzLic" maxlength="120"></div>
+      <div class="field"><label for="bzTerms">Your terms <em>(optional)</em></label><textarea id="bzTerms" class="qta" rows="5" maxlength="60000" placeholder="For example: Half down to start. The rest is due when the job is done."></textarea><small>Printed at the bottom of every quote.</small></div>
+      <div class="btnrow"><button type="button" class="primary" id="bzSave">Save</button><span class="hint" id="bzCoMsg" role="status"></span></div>
+    </section>
+    <details class="danger-zone" id="privacyCard">
+      <summary>Delete my data</summary>
+      <p class="hint">We do not keep copies of your bids. This erases everything saved in this browser. It cannot be undone.</p>
       <div class="btnrow"><button type="button" class="ghost" id="wipeBtn">Delete everything on this device</button></div>
       <p class="status" id="wipeMsg" role="status"></p>
-    </section>
+    </details>
   </div>
 
   <footer>
@@ -806,48 +779,47 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
   </footer>
 </div>
 </div>
+<aside class="setupdock" id="setupDock" aria-label="Get set up" hidden></aside>
 <dialog id="quoteDlg" aria-labelledby="qTitle">
   <div class="dlg-head"><h2 id="qTitle">Customer quote</h2><button type="button" class="ghost" id="qClose">Close</button></div>
-  <p class="hint" style="margin:0 0 12px">This is what your customer sees: the scope and the price. Your costs, markup and profit are never included.</p>
+  <p class="hint" style="margin:0 0 12px">Your customer sees the work and the price. They never see your costs or profit.</p>
   <div class="dlg-grid">
     <div class="dlg-form">
-      <div class="qsetup" id="qSetup" hidden><strong>Set up your business once.</strong> Save your company details, licenses and legal terms in My business and add them to any quote with a tick.<button type="button" class="primary" id="qSetupBtn">Open My business</button></div>
-      <details class="qsecd" open><summary>Customer and job site</summary>
+      <div class="qsetup" id="qSetup" hidden><strong>Add your business name first</strong> so it shows at the top of the quote.<button type="button" class="primary" id="qSetupBtn">Add my business info</button></div>
+      <details class="qsecd" open><summary>Your customer</summary>
         <div class="field"><label for="qCust">Customer name</label><input type="text" id="qCust" maxlength="80" autocomplete="off"></div>
-        <div class="field"><label for="qCEmail">Customer email</label><input type="email" id="qCEmail" maxlength="120" autocomplete="off"></div>
-        <div class="field"><label for="qCPhone">Customer phone</label><input type="tel" id="qCPhone" maxlength="40" autocomplete="off"></div>
-        <div class="field"><label for="qCAddr">Customer address</label><input type="text" id="qCAddr" maxlength="160" autocomplete="off"></div>
-        <div class="field"><label for="qSite">Job site address</label><input type="text" id="qSite" maxlength="200" autocomplete="off" placeholder="Where the work will be done or delivered"><button type="button" class="ghost qadd" id="qSameAddr">Same as customer address</button></div>
-        <div class="field"><label for="qJob">Job title</label><input type="text" id="qJob" maxlength="100"></div>
+        <div class="field"><label for="qCPhone">Customer phone</label><input type="tel" id="qCPhone" maxlength="40" autocomplete="off" inputmode="tel"></div>
+        <div class="field"><label for="qCEmail">Customer email <em>(optional)</em></label><input type="email" id="qCEmail" maxlength="120" autocomplete="off"></div>
+        <div class="field"><label for="qCAddr">Job address <em>(optional)</em></label><input type="text" id="qCAddr" maxlength="160" autocomplete="off"></div>
       </details>
-      <details class="qsecd" open><summary>Job details</summary>
-        <div class="field"><label for="qInd">Field or trade for this quote</label><select id="qInd"></select></div>
-        <div class="field"><label for="qScope">Scope of work</label><textarea id="qScope" class="qta" rows="4" maxlength="5000"></textarea><button type="button" class="ghost qadd" id="qAddScope">Add scope checklist</button></div>
-        <div class="field"><label for="qExclJob">Exclusions for this job</label><textarea id="qExclJob" class="qta" rows="3" maxlength="5000" placeholder="One per line"></textarea><button type="button" class="ghost qadd" id="qAddExcl">Add suggested exclusions</button></div>
+      <details class="qsecd" open><summary>The work</summary>
+        <div class="field"><label for="qScope">What the job includes <em>(optional)</em></label><textarea id="qScope" class="qta" rows="4" maxlength="5000" placeholder="For example: Tear out old cabinets, install new ones, haul away debris."></textarea></div>
       </details>
-      <details class="qsecd"><summary>Quote options</summary>
-        <div class="field"><label for="qValid">Quote valid for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
-        <div class="field"><label for="qDep">Deposit to schedule the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
+      <details class="qsecd"><summary>More options</summary>
+        <div class="field"><label for="qValid">Quote good for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
+        <div class="field"><label for="qDep">Deposit to start the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
         <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
-        <div class="field check"><input type="checkbox" id="qSign" checked><label for="qSign">Add signature lines for acceptance</label></div>
+        <div class="field check"><input type="checkbox" id="qSign" checked><label for="qSign">Add signature lines</label></div>
       </details>
-      <details class="qsecd" open><summary>From My business <small>Untick to leave out of this quote</small></summary>
-        <div id="qLibPick"></div>
-        <button type="button" class="ghost qadd" id="qOpenBiz">Add or edit in My business</button>
-      </details>
+      <div hidden>
+        <input type="text" id="qSite" tabindex="-1"><button type="button" id="qSameAddr" tabindex="-1"></button><input type="text" id="qJob" tabindex="-1">
+        <select id="qInd" tabindex="-1"></select><button type="button" id="qAddScope" tabindex="-1"></button>
+        <textarea id="qExclJob" tabindex="-1"></textarea><button type="button" id="qAddExcl" tabindex="-1"></button>
+        <div id="qLibPick"></div><button type="button" id="qOpenBiz" tabindex="-1"></button>
+        <button type="button" id="qSend" tabindex="-1"></button>
+      </div>
     </div>
     <div class="dlg-prev"><div id="qPreview"></div></div>
   </div>
   <div class="btnrow dlg-acts">
-    <button type="button" class="primary" id="qSend">Send quote as PDF</button>
-    <button type="button" id="qText">Text it</button>
+    <button type="button" class="primary" id="qText">Text it to my customer</button>
     <button type="button" id="qEmail">Email it</button>
-    <button type="button" id="qPdf">Download PDF</button>
+    <button type="button" id="qPdf">Save as PDF</button>
     <span class="hint" id="qMsg" role="status"></span>
   </div>
-  <p class="hint" style="margin:10px 0 0"><b>Send quote as PDF</b> opens your phone's share menu with a clean PDF attached. On a computer it saves the PDF so you can attach it. Nothing is sent until you press send in your own app.</p>
+  <p class="hint" style="margin:10px 0 0">The quote goes as a PDF. Nothing is sent until you press send in your own messages or email.</p>
 </dialog>
-<div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result" class="barbtn">See bid sheet</a></div>
+<div class="bar" id="bar"><span id="barText">Enter your costs</span><a href="#result" class="barbtn">See price</a></div>
 <nav class="bnav" id="bnav" aria-label="Main">
   <button type="button" class="tab" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
   <button type="button" class="tab" data-view="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span>Bid maker</span></button>
@@ -867,11 +839,11 @@ function pctText(m){ return m===null||m===undefined?'—':(m*100).toFixed(1)+'%'
 const MODELS={
   supplies:{
     label:'Supplies & printing', sub:'Office and medical supplies, furniture, equipment, printing',
-    hint:'Buying goods from a supplier and reselling them. Enter what your supplier charges per unit and the app prices each item.',
-    tableHint:'Cost is what your supplier charges per unit. Check each row and remove anything that is not a real line item.',
-    totalLabel:'Gross profit', focus:'cost', blank:function(){ return {desc:'',qty:1,unit:'EA',cost:null,bid:null}; },
-    cols:[{k:'desc',l:'Item',t:'text',cls:'item'},{k:'qty',l:'Qty',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit'},
-          {k:'cost',l:'Your cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'},{k:'bid',l:'Your price',lab:'Your price / unit',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    hint:'You buy items and resell them. Type each item and what one of them costs you.',
+    tableHint:'One line per item. Cost each is what you pay for one.',
+    totalLabel:'Profit', focus:'cost', blank:function(){ return {desc:'',qty:1,unit:'EA',cost:null,bid:null}; },
+    cols:[{k:'desc',l:'Item',t:'text',cls:'item'},{k:'qty',l:'How many',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
+          {k:'cost',l:'Cost each',lab:'Cost each',t:'num',cls:'money',ph:'0.00'},{k:'bid',l:'Your price',lab:'Your price / unit',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,qty:f.qty,unit:f.unit,cost:null,bid:null}; },
     scanDone:'Now enter your cost for each one.',
@@ -879,11 +851,11 @@ const MODELS={
   },
   labor:{
     label:'Labor & services', sub:'Cleaning, staffing, IT, engineering, consulting, training',
-    hint:'Selling people’s time: janitorial, security, IT support, engineering, staffing, training. Enter each labor category with hours and wage; the app adds payroll costs and overhead.',
-    tableHint:'One row per labor category or job title. Hours each is the hours one person works over the whole contract. Leave the bill rate blank to price from your target margin.',
-    whole:true,totalLabel:'Line revenue', focus:'wage', blank:function(){ return {title:'',people:1,hrs:null,wage:null,rate:null}; },
-    cols:[{k:'title',l:'Labor category',t:'text',cls:'item'},{k:'people',l:'People',t:'num',cls:'qty'},{k:'hrs',l:'Hours each',t:'num',cls:'qty'},
-          {k:'wage',l:'Wage $/hr',lab:'Wage per hour',t:'num',cls:'money',ph:'0.00'},{k:'rate',l:'Bill rate $/hr',lab:'Your bill rate per hour',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    hint:'You sell your workers’ time. Type each kind of worker, how many, their hours and their pay.',
+    tableHint:'One line per kind of worker. Hours is for one person for the whole job.',
+    whole:true,totalLabel:'Price', focus:'wage', blank:function(){ return {title:'',people:1,hrs:null,wage:null,rate:null}; },
+    cols:[{k:'title',l:'Worker',lab:'Kind of worker',t:'text',cls:'item'},{k:'people',l:'How many',t:'num',cls:'qty'},{k:'hrs',l:'Hours',lab:'Hours per person',t:'num',cls:'qty'},
+          {k:'wage',l:'Pay per hour',lab:'Pay per hour',t:'num',cls:'money',ph:'0.00'},{k:'rate',l:'Bill rate $/hr',lab:'Your bill rate per hour',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.rev; },
     scan:function(f){ return {title:f.desc+(f.qty?' ('+f.qty+' '+f.unit+')':''),people:1,hrs:/^HRS?$/.test(f.unit)?f.qty:null,wage:null,rate:null}; },
     scanDone:'Check the hours, then enter the wage for each one.',
@@ -891,11 +863,11 @@ const MODELS={
   },
   construction:{
     label:'Construction & trades', sub:'Renovation, electrical, mechanical, elevators, landscaping',
-    hint:'Building and trade work. List every cost by type; the app adds contingency, overhead and your markup, and checks bonds and subcontracting limits.',
-    tableHint:'One row per cost. Pick the type so materials, labor, equipment and subcontractors are tracked separately. Materials do not count toward the subcontracting limit.',
-    whole:true,totalLabel:'Line cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null,sec:''}; },
-    cols:[{k:'desc',l:'Cost item',t:'text',cls:'item'},{k:'cat',l:'Type',t:'cat',cls:'cat'},{k:'qty',l:'Qty',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit'},
-          {k:'cost',l:'Unit cost',lab:'Your cost / unit',t:'num',cls:'money',ph:'0.00'},{k:'sec',l:'Section',lab:'Section (optional, such as Kitchen or Phase 1)',t:'text',cls:'sec',ph:'optional'}],
+    hint:'Building or trade work. Type every cost: materials, labor, equipment.',
+    tableHint:'One line per cost. Pick what kind of cost it is.',
+    whole:true,totalLabel:'Cost', focus:'cost', blank:function(){ return {desc:'',cat:'Materials',qty:1,unit:'LS',cost:null,sec:''}; },
+    cols:[{k:'desc',l:'What it is',t:'text',cls:'item'},{k:'cat',l:'Kind',t:'cat',cls:'cat'},{k:'qty',l:'How many',t:'num',cls:'qty'},{k:'unit',l:'Unit',t:'unit',cls:'unit',hide:1},
+          {k:'cost',l:'Cost each',lab:'Cost each',t:'num',cls:'money',ph:'0.00'},{k:'sec',l:'Section',lab:'Section (optional, such as Kitchen or Phase 1)',t:'text',cls:'sec',ph:'optional',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,cat:'Other',qty:f.qty,unit:f.unit,cost:null,sec:''}; },
     scanDone:'Pick the cost type and enter your unit cost for each one.',
@@ -903,11 +875,11 @@ const MODELS={
   },
   freight:{
     label:'Freight & logistics', sub:'Delivery, hauling, moving, courier, supply chain',
-    hint:'Moving goods by truck or van. Enter each route with trips and miles; the app works out fuel, driver pay and upkeep per trip.',
-    tableHint:'One row per route or lane. Miles is one way with a load. Empty return miles are added from the deadhead setting below.',
-    totalLabel:'Gross profit', focus:'miles', blank:function(){ return {desc:'',trips:1,miles:null,extra:null,price:null}; },
-    cols:[{k:'desc',l:'Route or lane',t:'text',cls:'item'},{k:'trips',l:'Trips',t:'num',cls:'qty'},{k:'miles',l:'Miles',lab:'Miles per trip',t:'num',cls:'qty'},
-          {k:'extra',l:'Tolls etc.',lab:'Tolls and other per trip',t:'num',cls:'money',ph:'0.00'},{k:'price',l:'Price / trip',lab:'Your price per trip',t:'num',cls:'money',sugg:true,ph:'auto'}],
+    hint:'You haul or deliver. Type each trip and how many miles it is.',
+    tableHint:'One line per route. Miles is one way.',
+    totalLabel:'Profit', focus:'miles', blank:function(){ return {desc:'',trips:1,miles:null,extra:null,price:null}; },
+    cols:[{k:'desc',l:'Route',t:'text',cls:'item'},{k:'trips',l:'Trips',t:'num',cls:'qty'},{k:'miles',l:'Miles',lab:'Miles per trip',t:'num',cls:'qty'},
+          {k:'extra',l:'Tolls',lab:'Tolls per trip',t:'num',cls:'money',ph:'0.00'},{k:'price',l:'Price / trip',lab:'Your price per trip',t:'num',cls:'money',sugg:true,ph:'auto',hide:1}],
     total:function(L){ return L.total; },
     scan:function(f){ return {desc:f.desc,trips:f.qty,miles:null,extra:null,price:null}; },
     scanDone:'Now enter the miles for each route.',
@@ -922,16 +894,16 @@ const FIELDS=[
   {h:1,id:'ctype',kind:'sel',m:['construction'],l:'Kind of construction',opts:[['general','General construction'],['specialty','Specialty trade (one trade, such as electrical)']],d:'general'},
   {h:1,id:'subPct',m:['supplies'],l:'Share you would subcontract (%)',s:'Resellers usually pass most of the work to a supplier.',d:100,step:1},
   {h:1,id:'hauled',m:['freight'],l:'Share hauled by other carriers (%)',s:'Counts toward the subcontracting limit on a set-aside.',d:0,step:1},
-  {id:'ship',m:['supplies'],l:'Freight and handling (% of cost)',d:3,step:0.5},
+  {id:'ship',m:['supplies'],l:'Shipping (% of your cost)',d:3,step:0.5},
   {id:'fringe',m:['labor'],l:'Payroll taxes and benefits (% of wages)',s:'Employer taxes, workers comp and benefits.',d:22,step:0.5},
   {h:1,id:'hw',m:['labor'],l:'Health and welfare ($ per hour worked)',s:'The fixed rate a wage determination may require. Leave at 0 if none.',d:0,step:0.01},
   {id:'oh',m:['labor'],l:'Overhead (% of labor cost)',s:'Management, insurance, vehicles, office.',d:12,step:0.5},
   {id:'odc',m:['labor'],l:'Materials and other direct costs ($)',s:'Supplies, equipment, travel for the whole contract.',d:0,step:50},
-  {id:'subs',m:['labor'],l:'Subcontractor cost ($)',s:'Work you pay other firms to do.',d:0,step:50},
+  {h:1,id:'subs',m:['labor'],l:'Subcontractor cost ($)',s:'Work you pay other firms to do.',d:0,step:50},
   {h:1,id:'wdMin',m:['labor'],l:'Minimum wage from the wage determination ($/hr)',s:'Optional. Rows paid less than this are flagged.',d:'',step:0.01,opt:true},
   {id:'burden',m:['construction'],l:'Labor burden (% of labor cost)',s:'Payroll taxes, workers comp and benefits on your own crew. Applies to rows typed as Labor.',d:20,step:0.5,isNew:true},
-  {id:'waste',m:['construction'],l:'Material waste and overage (%)',s:'Extra material you buy beyond the plan, such as cuts and breakage.',d:0,step:0.5,isNew:true},
-  {id:'tax',m:['construction'],l:'Sales tax on materials (%)',s:'Charged on materials including waste. Leave 0 if the customer pays it directly.',d:0,step:0.1,isNew:true},
+  {h:1,id:'waste',m:['construction'],l:'Material waste and overage (%)',s:'Extra material you buy beyond the plan, such as cuts and breakage.',d:0,step:0.5,isNew:true},
+  {h:1,id:'tax',m:['construction'],l:'Sales tax on materials (%)',s:'Charged on materials including waste. Leave 0 if the customer pays it directly.',d:0,step:0.1,isNew:true},
   {id:'contPct',m:['construction'],l:'Contingency (% of direct cost)',s:'Cushion for surprises and change orders.',d:5,step:0.5},
   {id:'ohPct',m:['construction'],l:'Overhead (% of cost)',s:'Office, insurance, supervision.',d:10,step:0.5},
   {h:1,id:'retPct',m:['construction'],l:'Retainage held back (%)',s:'Part of each payment the buyer keeps until the job is done.',d:0,step:1},
@@ -975,27 +947,25 @@ function applyFieldLabels(){
   });
 }
 function defaultsFor(m){
-  const p={margin:15,pm:'margin',buyer:'private',setAside:false};
+  const p={margin:20,pm:'markup',allIn:true,buyer:'private',setAside:false};
   FIELDS.forEach(function(f){ const v=defOf(f,m); p[f.id]=(v===''?(f.opt?null:''):v); });
   return p;
 }
 function params(){
   const mv=num($('margin').value);
-  const p={margin:clamp(mv===null?15:mv,0,$('pm').value==='markup'?300:90),pm:$('pm').value==='markup'?'markup':'margin',buyer:'private',setAside:false};
+  const p={margin:clamp(mv===null?20:mv,0,300),pm:'markup',allIn:true,buyer:'private',setAside:false};
   FIELDS.forEach(function(f){
     if(f.h){ const v=defOf(f,model); p[f.id]=f.kind==='sel'?v:(v===''?null:num(v)); return; }
     const el=inputs[f.id]; p[f.id]=f.kind==='sel'?el.value:num(el.value);
   });
   return p;
 }
-function syncPm(){
-  const mk=$('pm').value==='markup';
-  $('marginLabel').textContent=mk?'Target markup':'Target margin';
-  $('margin').max=mk?300:90;
-}
+function syncPm(){ $('pm').value='markup'; $('margin').max=300; }
 function setParams(p){
-  const m=num(p.margin); $('margin').value=m===null?15:m; $('marginRange').value=Math.min(50,m===null?15:m);
-  $('pm').value=p.pm==='markup'?'markup':'margin';
+  let m=num(p.margin); if(m===null) m=20;
+  // older bids stored a margin (profit as % of price); show it as the same price added on top of cost
+  if(p.pm!=='markup') m=m>=99?300:Math.round(m/(100-m)*1000)/10;
+  $('margin').value=m; $('pm').value='markup';
   FIELDS.forEach(function(f){ const v=p[f.id]; inputs[f.id].value=(v===null||v===undefined)?'':v; });
 }
 
@@ -1030,13 +1000,14 @@ function buildModelButtons(){
 function renderTable(){
   const M=MODELS[model], rs=R();
   if(!rs.length) rs.push(M.blank());
-  $('thead').innerHTML='<tr><th>#</th>'+M.cols.map(function(c){ return '<th>'+esc(c.l)+'</th>'; }).join('')+'<th style="text-align:right">'+esc(M.totalLabel)+'</th><th></th></tr>';
+  const COLS=M.cols.filter(function(c){ return !c.hide; });
+  $('thead').innerHTML='<tr><th>#</th>'+COLS.map(function(c){ return '<th>'+esc(c.l)+'</th>'; }).join('')+'<th style="text-align:right">'+esc(M.totalLabel)+'</th><th></th></tr>';
   const tb=$('rows'); tb.innerHTML='';
   rs.forEach(function(r,i){
     const tr=document.createElement('tr'); tr.dataset.i=i;
     let h='<td class="idx">'+(i+1)+'</td>';
-    M.cols.forEach(function(c,ci){
-      const id='f'+ci+'_'+i, v=r[c.k], aria=c.l+', row '+(i+1);
+    COLS.forEach(function(c,ci){
+      const id='f'+ci+'_'+i, v=r[c.k], aria=(c.lab||c.l)+', row '+(i+1);
       let ctl;
       if(c.t==='cat') ctl='<select class="in" id="'+id+'" data-k="'+c.k+'" aria-label="'+esc(aria)+'">'+CONS_CATS.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>';
       else if(c.t==='num') ctl='<input type="number" class="in" id="'+id+'" data-k="'+c.k+'" min="0" step="any" inputmode="decimal" value="'+esc(v)+'" placeholder="'+esc(c.ph||'')+'" aria-label="'+esc(aria)+'">';
@@ -1063,15 +1034,15 @@ function update(){
   st.className='stamp '+level+(level!==lastLevel&&v?' hit':'');
   st.textContent=v?v.text:'Enter costs'; lastLevel=level;
   $('priced').textContent=has?N.pricedCount+' of '+rs.length+' rows priced':'';
+  $('bigPrice').textContent=has?usd0.format(N.rev):'—';
   $('bigProfit').textContent=has?usd0.format(N.profit):'—';
-  $('bigMargin').textContent=has?pctText(N.margin):'—';
   const money=function(n,neg){ return (neg?'− ':'')+usd0.format(Math.abs(n)); };
   $('ledger').innerHTML=has
-    ? [['Bid total',money(N.rev)]].concat(N.items.map(function(i){ return [i.label,money(i.amt,true)]; }))
+    ? [['Price for your customer',money(N.rev)]].concat(N.items.filter(function(i){ return Math.abs(i.amt)>=0.5; }).map(function(i){ return [i.label,money(i.amt,true)]; }))
         .map(function(r){ return '<div><span>'+esc(r[0])+'</span><i></i><span>'+r[1]+'</span></div>'; }).join('')+
-      '<div class="total"><span>Profit</span><i></i><span>'+usd0.format(N.profit)+'</span></div>'
-    : '<div><span class="hint" style="font-family:var(--body)">Add your costs to at least one row and the sheet fills in.</span></div>';
-  $('barText').textContent=has?(v?v.text+' · ':'')+usd0.format(N.profit)+' · '+pctText(N.margin):'Enter your costs';
+      '<div class="total"><span>Your profit</span><i></i><span>'+usd0.format(N.profit)+'</span></div>'
+    : '<div><span class="hint" style="font-family:var(--body)">Type a cost in step 2 and your price shows up here.</span></div>';
+  $('barText').textContent=has?'Price '+usd0.format(N.rev)+' · profit '+usd0.format(N.profit):'Type in your costs';
   return N;
 }
 let lastLevel='';
@@ -1106,8 +1077,7 @@ $('rows').addEventListener('click',function(e){
 $('assume').addEventListener('input',function(){ update(); touch(); });
 $('assume').addEventListener('change',function(){ update(); touch(); });
 $('pm').addEventListener('change',function(){ update(); touch(); });
-$('margin').addEventListener('input',function(){ const n=num($('margin').value); if(n!==null) $('marginRange').value=Math.min(50,n); update(); touch(); });
-$('marginRange').addEventListener('input',function(){ $('margin').value=$('marginRange').value; update(); touch(); });
+$('margin').addEventListener('input',function(){ update(); touch(); });
 $('models').addEventListener('click',function(e){
   const b=e.target.closest('[data-model]'); if(!b||b.dataset.model===model) return;
   const m=b.dataset.model;
@@ -1145,11 +1115,11 @@ function qClean(t){
 }
 function qLines(t){ return String(t||'').split(/\r?\n/).map(function(x){ return x.replace(/^[\s\-\u2022*]+/,'').trim(); }).filter(Boolean); }
 function qparas(t){ return qClean(t).split(/\n{2,}/).map(function(x){ return x.trim(); }).filter(Boolean); }
-function bizBlank(){ return {company:{name:'',contact:'',address:'',website:'',pay:''},creds:[],clauses:[],customers:[],last:''}; }
+function bizBlank(){ return {company:{name:'',contact:'',phone:'',email:'',address:'',website:'',pay:''},creds:[],clauses:[],customers:[],last:''}; }
 function bizNormalize(o){
   const b=bizBlank(); if(!o||typeof o!=='object'||Array.isArray(o)) return b;
   const c=(o.company&&typeof o.company==='object')?o.company:{};
-  b.company={name:sstr(c.name,80),contact:sstr(c.contact,80),address:sstr(c.address,160),website:sstr(c.website,80),pay:sstr(c.pay,1500)};
+  b.company={name:sstr(c.name,80),contact:sstr(c.contact,130),phone:sstr(c.phone,40),email:sstr(c.email,80),address:sstr(c.address,160),website:sstr(c.website,80),pay:sstr(c.pay,1500)};
   b.last=IND_KEYS.indexOf(o.last)>=0?o.last:'';
   const idOf=function(x){ return String((x&&x.id)||'').replace(/[^\w-]/g,'').slice(0,40)||uid(); };
   const arr=function(v,n){ return Array.isArray(v)?v.slice(0,n):[]; };
@@ -1240,6 +1210,7 @@ function cleanRows(m,arr){
       else if(c.t==='cat') o[c.k]=CONS_CATS.indexOf(v)>=0?v:'Other';
       else o[c.k]=String(v===undefined||v===null?'':v).slice(0,300);
     });
+    M.cols.forEach(function(c){ if(c.hide&&c.sugg) o[c.k]=null; });
     o.off=r.off===true;
     return o;
   });
@@ -1251,7 +1222,7 @@ function cleanBid(b){
   const pin=(b.params&&typeof b.params==='object')?b.params:{};
   const dflt=defaultsFor(m), p={};
   const mg=num(pin.margin); p.pm=pin.pm==='markup'?'markup':'margin'; p.margin=clamp(mg===null?15:mg,0,p.pm==='markup'?300:90);
-  p.buyer='private'; p.setAside=false;
+  p.buyer='private'; p.setAside=false; p.allIn=true;
   FIELDS.forEach(function(f){
     if(f.h){ const dv=defOf(f,m); p[f.id]=f.kind==='sel'?dv:(dv===''?null:num(dv)); return; }
     if(f.kind==='sel'){ p[f.id]=f.opts.some(function(o){ return o[0]===pin[f.id]; })?pin[f.id]:dflt[f.id]; return; }
@@ -1315,7 +1286,7 @@ function saveCurrent(){
   if(i>=0) bids[i]=b; else bids.unshift(b);
   const ok=persist();
   cur={id:b.id,createdAt:b.createdAt}; dirty=false; savedAt=now;
-  $('bidName').value=b.name; refreshStatus();
+  $('bidName').value=b.name; refreshStatus(); try{ setupRefresh(); }catch(e){}
   if(!ok){ const el=$('saveStatus'); el.className='status dirty'; el.textContent='This browser blocked saving. Turn off private browsing, or you will lose this bid when you close the page.'; }
 }
 function confirmLeave(){
@@ -1365,13 +1336,12 @@ function renderSaved(){
     const b=o.b, N=o.e.N, has=N.priced, who=(b.quote&&b.quote.cust)||'';
     return '<tr data-id="'+esc(b.id)+'">'+
       '<td class="nm" data-label="Bid"><button type="button" class="link" data-open="'+esc(b.id)+'">'+esc(b.name)+'</button><small>'+esc(MODELS[b.model].label)+(who?' · '+esc(who):'')+' · updated '+fmtDate(b.updatedAt)+(b.sentAt?' · quote sent '+fmtDate(b.sentAt)+(quoteExpired(b)?' (expired)':''):'')+'</small>'+
-      '<select class="stsel st-'+b.status+'" data-status="'+esc(b.id)+'" aria-label="Status of '+esc(b.name)+'"><option value="open"'+(b.status==='open'?' selected':'')+'>Open</option><option value="won"'+(b.status==='won'?' selected':'')+'>Won</option><option value="lost"'+(b.status==='lost'?' selected':'')+'>Lost</option></select>'+
-      (b.status==='lost'?'<select class="stsel" data-why="'+esc(b.id)+'" aria-label="Why was '+esc(b.name)+' lost?"><option value="">Why? (optional)</option>'+Object.keys(LOST_WHY).map(function(k){ return '<option value="'+k+'"'+(b.lostWhy===k?' selected':'')+'>'+esc(LOST_WHY[k])+'</option>'; }).join('')+'</select>':'')+'</td>'+
-      '<td class="fig" data-label="Bid total">'+(has?usd0.format(N.rev):'—')+'</td>'+
-      '<td class="fig" data-label="Profit">'+(has?usd0.format(N.profit):'—')+'</td>'+
-      '<td class="fig" data-label="Margin">'+pctText(N.margin)+'</td>'+
+      '<select class="stsel st-'+b.status+'" data-status="'+esc(b.id)+'" aria-label="Status of '+esc(b.name)+'"><option value="open"'+(b.status==='open'?' selected':'')+'>Waiting to hear</option><option value="won"'+(b.status==='won'?' selected':'')+'>Won</option><option value="lost"'+(b.status==='lost'?' selected':'')+'>Lost</option></select>'+
+      '</td>'+
+      '<td class="fig" data-label="Price">'+(has?usd0.format(N.rev):'—')+'</td>'+
+      '<td class="fig" data-label="Your profit">'+(has?usd0.format(N.profit):'—')+'</td>'+
       '<td class="acts"><button type="button" data-open="'+esc(b.id)+'">Open</button> <button type="button" class="ghost danger" data-rm="'+esc(b.id)+'">Delete</button></td></tr>';
-  }).join('')||'<tr><td colspan="5" class="nomatch">No '+(stf==='all'?'':stf+' ')+'bids to show.</td></tr>';
+  }).join('')||'<tr><td colspan="4" class="nomatch">No '+(stf==='all'?'':stf+' ')+'bids to show.</td></tr>';
   refreshStatus();
 }
 $('statusSel').addEventListener('change',renderSaved);
@@ -1381,9 +1351,6 @@ $('savedRows').addEventListener('change',function(e){
     const b=bids.find(function(x){ return x.id===t.dataset.status; }); if(!b) return;
     b.status=(t.value==='won'||t.value==='lost')?t.value:'open'; if(b.status!=='lost') b.lostWhy=''; b.updatedAt=Date.now(); persist(); renderSaved(); return;
   }
-  const w=e.target.closest('[data-why]'); if(!w) return;
-  const b=bids.find(function(x){ return x.id===w.dataset.why; }); if(!b) return;
-  b.lostWhy=LOST_WHY[w.value]?w.value:''; persist();
 });
 $('savedRows').addEventListener('click',function(e){
   const o=e.target.closest('[data-open]'), x=e.target.closest('[data-rm]');
@@ -1810,13 +1777,14 @@ function renderLibPick(){
   });
   el.className='qpick';
   el.innerHTML=h||'<p class="qempty">Nothing saved for '+esc((indOf(ind)||{l:'this field'}).l.toLowerCase())+' yet. Add your licenses and legal terms in My business and they will appear here.</p>';
-  const empty=!biz.company.name&&!biz.creds.length&&!biz.clauses.length;
-  $('qSetup').hidden=!empty;
+  $('qSetup').hidden=Boolean(biz.company.name);
 }
 function qOpenBiz(){ $('quoteDlg').close(); showView('biz'); }
 $('qInd').innerHTML=buildIndOptions(false);
 $('quoteBtn').addEventListener('click',function(){
-  if(!quoteBuild()){ $('copyMsg').textContent='Please price at least one row before creating the quote.'; return; }
+  $('qJob').value=$('bidName').value.trim()||$('qJob').value;
+  if(!quoteBuild()){ $('copyMsg').textContent='Type a cost in step 2 first.'; return; }
+  if(!cur.id||dirty) saveCurrent();
   if(!qIndSet) $('qInd').value=defaultIndFor(model,bizLoad().last);
   if(!$('qJob').value.trim()) $('qJob').value=$('bidName').value.trim();
   renderLibPick(); $('qMsg').textContent='';
@@ -1850,7 +1818,7 @@ function markSent(){
   const b=bids.find(function(x){ return x.id===cur.id; });
   if(!b) return '';
   b.sentAt=Date.now(); persist();
-  return 'The bid is saved in Bids and marked as sent. Home will remind you to follow up if there is no answer.';
+  return 'The bid is saved in Bids and marked as sent.';
 }
 $('qSend').addEventListener('click',async function(){
   const q0=renderQuote(); if(!q0) return;
@@ -1898,75 +1866,47 @@ $('qText').addEventListener('click',async function(){
   openExternal('sms:'+to+'?&body='+encodeURIComponent(note));
   $('qMsg').textContent='Saved '+f.name+'. Drag it into the text so your customer gets the full quote, then press send. '+markSent();
 });
-// ===== My business: company, licenses and legal terms =====
-let bzEdit={cred:null,cl:null,cu:null};
-function bzSaved(ok,msgEl){ if(msgEl){ msgEl.textContent=ok?'Saved on this device.':'This browser blocked saving. Turn off private browsing to keep your data.'; } }
+// ===== My business: one short form. License and terms are kept as one entry each, so every quote prints them. =====
+const BZ_IDS=['bzName','bzPhone','bzEmail','bzAddr','bzLic','bzTerms'];
+// Older versions had a phone-or-email field, a list of licenses and a library of terms. Fold them into the simple form once.
+function bzMigrate(b){
+  let ch=false; const c=b.company;
+  if(!c.phone&&!c.email&&c.contact){
+    c.contact.split(/\s*[·|;,]\s*/).forEach(function(x){ if(!x) return; if(x.indexOf('@')>0){ if(!c.email) c.email=x.slice(0,80); } else if(!c.phone) c.phone=x.slice(0,40); });
+    ch=true;
+  }
+  if(b.creds.length&&!(b.creds.length===1&&b.creds[0].id==='lic1')){
+    const t=b.creds.map(function(x){ return x.id==='lic1'?x.number:(x.number?x.label+' '+x.number:x.label); }).filter(Boolean).join('; ').slice(0,120);
+    b.creds=t?[{id:'lic1',label:'License',number:t,expires:'',ind:'all'}]:[]; ch=true;
+  }
+  if(b.clauses.length&&!(b.clauses.length===1&&b.clauses[0].id==='terms1')){
+    const t=b.clauses.map(function(x){ return x.id==='terms1'?x.text:(x.title+'\n'+x.text); }).join('\n\n').slice(0,60000);
+    b.clauses=[{id:'terms1',title:'Terms and conditions',kind:'terms',ind:'all',text:t,updated:Date.now()}]; ch=true;
+  }
+  return ch;
+}
 function renderBiz(){
-  const b=bizLoad();
-  if(document.activeElement&&/^(bzName|bzContact|bzAddr|bzWeb)$/.test(document.activeElement.id||'')){} else { $('bzName').value=b.company.name; $('bzContact').value=b.company.contact; $('bzAddr').value=b.company.address; $('bzWeb').value=b.company.website; }
-  // credentials
-  $('bzCreds').innerHTML=b.creds.length?b.creds.map(function(x){
-    const st=credStatus(x.expires);
-    return '<div class="bzrow"><div><strong>'+esc(x.label)+'</strong>'+(x.number?' <span>'+esc(x.number)+'</span>':'')+'<div class="bzmeta"><span>Applies to: '+esc(indLabel(x.ind))+'</span>'+(st?'<span class="pill '+st.level+'">'+esc(st.text)+'</span>':'')+'</div></div><div class="bzbtns"><button type="button" data-bz="cred-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" class="danger" data-bz="cred-del" data-id="'+esc(x.id)+'">Delete</button></div></div>';
-  }).join(''):'<p class="bzempty">No licenses or credentials saved yet. Add your contractor license, insurance, bonds, DOT and MC numbers or SAM.gov registration once.</p>';
-  // clauses grouped by type
-  let h='';
-  KINDS.forEach(function(k){
-    const list=b.clauses.filter(function(x){ return x.kind===k.k; });
-    if(!list.length) return;
-    h+='<div class="bzgroup">'+esc(k.l)+' ('+list.length+')</div>'+list.map(function(x){
-      return '<div class="bzrow"><div><strong>'+esc(x.title)+'</strong><div class="bzmeta"><span class="pill info">'+esc(indLabel(x.ind))+'</span><span>'+qClean(x.text).split(/\s+/).filter(Boolean).length.toLocaleString('en-US')+' words</span></div><div class="bzprev">'+esc(qClean(x.text))+'</div></div><div class="bzbtns"><button type="button" data-bz="cl-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" class="danger" data-bz="cl-del" data-id="'+esc(x.id)+'">Delete</button></div></div>';
-    }).join('');
-  });
-  $('bzClauses').innerHTML=h||'<p class="bzempty">No legal terms saved yet. Paste your terms and conditions, legal notices, warranty and exclusions from Word. Each one can apply to every field or just one trade.</p>';
+  const b=bizLoad(); if(bzMigrate(b)) bizSave(b);
+  if(BZ_IDS.indexOf((document.activeElement||{}).id||'')>=0) return;
+  const lic=b.creds.find(function(x){ return x.id==='lic1'; }), tm=b.clauses.find(function(x){ return x.id==='terms1'; });
+  $('bzName').value=b.company.name; $('bzPhone').value=b.company.phone; $('bzEmail').value=b.company.email; $('bzAddr').value=b.company.address;
+  $('bzLic').value=lic?lic.number:''; $('bzTerms').value=tm?tm.text:'';
 }
-function bzCredSuggest(){
-  const ind=$('bzCredInd').value; let list=[];
-  const i=indOf(ind); if(i) list=i.creds; else if(/^g:/.test(ind)){ const f=INDUSTRIES.find(function(x){ return x.g===ind.slice(2); }); list=f?f.creds:[]; } else list=['Business license','Contractor license (state)','General liability insurance','Workers’ compensation insurance','SAM.gov UEI','CAGE code','USDOT number','MC (operating authority) number'];
-  $('bzCredList').innerHTML=list.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('');
+function bzWrite(){
+  const b=bizLoad(); bzMigrate(b);
+  const v=function(id){ return $(id).value.trim(); }, phone=v('bzPhone'), email=v('bzEmail');
+  b.company=Object.assign({},b.company,{name:v('bzName'),phone:phone,email:email,address:v('bzAddr'),contact:[phone,email].filter(Boolean).join(' · ')});
+  b.creds=b.creds.filter(function(x){ return x.id!=='lic1'; }); if(v('bzLic')) b.creds.unshift({id:'lic1',label:'License',number:v('bzLic'),expires:'',ind:'all'});
+  b.clauses=b.clauses.filter(function(x){ return x.id!=='terms1'; }); if(v('bzTerms')) b.clauses.unshift({id:'terms1',title:'Terms and conditions',kind:'terms',ind:'all',text:$('bzTerms').value.slice(0,60000),updated:Date.now()});
+  return bizSave(b);
 }
-function bzShow(form,on){ $(form).hidden=!on; if(on) $(form).scrollIntoView({block:'nearest'}); }
-$('bzCredInd').innerHTML=buildIndOptions(true); $('bzClInd').innerHTML=buildIndOptions(true);
-$('bzClKind').innerHTML=KINDS.map(function(k){ return '<option value="'+k.k+'">'+esc(k.l)+'</option>'; }).join('');
-['bzName','bzContact','bzAddr','bzWeb'].forEach(function(id){
-  $(id).addEventListener('input',function(){
-    const b=bizLoad(); b.company={name:$('bzName').value.trim(),contact:$('bzContact').value.trim(),address:$('bzAddr').value.trim(),website:$('bzWeb').value.trim(),pay:bizLoad().company.pay||''};
-    bzSaved(bizSave(b),$('bzCoMsg'));
-  });
+BZ_IDS.forEach(function(id){ $(id).addEventListener('input',function(){ bzWrite(); $('bzCoMsg').textContent=''; }); });
+$('bzSave').addEventListener('click',function(){
+  const ok=bzWrite();
+  $('bzCoMsg').textContent=ok?'Saved ✓':'This browser blocked saving. Turn off private browsing to keep your details.';
+  setupRefresh();
+  if(ok&&!setupSteps().list[1].done) setTimeout(function(){ $('bzCoMsg').textContent='Saved ✓  Next, start your first bid on Home.'; },10);
 });
-$('bzCredInd').addEventListener('change',bzCredSuggest);
-$('bzCredAdd').addEventListener('click',function(){ bzEdit.cred=null; $('bzCredForm').reset(); $('bzCredInd').value='all'; bzCredSuggest(); bzShow('bzCredForm',true); $('bzCredLabel').focus(); });
-$('bzCredCancel').addEventListener('click',function(){ bzShow('bzCredForm',false); });
-$('bzCredForm').addEventListener('submit',function(e){
-  e.preventDefault(); const b=bizLoad(), label=$('bzCredLabel').value.trim(); if(!label) return;
-  const rec={id:bzEdit.cred||uid(),label:label,number:$('bzCredNum').value.trim(),expires:$('bzCredExp').value,ind:$('bzCredInd').value};
-  const i=b.creds.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.creds[i]=rec; else b.creds.push(rec);
-  bizSave(b); bzShow('bzCredForm',false); renderBiz();
-});
-$('bzClKind').addEventListener('change',function(){ $('bzClStarter').hidden=$('bzClKind').value!=='exclusions'; });
-$('bzClAdd').addEventListener('click',function(){ bzEdit.cl=null; $('bzClForm').reset(); $('bzClInd').value='all'; $('bzClStarter').hidden=true; bzShow('bzClForm',true); $('bzClTitle').focus(); });
-$('bzClCancel').addEventListener('click',function(){ bzShow('bzClForm',false); });
-$('bzClStarter').addEventListener('click',function(){
-  const ind=$('bzClInd').value, i=indOf(ind)||(/^g:/.test(ind)?INDUSTRIES.find(function(x){ return x.g===ind.slice(2); }):null)||INDUSTRIES[0];
-  const have=qLines($('bzClText').value).map(function(x){ return x.toLowerCase(); });
-  const add=i.excl.filter(function(x){ return have.indexOf(x.toLowerCase())<0; });
-  $('bzClText').value=(qClean($('bzClText').value)?qClean($('bzClText').value)+'\n':'')+add.join('\n');
-  if(!$('bzClTitle').value.trim()) $('bzClTitle').value='Standard exclusions';
-});
-$('bzClForm').addEventListener('submit',function(e){
-  e.preventDefault(); const b=bizLoad(), text=$('bzClText').value, title=$('bzClTitle').value.trim(); if(!title||!text.trim()) return;
-  const rec={id:bzEdit.cl||uid(),title:title,kind:$('bzClKind').value,ind:$('bzClInd').value,text:text.slice(0,60000),updated:Date.now()};
-  const i=b.clauses.findIndex(function(x){ return x.id===rec.id; }); if(i>=0) b.clauses[i]=rec; else b.clauses.push(rec);
-  bizSave(b); bzShow('bzClForm',false); renderBiz();
-});
-function bzClick(e){
-  const t=e.target.closest('[data-bz]'); if(!t) return; const act=t.dataset.bz, id=t.dataset.id, b=bizLoad();
-  if(act==='cred-edit'){ const x=b.creds.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cred=id; $('bzCredInd').value=x.ind; $('bzCredLabel').value=x.label; $('bzCredNum').value=x.number; $('bzCredExp').value=x.expires; bzCredSuggest(); bzShow('bzCredForm',true); $('bzCredLabel').focus(); }
-  else if(act==='cred-del'){ const x=b.creds.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.label+'"? Quotes will no longer include it.')){ b.creds=b.creds.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
-  else if(act==='cl-edit'){ const x=b.clauses.find(function(y){ return y.id===id; }); if(!x) return; bzEdit.cl=id; $('bzClTitle').value=x.title; $('bzClKind').value=x.kind; $('bzClInd').value=x.ind; $('bzClText').value=x.text; $('bzClStarter').hidden=x.kind!=='exclusions'; bzShow('bzClForm',true); $('bzClTitle').focus(); }
-  else if(act==='cl-del'){ const x=b.clauses.find(function(y){ return y.id===id; }); if(x&&confirm('Delete "'+x.title+'"? Quotes will no longer include it.')){ b.clauses=b.clauses.filter(function(y){ return y.id!==id; }); bizSave(b); renderBiz(); } }
-}
-$('viewBiz').addEventListener('click',bzClick);
 
 
 // ===== Home: how your bids are doing =====
@@ -1981,74 +1921,68 @@ function followUpUrl(b){
   return mailtoUrl(z.email,'Following up on your quote: '+(z.job||b.name),L.join('\n').replace(/\n+$/,''));
 }
 function renderHome(){
-  const biz=bizLoad(), co=biz.company.name;
-  $('homeLede').textContent=co?('Welcome back, '+co+'. Here is where your bids stand.'):'Here is where your bids stand.';
-  const ev=bids.map(function(b){ const e=evaluate(b); return {b:b,N:e.N,v:e.v,e:e}; });
-  const fresh=!bids.length;
-  $('homeWelcome').hidden=!fresh; $('homeBody').hidden=fresh;
-  const grp=function(list){ let n=0,v=0,pr=0,rv=0; list.forEach(function(o){ n++; if(o.N.priced){ v+=o.N.rev; pr+=o.N.profit; rv+=o.N.rev; } }); return {n:n,v:v,profit:pr,rev:rv}; };
-  const by=function(st,keyFilter){ return grp(ev.filter(function(o){ return (o.b.status||'open')===st&&(!keyFilter||o.b.model===keyFilter); })); };
-  const open=by('open'), won=by('won'), lost=by('lost'), decided=won.n+lost.n;
-  const rate=decided?won.n/decided:null, allP=grp(ev), basis=won.rev>0?won:allP;
-  const tile=function(l,v,s){ return '<div class="kpi"><span>'+esc(l)+'</span><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>'; };
-  $('repKpis').innerHTML=tile('Win rate',rate===null?'—':Math.round(rate*100)+'%',decided?won.n+' won of '+decided+' decided'+((won.v+lost.v)>0?' · '+Math.round(won.v/(won.v+lost.v)*100)+'% by dollars':''):'Mark bids Won or Lost to see this')+
-    tile('Open pipeline',usd0.format(open.v),plural(open.n,'open bid'))+tile('Won work',usd0.format(won.v),plural(won.n,'won bid'))+
-    tile('Average margin',basis.rev>0?pctText(basis.profit/basis.rev):'—',won.rev>0?'On your won bids':(allP.rev>0?'On all priced bids':'Add prices to see this'));
-  // pipeline by field
-  const rows=MODEL_KEYS.map(function(k){ return {k:k,label:MODELS[k].label,o:by('open',k),w:by('won',k),l:by('lost',k),a:grp(ev.filter(function(o){ return o.b.model===k; }))}; });
-  const mx=Math.max(1,Math.max.apply(null,rows.map(function(r){ return Math.max(r.o.v,r.w.v); })));
-  const has=rows.some(function(r){ return r.o.v>0||r.w.v>0; });
-  $('repBars').innerHTML=has?'<div class="rleg" aria-hidden="true"><span><i class="sw s1"></i>Open</span><span><i class="sw s2"></i>Won</span></div>'+rows.map(function(r){
-    const line=function(cls,name,g){ return '<div class="rline" title="'+esc(r.label+', '+name+': '+usd0.format(g.v)+' across '+plural(g.n,'bid'))+'"><div class="rtrack">'+(g.v>0?'<div class="rbar '+cls+'" style="width:'+Math.max(1,g.v/mx*52)+'%"></div>':'')+'<span class="rval"><b>'+usd0.format(g.v)+'</b> <small>'+name+', '+plural(g.n,'bid')+'</small></span></div></div>'; };
-    return '<div class="rgrp"><div class="rname">'+esc(r.label)+'</div>'+line('s1','open',r.o)+line('s2','won',r.w)+'</div>';
-  }).join(''):'<p class="bzempty">Save priced bids and mark them Open, Won or Lost on the Bids tab. Your pipeline by field shows up here.</p>';
-  $('repTable').innerHTML='<thead><tr><th>Field</th><th class="fig">Open</th><th class="fig">Won</th><th class="fig">Lost</th><th class="fig">Win rate</th><th class="fig">Avg margin</th></tr></thead><tbody>'+rows.map(function(r){
-    const dn=r.w.n+r.l.n;
-    return '<tr><td data-label="Field">'+esc(r.label)+'</td><td class="fig" data-label="Open">'+r.o.n+' · '+usd0.format(r.o.v)+'</td><td class="fig" data-label="Won">'+r.w.n+' · '+usd0.format(r.w.v)+'</td><td class="fig" data-label="Lost">'+r.l.n+' · '+usd0.format(r.l.v)+'</td><td class="fig" data-label="Win rate">'+(dn?Math.round(r.w.n/dn*100)+'%':'—')+'</td><td class="fig" data-label="Avg margin">'+(r.a.rev>0?pctText(r.a.profit/r.a.rev):'—')+'</td></tr>';
-  }).join('')+'</tbody>';
-  (function(){
-    const lostBids=ev.filter(function(o){ return o.b.status==='lost'; });
-    const cnt={}; Object.keys(LOST_WHY).forEach(function(k){ cnt[k]={n:0,v:0}; }); cnt.none={n:0,v:0};
-    lostBids.forEach(function(o){ const c=cnt[o.b.lostWhy]||cnt.none; c.n++; if(o.N.priced) c.v+=o.N.rev; });
-    const keys=Object.keys(cnt).filter(function(k){ return cnt[k].n>0; }).sort(function(x,y){ return cnt[y].n-cnt[x].n; });
-    $('repLost').innerHTML=keys.length?'<ul class="lostlist">'+keys.map(function(k){ return '<li><span>'+esc(k==='none'?'No reason given':LOST_WHY[k])+'</span><b>'+plural(cnt[k].n,'bid')+'</b><small>'+usd0.format(cnt[k].v)+'</small></li>'; }).join('')+'</ul>':'<p class="bzempty">No lost bids yet. When you mark one Lost, choose why, and the reasons add up here.</p>';
-  })();
-  // reminders
-  const rem=[];
-  biz.creds.forEach(function(x){ const st=credStatus(x.expires); if(st&&(st.level==='bad'||st.level==='warn')) rem.push({level:st.level,text:x.label+': '+st.text,go:'biz',btn:'Update'}); });
-  const refT=function(b){ return b.sentAt||b.updatedAt; };
-  ev.filter(function(o){ return o.e.N.priced&&o.e.N.rev>0&&(o.b.status||'open')==='open'&&Date.now()-refT(o.b)>(o.b.sentAt?5:7)*864e5; })
-    .sort(function(x,y){ return refT(x.b)-refT(y.b); }).slice(0,3).forEach(function(o){
-      const days=Math.floor((Date.now()-refT(o.b))/864e5), cu=(o.b.quote&&o.b.quote.cust)||'';
-      rem.push({level:'warn',text:'Follow up on "'+o.b.name+'"'+(cu?' for '+cu:'')+'. '+(quoteExpired(o.b)?'You sent the quote '+days+' days ago and it has expired. Extend it or mark it Lost.':(o.b.sentAt?'You sent the quote '+days+' days ago.':'It has been open '+days+' days with no answer marked.')),open:o.b.id});
-    });
-  const unpriced=ev.filter(function(o){ return !o.e.N.priced; }).length;
-  if(unpriced) rem.push({level:'info',text:plural(unpriced,'saved bid')+' still '+(unpriced===1?'has':'have')+' no prices.',go:'saved',btn:'Open bids'});
-  const thin=ev.filter(function(o){ return o.e.v&&o.e.v.level==='bad'; }).length;
-  if(thin) rem.push({level:'warn',text:plural(thin,'saved bid')+' '+(thin===1?'has':'have')+' a margin flagged as too thin.',go:'saved',btn:'Review'});
-  rem.sort(function(x,y){ return (x.level==='bad'?0:x.level==='warn'?1:2)-(y.level==='bad'?0:y.level==='warn'?1:2); });
-  $('homeRem').innerHTML=rem.length?rem.slice(0,6).map(function(r){
-    return '<div class="hrow"><div class="hname"><span class="pill '+r.level+'">'+(r.level==='bad'?'Urgent':r.level==='warn'?'Soon':'Note')+'</span> '+esc(r.text)+'</div>'+(r.open?'<span class="hbtns"><button type="button" data-hopen="'+esc(r.open)+'">Open</button><button type="button" data-hmail="'+esc(r.open)+'">Email</button><button type="button" data-hstat="won" data-id="'+esc(r.open)+'">Won</button><button type="button" data-hstat="lost" data-id="'+esc(r.open)+'">Lost</button></span>':'<button type="button" data-view="'+r.go+'">'+esc(r.btn)+'</button>')+'</div>';
-  }).join(''):'<p class="bzempty">Nothing needs your attention right now.</p>';
-  // recent bids
-  const recent=ev.slice().sort(function(x,y){ return y.b.updatedAt-x.b.updatedAt; }).slice(0,5);
-  $('homeRecent').innerHTML=recent.length?recent.map(function(o){
-    const b=o.b, N=o.e.N;
-    return '<div class="hrow"><div class="hname"><button type="button" class="link" data-hopen="'+esc(b.id)+'">'+esc(b.name)+'</button><small class="mini">'+esc(MODELS[b.model].label)+' · '+fmtDate(b.updatedAt)+'</small></div><div class="hfig">'+(N.priced?usd0.format(N.rev):'—')+' '+statusPill(b)+'</div></div>';
-  }).join(''):'<div class="note-empty" style="padding:20px 8px"><strong>No bids yet</strong><span>Make a bid and press Save bid. It shows up here.</span><button type="button" class="primary" data-new="bid">Make a bid</button></div>';
+  const co=bizLoad().company.name;
+  $('homeLede').textContent=co?('Welcome, '+co+'. Price a job, then send your customer a quote.'):'Price a job, then send your customer a quote.';
+  const recent=bids.slice().sort(function(x,y){ return y.updatedAt-x.updatedAt; }).slice(0,8);
+  $('homeRecent').innerHTML=recent.length?recent.map(function(b){
+    const N=evaluate(b).N;
+    return '<div class="hrow"><div class="hname"><button type="button" class="link" data-hopen="'+esc(b.id)+'">'+esc(b.name)+'</button><small class="mini">'+esc(((b.quote&&b.quote.cust)?b.quote.cust+' · ':'')+fmtDate(b.updatedAt))+'</small></div><div class="hfig">'+(N.priced?usd0.format(N.rev):'—')+' '+statusPill(b)+'</div></div>';
+  }).join(''):'<p class="bzempty">No bids yet. Press <b>Start a new bid</b> above.</p>';
+  setupRefresh();
   updateNavCounts();
 }
 $('viewHome').addEventListener('click',function(e){
   const o=e.target.closest('[data-hopen]'); if(!o) return;
   const b=bids.find(function(z){ return z.id===o.dataset.hopen; }); if(b&&confirmLeave()){ loadIntoCalc(b); showView('calc'); }
 });
-$('homeRem').addEventListener('click',function(e){
-  const m=e.target.closest('[data-hmail]');
-  if(m){ const bb=bids.find(function(x){ return x.id===m.dataset.hmail; }); if(bb) window.location.href=followUpUrl(bb); return; }
-  const t=e.target.closest('[data-hstat]'); if(!t) return;
-  const b=bids.find(function(x){ return x.id===t.dataset.id; }); if(!b) return;
-  b.status=t.dataset.hstat==='won'?'won':'lost'; b.lostWhy=''; b.updatedAt=Date.now(); persist(); renderHome();
-});
+
+// ===== Getting set up: two steps. On a computer it sits in the corner of every page until done; on a phone it is the top of Home. =====
+const SETUP_KEY='bms.setup.v1';
+function setupState(){ try{ return JSON.parse(localStorage.getItem(SETUP_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function setupPut(o){ try{ localStorage.setItem(SETUP_KEY,JSON.stringify(o)); }catch(e){} }
+function setupSteps(){
+  const c=bizLoad().company;
+  const L=[
+    {k:'biz',t:'Add your business info',why:'Your business name and phone number go at the top of every quote.',btn:'Add my business info',done:Boolean(c.name&&(c.phone||c.email||c.contact)),
+      go:function(){ showView('biz'); setTimeout(function(){ const el=$(c.name?'bzPhone':'bzName'); el.focus(); el.scrollIntoView({block:'center'}); },30); }},
+    {k:'bid',t:'Make your first bid',why:'Pick the kind of work, type in your costs, and we work out your price.',btn:'Start my first bid',done:bids.length>0,go:function(){ newBid(); }}
+  ];
+  const now=L.find(function(x){ return !x.done; })||null;
+  return {list:L,okN:L.filter(function(x){ return x.done; }).length,now:now,complete:!now};
+}
+let setupMin=false;
+function setupHtml(phone){
+  const st=setupSteps();
+  if(st.complete) return '<section class="sp" aria-labelledby="spH"><div class="sphead"><div><h2 id="spH">You are all set</h2><p>2 of 2 done</p></div></div><div class="spbar"><i style="width:100%"></i></div><div class="spdone"><p>Your business info is saved and goes on every quote.</p><div class="btnrow"><button type="button" class="primary" data-sp="close">Close</button></div></div></section>';
+  if(setupMin&&!phone) return '<button type="button" class="sppill" data-sp="open"><span class="ring" style="--p:'+(st.okN*50)+'"><b>'+st.okN+'</b></span>Get set up<span class="sr">, '+st.okN+' of 2 done</span></button>';
+  return '<section class="sp" aria-labelledby="spH"><div class="sphead"><div><h2 id="spH">Get set up</h2><p>'+st.okN+' of 2 done</p></div>'+(phone?'':'<button type="button" class="ghost spx" data-sp="min">Hide</button>')+'</div><div class="spbar" role="progressbar" aria-valuemin="0" aria-valuemax="2" aria-valuenow="'+st.okN+'"><i style="width:'+(st.okN*50)+'%"></i></div><ol class="splist">'+
+    st.list.map(function(x){
+      if(x.done) return '<li class="done"><span class="sptick" aria-hidden="true">✓</span><span class="sptitle">'+esc(x.t)+'<span class="sr"> (done)</span></span></li>';
+      if(st.now&&st.now.k===x.k) return '<li class="now"><span class="sptick" aria-hidden="true"></span><span class="sptitle">'+esc(x.t)+'</span><p class="spwhy">'+esc(x.why)+'</p><span class="spacts"><button type="button" class="primary" data-sp="go" data-k="'+x.k+'">'+esc(x.btn)+'</button></span></li>';
+      return '<li><span class="sptick" aria-hidden="true"></span><button type="button" class="sptitle" data-sp="go" data-k="'+x.k+'">'+esc(x.t)+'</button></li>';
+    }).join('')+'</ol></section>';
+}
+let setupLast={dock:null,home:null};
+function setupRefresh(){
+  const dock=$('setupDock'), home=$('homeSetup'); if(!dock||!home) return;
+  const phone=window.matchMedia('(max-width:720px)').matches, closed=setupState().closed===true;
+  const dh=(closed||phone)?'':setupHtml(false), hh=(closed||!phone)?'':setupHtml(true);
+  dock.hidden=!dh;
+  if(dh!==setupLast.dock){ setupLast.dock=dh; dock.innerHTML=dh; }
+  if(hh!==setupLast.home){ setupLast.home=hh; home.innerHTML=hh; }
+}
+function setupClick(e){
+  const b=e.target.closest('[data-sp]'); if(!b) return;
+  const a=b.dataset.sp;
+  if(a==='min'){ setupMin=true; setupRefresh(); }
+  else if(a==='open'){ setupMin=false; setupRefresh(); }
+  else if(a==='close'){ const s0=setupState(); s0.closed=true; setupPut(s0); setupRefresh(); }
+  else if(a==='go'){ const x=setupSteps().list.find(function(y){ return y.k===b.dataset.k; }); if(x) x.go(); setupRefresh(); }
+}
+$('setupDock').addEventListener('click',setupClick); $('homeSetup').addEventListener('click',setupClick);
+document.addEventListener('focusout',function(){ setTimeout(setupRefresh,300); });
+window.addEventListener('storage',setupRefresh);
+window.matchMedia('(max-width:720px)').addEventListener('change',setupRefresh);
 // ===== Delete everything stored on this device =====
 (function(){
   const btn=$('wipeBtn'); if(!btn) return;

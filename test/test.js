@@ -148,10 +148,10 @@ test('the app has exactly four tabs: Home, Bid maker, Bids, My business', () => 
   assert.deepEqual([...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), ['home', 'calc', 'saved', 'biz']);
   const bnav = html.match(/id="bnav"[\s\S]*?<\/nav>/)[0];
   assert.equal((bnav.match(/data-view="/g) || []).length, 4);
-  for (const id of ['viewHome', 'viewCalc', 'viewSaved', 'viewBiz', 'quoteDlg', 'repKpis', 'homeRecent', 'qSend', 'qPdf', 'qText', 'qEmail'])
+  for (const id of ['viewHome', 'viewCalc', 'viewSaved', 'viewBiz', 'quoteDlg', 'homeRecent', 'homeSetup', 'setupDock', 'bigPrice', 'qPdf', 'qText', 'qEmail'])
     assert.ok(html.includes('id="' + id + '"'), id);
   // pages and features that were taken out for now (see REMOVED.md)
-  for (const id of ['viewReports', 'viewCustomers', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'setupDock', 'custDlg'])
+  for (const id of ['viewReports', 'viewCustomers', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'custDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
     assert.ok(!html.includes('id="' + id + '"'), id + ' should be gone');
   assert.ok(!/\/api\/|stripe|checkout|billing/i.test(html.replace(/https?:\/\/[^\s"']+/g, '')), 'the app talks to no server');
 });
@@ -321,4 +321,26 @@ test('Text it attaches the quote PDF and the note reads like a business text', (
   assert.ok(/attached\./.test(t) && !/I will send/.test(t));
   assert.ok(t.endsWith('Canyon Concrete Cutting\n(714) 272-3222'));
   assert.ok(src.includes('company:Object.assign({},biz.company,{contact:fmtPhones(biz.company.contact)})'), 'quotes show the phone formatted');
+});
+
+test('the price covers every cost, with the chosen percent added on top (what the screen promises)', () => {
+  const C = loadCore();
+  const p = { margin: 20, pm: 'markup', allIn: true, ship: 3, fringe: 22, oh: 12, odc: 500, burden: 20, contPct: 5, ohPct: 10, fuel: 4, mpg: 6.5, driver: 0.65, maint: 0.2, dead: 10, fixed: 300, govDays: 0, supDays: 0, apr: 0, bond: 0 };
+  const cases = { supplies: [{ desc: 'a', qty: 10, cost: 40 }], labor: [{ title: 'x', people: 2, hrs: 40, wage: 25 }],
+    construction: [{ desc: 'm', cat: 'Materials', qty: 1, cost: 1000 }, { desc: 'l', cat: 'Labor', qty: 10, cost: 50 }], freight: [{ desc: 'r', trips: 5, miles: 100, extra: 10 }] };
+  for (const m of Object.keys(cases)) {
+    const N = C.computeBid(m, cases[m], p);
+    assert.ok(Math.abs(N.profit / N.cost - 0.2) < 1e-3, m + ' earns 20% on top of all costs, got ' + (N.profit / N.cost));
+  }
+  // without allIn the old behaviour stays (other costs come out of profit)
+  const old = C.computeBid('supplies', cases.supplies, { ...p, allIn: false });
+  assert.ok(old.profit / old.cost < 0.2);
+});
+
+test('My business is one short form and setup has exactly two steps', () => {
+  const html = read('private/app.html');
+  for (const id of ['bzName', 'bzPhone', 'bzEmail', 'bzAddr', 'bzLic', 'bzTerms', 'bzSave']) assert.ok(html.includes('id="' + id + '"'), id);
+  const steps = html.slice(html.indexOf('function setupSteps'), html.indexOf('function setupSteps') + 1200);
+  assert.equal((steps.match(/\{k:'/g) || []).length, 2);
+  assert.ok(/Add your business info/.test(steps) && /Make your first bid/.test(steps));
 });

@@ -83,3 +83,36 @@ No accounts, no payment, no sign-in. Everything is stored in the visitor's own b
 
 People who used the old version still have `bms.inv.v1`, `bms.ui.v1`, `bms.library.v1` and any saved-customer data in their browser. The new app ignores it. "Delete everything on this device" erases every `bms.*` key, old ones included.
 Old saved bids still open. Their hidden pricing fields are set to neutral values when loaded, and their notes and actuals are kept but no longer shown.
+
+---
+
+# Second pass, December 7, 2026 (afternoon): simple enough for anyone
+
+Goal: someone who is not good with technology can set up and send a quote without help.
+The version before this pass is git commit `d6771cc`.
+
+## Home
+- Removed: the four totals (win rate, open pipeline, won work, average margin), **Pipeline by field** and its "Show as a table", **Why bids were lost**, and **Needs your attention** (follow-up, expiring license and thin-margin reminders).
+- Home is now: a **Get set up** panel, one big **+ Start a new bid** button, and **Your bids**.
+- **Get set up is back, with 2 steps:** 1) Add your business info, 2) Make your first bid. On a computer it sits in the bottom-right corner of Home, Bids and My business (not over the Bid maker) and can be hidden; on a phone it is the top of Home. When both are done it says "You are all set" and closes for good.
+
+## Bids
+- Removed: the "Show" filter (All / Open / Won / Lost), the Margin column, and the "Why was it lost?" picker. Status per bid stays (Waiting to hear / Won / Lost).
+
+## My business
+- Was: Company (name, phone-or-email, address, website), a list of licenses with expiry dates and fields, and a legal terms library with types and trades.
+- Now one short form: **Business name, Phone number, Email, Address, License number, Your terms**, and a **Save** button. Website, license expiry dates, per-trade licenses and terms, and terms types are gone.
+- Older saved data is folded in automatically: all licenses become one license line, all terms become one block of terms.
+- "Delete everything on this device" moved into a closed "Delete my data" section so it is not pressed by accident.
+
+## Bid maker
+- Pricing is now one box: **"How much to add on top of your cost" (%)**, default 20%. Removed: the margin-or-markup picker and the slider.
+- The price now covers **every** cost with that percent on top, including shipping and "other costs for this job" (before, those came out of your profit). Older bids saved with a margin are shown as the same price expressed as a percent on top.
+- Removed columns: Unit, per-line "Your price" / bill rate / price per trip overrides, and construction Section. Columns are now in plain words (Item, How many, Cost each; Worker, How many, Hours, Pay per hour; What it is, Kind, How many, Cost each; Route, Trips, Miles, Tolls).
+- "Add-on costs" is now **Other costs (optional)**, closed by default. Removed from it: material waste %, sales tax %, and labor subcontractor cost (all now 0).
+- The bid sheet now leads with **Price for your customer** and **Your profit**. The margin percent is no longer shown. Zero lines are hidden.
+- Making the customer quote now saves the bid automatically.
+
+## Customer quote
+- Removed: job site address and "Same as customer address", job title (it uses the job name), field/trade picker, "Add scope checklist", exclusions for this job and "Add suggested exclusions", the "From My business" tick list (your license and terms are always included), and the separate "Send quote as PDF" button.
+- Now: Your customer (name, phone, email, job address), The work (what the job includes), More options (closed), and three buttons: **Text it to my customer**, **Email it**, **Save as PDF**.
