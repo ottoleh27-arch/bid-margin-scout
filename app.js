@@ -173,7 +173,8 @@ function createApp({ env, sendMail } = {}) {
     try { pdf = Buffer.from(String(b.pdf || ''), 'base64'); } catch (e) { pdf = Buffer.alloc(0); }
     if (pdf.length < 200 || pdf.length > 1500000 || pdf.slice(0, 5).toString('latin1') !== '%PDF-') return res.status(400).json({ error: 'That quote could not be saved.' });
     const t = v => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
-    const meta = { company: t(b.company), job: t(b.job), total: t(b.total), until: t(b.until), createdAt: Date.now() };
+    const meta = { company: t(b.company), job: t(b.job), total: t(b.total), until: t(b.until), pay: String(b.pay || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300),
+      kind: ['quote', 'bill', 'paid'].includes(b.kind) ? b.kind : 'quote', lang: b.lang === 'es' ? 'es' : 'en', createdAt: Date.now() };
     const id = crypto.randomBytes(16).toString('base64url');
     fs.writeFileSync(path.join(QDIR, id + '.pdf'), pdf);
     fs.writeFileSync(path.join(QDIR, id + '.json'), JSON.stringify(meta));
@@ -192,17 +193,28 @@ function createApp({ env, sendMail } = {}) {
     res.setHeader('Content-Disposition', 'inline; filename="Quote.pdf"');
     res.sendFile(path.join(QDIR, req.params.id + '.pdf'));
   });
+  const QTXT = {
+    en: { quote: ['Quote from', 'Total', 'Open the full quote'], bill: ['Bill from', 'Amount due', 'Open the full bill'], paid: ['Paid invoice from', 'Total paid', 'Open the paid invoice'],
+      until: 'Good until ', pay: 'How to pay', paid: 'Paid. Thank you!', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
+    es: { quote: ['Cotización de', 'Total', 'Abrir la cotización completa'], bill: ['Factura de', 'Total a pagar', 'Abrir la factura completa'], paid: ['Factura pagada de', 'Total pagado', 'Abrir la factura pagada'],
+      until: 'Válida hasta el ', pay: 'Cómo pagar', paid: 'Pagada. ¡Gracias!', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
+  };
   app.get('/q/:id', (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
     res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
-    if (!m) return res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote not found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Quote not found</h1><p>This quote link has expired or does not exist. Ask the business to send it again.</p></body>');
-    res.type('html').send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Quote' + (m.company ? ' from ' + esc(m.company) : '') + '</title>' +
-      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
-      '<p class="k">Quote from</p><h1>' + esc(m.company || 'Your contractor') + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
-      (m.total ? '<p class="k">Total</p><p class="total">' + esc(m.total) + '</p>' : '') + (m.until ? '<p class="until">Good until ' + esc(m.until) + '</p>' : '<p class="until"></p>') +
-      '<a class="btn" href="/q/' + id + '.pdf">Open the full quote</a></div>' +
-      '<p class="small">To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.</p></main></body></html>');
+    if (!m) return res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote not found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Quote not found</h1><p>This quote link has expired or does not exist. Ask the business to send it again.</p><p lang="es">Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.</p></body>');
+    const L = QTXT[m.lang === 'es' ? 'es' : 'en'], K = L[m.kind] ? m.kind : 'quote', W = L[K];
+    res.type('html').send('<!doctype html><html lang="' + (m.lang === 'es' ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + esc(W[0] + ' ' + (m.company || L.who)) + '</title>' +
+      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.paid{display:inline-block;color:#15803d;border:2px solid #15803d;border-radius:8px;padding:2px 10px;font-weight:800;margin:8px 0 18px}.pay{background:#f4f4f5;border-radius:10px;padding:12px 14px;margin:0 0 20px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
+      '<p class="k">' + esc(W[0]) + '</p><h1>' + esc(m.company || L.who) + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
+      (m.total ? '<p class="k">' + esc(W[1]) + '</p><p class="total">' + esc(m.total) + '</p>' : '') +
+      (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') : '') +
+      (K === 'paid' ? '<p class="paid">' + esc(L.paid) + '</p>' : '') +
+      (K === 'bill' ? '<p class="until"></p>' + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
+      '<a class="btn" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
+      '<p class="small">' + esc(L.foot) + '</p></main></body></html>');
   });
+
 
   const PUB = path.join(__dirname, 'public');
   const APP_DIR = path.join(__dirname, 'private');

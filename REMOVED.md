@@ -142,3 +142,15 @@ The version before this pass is git commit `d6771cc`.
 - "Email it" works the same way: the email opens ready to send with the link, so there is nothing to attach.
 - Quote links are kept on the server (Render disk) and deleted after 180 days. Only real PDFs are accepted, with a daily limit per connection. Privacy and Delete-my-data pages updated.
 - If the server cannot make a link (offline), the old way (share or save the PDF) is used as a backup.
+
+## Added (Dec 7, 2026, 4 pm): quote, then bill, then paid invoice; customers back; Spanish
+- **Active quotes** tab replaces Bids. Sections: Quotes sent (waiting for an answer), Bills sent (waiting to be paid), Not sent yet, Paid, Customer said no.
+  - Quote sent: **Send bill**, **Change the price**, **Customer said no**.
+  - Bill sent: **Mark as paid**, **Send bill again**, **Change the bill**.
+  - Paid: **Send paid invoice**.
+- The send window has three choices at the top: **Quote**, **Bill**, **Paid invoice** (only after it is marked paid). Bills say BILL, "Amount due", "Due on receipt" and how to pay; paid invoices say INVOICE, PAID and the date. Texts, emails and the customer's link page match.
+- The tab shows how many quotes and bills are still open. Home says how much is waiting to be paid.
+- **Customers** tab is back (simpler than before): name, phone, email, address; New quote, Edit, Delete. Customers are saved automatically when you send them something, and the send window has a "Saved customer" picker.
+- My business: new **How customers pay you** (printed on bills) and **Quotes and bills are written in** (English or Español).
+- **Español** button at the top of the app switches every word on screen to Spanish (and back with **English**).
+- Home page FAQ and Terms updated for bills and Spanish.

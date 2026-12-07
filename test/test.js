@@ -144,25 +144,39 @@ test('every element id a page script looks up exists on that page', () => {
   }
 });
 
-test('the app has exactly four tabs: Home, Bid maker, Bids, My business', () => {
+test('the app has six tabs: Home, Bid maker, Active quotes, Customers, My business, Sign in', () => {
   const html = read('private/app.html');
   const nav = html.match(/<nav class="snav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), ['home', 'calc', 'saved', 'biz', 'account']);
+  assert.deepEqual([...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), ['home', 'calc', 'saved', 'customers', 'biz', 'account']);
   const bnav = html.match(/id="bnav"[\s\S]*?<\/nav>/)[0];
-  assert.equal((bnav.match(/data-view="/g) || []).length, 5);
+  assert.equal((bnav.match(/data-view="/g) || []).length, 6);
   for (const id of ['viewHome', 'viewCalc', 'viewSaved', 'viewBiz', 'quoteDlg', 'homeRecent', 'homeSetup', 'setupDock', 'bigPrice', 'qPdf', 'qText', 'qEmail'])
     assert.ok(html.includes('id="' + id + '"'), id);
   // pages and features that were taken out for now (see REMOVED.md)
-  for (const id of ['viewReports', 'viewCustomers', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'custDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
+  for (const id of ['viewReports', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
     assert.ok(!html.includes('id="' + id + '"'), id + ' should be gone');
   assert.ok(!/stripe|checkout|billing/i.test(html), 'no billing in the app');
   assert.deepEqual([...new Set([...html.matchAll(/'(\/api\/[\w/-]*)/g)].map(m => m[1].replace(/\/$/, '')))].every(u => u.startsWith('/api/account') || u === '/api/quote-link'), true, 'the app only talks to the account and quote-link APIs');
 });
 
-test('every customer is typed per bid: there is no saved-customer list', () => {
+test('saved customers: a Customers page, a picker in the send dialog, saved when you send', () => {
   const html = read('private/app.html');
-  assert.ok(html.includes('id="qCust"') || html.includes('id="qName"'), 'customer fields are in the quote dialog');
-  assert.ok(!/bms\.cust|savedCust|customerList|\bcustomers\b\s*=/.test(html), 'no saved customers in storage code');
+  for (const id of ['viewCustomers', 'custList', 'custAdd', 'qPickCust', 'cuName', 'cuPhone']) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(/function custRemember\(/.test(html) && /persist\(\); custRemember\(\);/.test(html), 'sending saves the customer');
+});
+
+test('quote, bill and paid invoice: the papers and the texts follow the kind and the language', () => {
+  const src = read('private/app.html');
+  const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const textMessage = new Function('usd2', 'round2', 'var docLang;' + appFn(src, 'textMessage') + '; return textMessage;')(usd2, n => Math.round(n * 100) / 100);
+  const q = { company: { name: 'Joe Plumbing', contact: '(714) 555-0000' }, customer: { name: 'Maria' }, job: 'Water heater', total: 1320, dep: 0, depAmt: 0, until: 'Jan 6, 2027', pay: 'Zelle 714-555-0000' };
+  const bill = textMessage({ ...q, kind: 'bill' }, { link: 'https://x/q/1' });
+  assert.ok(bill.includes('Here is your bill for Water heater.') && bill.includes('Amount due: $1,320.00') && bill.includes('How to pay: Zelle 714-555-0000') && bill.includes('https://x/q/1'));
+  const paid = textMessage({ ...q, kind: 'paid' }, { link: 'https://x/q/2' });
+  assert.ok(paid.includes('Thank you for your payment of $1,320.00 for Water heater.') && paid.includes('Your paid invoice is here:'));
+  const es = textMessage({ ...q, kind: 'quote', lang: 'es' }, { link: 'https://x/q/3' });
+  assert.ok(es.startsWith('Hola Maria, le saluda Joe Plumbing.') && es.includes('Vea su cotización completa aquí:'));
+  for (const id of ['qKinds', 'aqQuoted', 'aqBilled', 'aqPaid', 'bzPay', 'bzDocLang', 'langBtn']) assert.ok(src.includes('id="' + id + '"'), id);
 });
 
 test('public pages show no stray backslash text (a build bug once printed \\n at the top of the page)', () => {
