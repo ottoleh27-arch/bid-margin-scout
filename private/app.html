@@ -628,7 +628,12 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .drivebox input{font-size:17px}
 .danger-zone summary{cursor:pointer;color:var(--muted);font-size:14px}
 body[data-view="calc"] .setupdock{display:none !important}
+.actabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);padding:5px;border-radius:12px;margin-bottom:6px}
+.actab{font-size:16px;font-weight:700;padding:12px;border-radius:9px;border:0;background:transparent;color:var(--muted);box-shadow:none}
+.actab.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.18)}
+#acForm .status.err,#acResetMsg.err,#acDelMsg.err{color:var(--bad,#b91c1c)}
 @media (max-width:720px){
+  .bnav{grid-template-columns:repeat(5,minmax(0,1fr))}
   .setupdock{display:none !important}
   #quoteDlg .dlg-acts #qText{grid-column:1/-1;font-size:17px}
 }
@@ -643,6 +648,7 @@ body[data-view="calc"] .setupdock{display:none !important}
     <button type="button" class="tab" data-view="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Bid maker</button>
     <button type="button" class="tab" data-view="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg>Bids <span class="count" id="savedCount" data-n="0">0</span></button>
     <button type="button" class="tab" data-view="biz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>My business</button>
+    <button type="button" class="tab" data-view="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acLabel">Sign in</span></button>
   </nav>
 </aside>
 <div class="wrap">
@@ -777,6 +783,40 @@ body[data-view="calc"] .setupdock{display:none !important}
     </details>
   </div>
 
+  <div id="viewAccount" hidden>
+    <div class="viewhead"><div><h1 id="acH">Sign in</h1><p class="lede" id="acLede" style="margin:6px 0 0">Sign in to keep your bids and business info on every phone and computer. It is free.</p></div></div>
+    <section class="card bzsimple" id="acOff" hidden><p>Accounts are being set up. You can still use everything. Your bids stay on this device for now.</p></section>
+    <section class="card bzsimple" id="acForms">
+      <div class="actabs"><button type="button" class="actab on" id="acTabIn">Sign in</button><button type="button" class="actab" id="acTabUp">Create account</button></div>
+      <form id="acForm" novalidate>
+        <div class="field"><label for="acEmail">Email</label><input type="email" id="acEmail" autocomplete="email" maxlength="254" inputmode="email"></div>
+        <div class="field"><label for="acPass">Password</label><input type="password" id="acPass" autocomplete="current-password" maxlength="200"><small id="acPassHint" hidden>At least 8 characters.</small></div>
+        <div class="field check"><input type="checkbox" id="acShowPw"><label for="acShowPw">Show password</label></div>
+        <div class="btnrow"><button type="submit" class="primary bigbtn" id="acGo">Sign in</button></div>
+        <p class="status" id="acMsg" role="status"></p>
+        <p><button type="button" class="link" id="acForgot">Forgot your password?</button></p>
+      </form>
+    </section>
+    <section class="card bzsimple" id="acReset" hidden>
+      <h2>Choose a new password</h2>
+      <div class="field"><label for="acNewPass">New password</label><input type="password" id="acNewPass" autocomplete="new-password" maxlength="200"><small>At least 8 characters.</small></div>
+      <div class="btnrow"><button type="button" class="primary" id="acResetGo">Save new password</button></div>
+      <p class="status" id="acResetMsg" role="status"></p>
+    </section>
+    <section class="card bzsimple" id="acIn" hidden>
+      <p style="font-size:17px">You are signed in as <b id="acWho"></b>.</p>
+      <p class="hint">Your bids and business info are saved to your account. Sign in with this email on any phone or computer to see them.</p>
+      <p class="status" id="acSync" role="status"></p>
+      <div class="btnrow"><button type="button" class="primary" id="acOut">Sign out</button></div>
+      <details class="danger-zone"><summary>Delete my account</summary>
+        <p class="hint">This deletes your account and everything saved in it. It cannot be undone.</p>
+        <div class="field"><label for="acDelPass">Type your password to confirm</label><input type="password" id="acDelPass" autocomplete="current-password" maxlength="200"></div>
+        <div class="btnrow"><button type="button" class="ghost" id="acDel">Delete my account</button></div>
+        <p class="status" id="acDelMsg" role="status"></p>
+      </details>
+    </section>
+  </div>
+
   <footer>
     <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/delete-my-data">Delete my data</a></p>
     <p>These are estimates to help you price a bid, not legal, tax or accounting advice.</p>
@@ -829,6 +869,7 @@ body[data-view="calc"] .setupdock{display:none !important}
   <button type="button" class="tab" data-view="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span>Bid maker</span></button>
   <button type="button" class="tab" data-view="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg><span>Bids</span></button>
   <button type="button" class="tab" data-view="biz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>My business</span></button>
+  <button type="button" class="tab" data-view="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acLabel">Sign in</span></button>
 </nav>
 
 <script>
@@ -1412,7 +1453,7 @@ function bizLoad(){
   if(old){ const m=bizNormalize(bizFromOld(old)); bizSave(m); return m; }
   return bizNormalize(bizMem);
 }
-function bizSave(b){ bizMem=b; let ok=true; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); }catch(e){ ok=false; } try{ updateNavCounts(); }catch(e){} return ok; }
+function bizSave(b){ bizMem=b; let ok=true; try{ localStorage.setItem(BIZ_KEY,JSON.stringify(b)); }catch(e){ ok=false; } try{ updateNavCounts(); }catch(e){} try{ acPushSoon(); }catch(e){} return ok; }
 // Merge a backup into this device: fill blanks and add items that are not here yet.
 function bizMerge(cur,inc){
   let added=0;
@@ -1509,6 +1550,7 @@ function loadBids(){
 function persist(){
   const raw=JSON.stringify(bids); memStore=raw;
   try{ localStorage.setItem(STORE_KEY,raw); storeOk=true; }catch(e){ storeOk=false; }
+  try{ acPushSoon(); }catch(e){}
   return storeOk;
 }
 function evaluate(b){
@@ -1560,7 +1602,7 @@ function newBid(){
 }
 
 // ===== Views: Home, Bid maker, Bids, My business =====
-const VIEWS={home:'viewHome',calc:'viewCalc',saved:'viewSaved',biz:'viewBiz'};
+const VIEWS={home:'viewHome',calc:'viewCalc',saved:'viewSaved',biz:'viewBiz',account:'viewAccount'};
 function showView(name){
   if(!VIEWS[name]) name='home';
   Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden=(k!==name); });
@@ -1569,6 +1611,7 @@ function showView(name){
   if(name==='home') renderHome();
   if(name==='saved') renderSaved();
   if(name==='biz') renderBiz();
+  if(name==='account') renderAccount();
   updateNavCounts();
   window.scrollTo(0,0);
 }
@@ -2279,6 +2322,106 @@ window.matchMedia('(max-width:720px)').addEventListener('change',setupRefresh);
 })();
 
 updateNavCounts(); renderHome();
+
+// ===== Account: optional sign in, so a person's bids and business info follow them to every device =====
+let acct={available:false,email:null,canReset:false}, acMode='in', acTimer=null, acReady=false;
+async function acApi(method,url,body){
+  const r=await fetch(url,{method:method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  let d={}; try{ d=await r.json(); }catch(e){}
+  if(!r.ok){ const er=new Error(d.error||'Something went wrong. Please try again.'); er.status=r.status; throw er; }
+  return d;
+}
+function acNav(){ document.querySelectorAll('.acLabel').forEach(function(el){ el.textContent=acct.email?'Account':'Sign in'; }); }
+function acSay(id,msg,bad){ const el=$(id); el.textContent=msg||''; el.classList.toggle('err',Boolean(bad)); }
+function acSetMode(m){
+  acMode=m; $('acTabIn').classList.toggle('on',m==='in'); $('acTabUp').classList.toggle('on',m==='up');
+  $('acH').textContent=m==='in'?'Sign in':'Create account';
+  $('acGo').textContent=m==='in'?'Sign in':'Create my account';
+  $('acPass').autocomplete=m==='in'?'current-password':'new-password';
+  $('acPassHint').hidden=m==='in'; $('acForgot').hidden=m!=='in'||!acct.canReset; acSay('acMsg','');
+}
+function renderAccount(){
+  const resetting=!$('acReset').hidden;
+  $('acOff').hidden=acct.available||!acReady; $('acForms').hidden=!acct.available||Boolean(acct.email)||resetting; $('acIn').hidden=!acct.email;
+  if(acct.email){ $('acH').textContent='Your account'; $('acLede').textContent='Signed in. Everything you save goes to your account.'; $('acWho').textContent=acct.email; }
+  else { $('acLede').textContent='Sign in to keep your bids and business info on every phone and computer. It is free.'; acSetMode(acMode); }
+}
+function acLocal(){ return {bids:bids,biz:bizLoad()}; }
+function acPushSoon(){ if(!acct.email) return; clearTimeout(acTimer); acTimer=setTimeout(acPush,700); }
+async function acPush(){
+  if(!acct.email) return;
+  try{ await acApi('PUT','/api/account/data',acLocal()); acSay('acSync','Saved to your account at '+fmtTime(Date.now())+'.'); }
+  catch(e){ if(e.status===401){ acct.email=null; acNav(); renderAccount(); } else acSay('acSync','Could not save to your account just now. Your work is still saved on this device and will be sent again with your next change.',true); }
+}
+// After signing in: bring the account's saved bids and business info onto this device, keeping anything made here first.
+async function acPull(){
+  const d=await acApi('GET','/api/account/data'), sv=d.data;
+  let changed=false;
+  if(sv){
+    const byId={}; bids.forEach(function(b){ byId[b.id]=b; });
+    (sv.bids||[]).forEach(function(x){ const b=cleanBid(x); if(!b) return; const mine=byId[b.id]; if(!mine||b.updatedAt>mine.updatedAt){ byId[b.id]=b; changed=true; } });
+    bids=Object.keys(byId).map(function(k){ return byId[k]; }).sort(function(a,b){ return b.updatedAt-a.updatedAt; });
+    const sb=sv.biz?bizNormalize(sv.biz):null;
+    if(sb&&sb.company.name){ try{ localStorage.setItem(BIZ_KEY,JSON.stringify(sb)); }catch(e){} bizMem=sb; changed=true; }
+    const raw=JSON.stringify(bids); memStore=raw; try{ localStorage.setItem(STORE_KEY,raw); }catch(e){}
+  }
+  acPush();   // the account now holds everything, including what was made on this device before signing in
+  updateNavCounts();
+  const v=document.body.dataset.view; if(v==='home') renderHome(); if(v==='saved') renderSaved(); if(v==='biz') renderBiz();
+  try{ setupRefresh(); }catch(e){}
+  return changed;
+}
+async function acSignedIn(email){
+  acct.email=email; acNav(); $('acPass').value=''; $('acReset').hidden=true; renderAccount();
+  try{ await acPull(); acSay('acSync','Your bids and business info are saved to your account.'); }
+  catch(e){ acSay('acSync','Signed in, but your saved work could not be loaded just now. Refresh the page to try again.',true); }
+}
+$('acTabIn').addEventListener('click',function(){ acSetMode('in'); });
+$('acTabUp').addEventListener('click',function(){ acSetMode('up'); });
+$('acShowPw').addEventListener('change',function(){ $('acPass').type=this.checked?'text':'password'; });
+$('acForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const email=$('acEmail').value.trim(), pw=$('acPass').value;
+  if(!email||!pw){ acSay('acMsg','Please type your email and a password.',true); return; }
+  if(acMode==='up'&&pw.length<8){ acSay('acMsg','Your password needs at least 8 characters.',true); return; }
+  $('acGo').disabled=true; acSay('acMsg',acMode==='in'?'Signing in…':'Creating your account…');
+  try{ const d=await acApi('POST','/api/account/'+(acMode==='in'?'signin':'signup'),{email:email,password:pw}); acSay('acMsg',''); await acSignedIn(d.email); }
+  catch(er){ acSay('acMsg',er.message,true); }
+  finally{ $('acGo').disabled=false; }
+});
+$('acForgot').addEventListener('click',async function(){
+  const email=$('acEmail').value.trim();
+  if(!email){ acSay('acMsg','Type your email above first, then press Forgot your password.',true); $('acEmail').focus(); return; }
+  try{ const d=await acApi('POST','/api/account/forgot',{email:email}); acSay('acMsg',d.message); }catch(er){ acSay('acMsg',er.message,true); }
+});
+$('acResetGo').addEventListener('click',async function(){
+  const pw=$('acNewPass').value, t=(location.hash.match(/reset=([A-Za-z0-9_-]+)/)||[])[1]||'';
+  if(pw.length<8){ acSay('acResetMsg','Your password needs at least 8 characters.',true); return; }
+  try{ const d=await acApi('POST','/api/account/reset',{token:t,password:pw}); history.replaceState(null,'',location.pathname); $('acNewPass').value=''; await acSignedIn(d.email); acSay('acSync','Your new password is saved. You are signed in.'); }
+  catch(er){ acSay('acResetMsg',er.message,true); }
+});
+$('acOut').addEventListener('click',async function(){
+  if(dirty&&!confirm('You have a bid that is not saved. Sign out anyway?')) return;
+  clearTimeout(acTimer); try{ await acPush(); }catch(e){}
+  try{ await acApi('POST','/api/account/signout',{}); }catch(e){}
+  // leave nothing of this person on the device, so the next person starts empty
+  try{ Object.keys(localStorage).filter(function(k){ return k.indexOf('bms.')===0; }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  dirty=false; location.replace('/app');
+});
+$('acDel').addEventListener('click',async function(){
+  if(!confirm('Delete your account and everything saved in it? This cannot be undone.')) return;
+  try{ await acApi('POST','/api/account/delete',{password:$('acDelPass').value}); }
+  catch(er){ acSay('acDelMsg',er.message,true); return; }
+  try{ Object.keys(localStorage).filter(function(k){ return k.indexOf('bms.')===0; }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  dirty=false; alert('Your account is deleted.'); location.replace('/app');
+});
+(async function(){
+  try{ const d=await acApi('GET','/api/account'); acct.available=d.available; acct.canReset=d.canReset; acct.email=d.email; }catch(e){ acct.available=false; }
+  acReady=true; acNav();
+  if(/[#&]reset=/.test(location.hash)&&acct.available){ $('acReset').hidden=false; showView('account'); $('acNewPass').focus(); return; }
+  if(document.body.dataset.view==='account') renderAccount();
+  if(acct.email){ try{ await acPull(); }catch(e){} }
+})();
 </script>
 </body>
 </html>

@@ -27,11 +27,11 @@ test('the landing page and the bid maker are open to everyone, with no account',
   assert.equal(app.status, 200);
   assert.match(app.headers.get('cache-control') || '', /no-cache/);
   assert.ok((await app.text()).includes('id="viewCalc"'));
-  assert.ok(!(home.headers.get('set-cookie') || '') && !(app.headers.get('set-cookie') || ''), 'the site sets no cookies');
+  assert.ok(!(home.headers.get('set-cookie') || '') && !(app.headers.get('set-cookie') || ''), 'no cookie unless someone signs in');
   server.close();
 });
 
-test('everything billing, sign-in and screenshot-scan is gone from the server', async () => {
+test('everything billing and screenshot-scan is gone from the server', async () => {
   const { base, server } = await boot();
   for (const p of ['/api/checkout', '/api/claim', '/api/me', '/api/portal', '/api/logout', '/api/scan', '/api/restore', '/api/login', '/api/login/start']) {
     for (const method of ['GET', 'POST']) {
@@ -40,7 +40,7 @@ test('everything billing, sign-in and screenshot-scan is gone from the server', 
     }
   }
   const src = read('app.js') + read('server.js') + read('package.json') + read('render.yaml');
-  assert.ok(!/stripe|anthropic|resend|SESSION_SECRET/i.test(src), 'no billing, scan or mail code or settings left');
+  assert.ok(!/stripe|anthropic|SESSION_SECRET/i.test(src), 'no billing or scan code or settings left');
   assert.ok(!fs.existsSync(path.join(ROOT, 'extract.js')) && !fs.existsSync(path.join(ROOT, 'legal', 'refunds.html')));
   server.close();
 });
@@ -83,7 +83,7 @@ test('health says the site is up and exposes no settings', async () => {
   const { base, server } = await boot();
   const j = await (await fetch(base + '/api/health')).json();
   assert.equal(j.ok, true);
-  assert.deepEqual(Object.keys(j).sort(), ['baseUrl', 'ok']);
+  assert.deepEqual(Object.keys(j).sort(), ['accounts', 'baseUrl', 'ok', 'passwordResetEmail']);
   server.close();
 });
 
@@ -147,15 +147,16 @@ test('every element id a page script looks up exists on that page', () => {
 test('the app has exactly four tabs: Home, Bid maker, Bids, My business', () => {
   const html = read('private/app.html');
   const nav = html.match(/<nav class="snav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), ['home', 'calc', 'saved', 'biz']);
+  assert.deepEqual([...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), ['home', 'calc', 'saved', 'biz', 'account']);
   const bnav = html.match(/id="bnav"[\s\S]*?<\/nav>/)[0];
-  assert.equal((bnav.match(/data-view="/g) || []).length, 4);
+  assert.equal((bnav.match(/data-view="/g) || []).length, 5);
   for (const id of ['viewHome', 'viewCalc', 'viewSaved', 'viewBiz', 'quoteDlg', 'homeRecent', 'homeSetup', 'setupDock', 'bigPrice', 'qPdf', 'qText', 'qEmail'])
     assert.ok(html.includes('id="' + id + '"'), id);
   // pages and features that were taken out for now (see REMOVED.md)
   for (const id of ['viewReports', 'viewCustomers', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'custDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
     assert.ok(!html.includes('id="' + id + '"'), id + ' should be gone');
-  assert.ok(!/\/api\/|stripe|checkout|billing/i.test(html.replace(/https?:\/\/[^\s"']+/g, '')), 'the app talks to no server');
+  assert.ok(!/stripe|checkout|billing/i.test(html), 'no billing in the app');
+  assert.deepEqual([...new Set([...html.matchAll(/'(\/api\/[\w/]*)/g)].map(m => m[1].replace(/\/$/, '')))].every(u => u.startsWith('/api/account')), true, 'the app only talks to the account API');
 });
 
 test('every customer is typed per bid: there is no saved-customer list', () => {
@@ -369,4 +370,93 @@ test('the Bid maker starts blank and has Clear all and See an example', () => {
   assert.ok(/id="newBtn"[^>]*>Clear all</.test(html) && /id="exampleBtn"[^>]*>See an example</.test(html));
   assert.ok(!/id="margin"[^>]*value="/.test(html), 'no profit percent pre-filled');
   assert.ok(html.includes("p[f.id]=f.h?(v===''?(f.opt?null:''):v):'';"), 'visible settings start blank');
+});
+
+// ---- accounts ----
+async function bootAcct(extra) {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'bms-'));
+  const mails = [];
+  const server = createApp({ env: { DATA_DIR: dir, ...(extra || {}) }, sendMail: async (to, subject, text) => { mails.push({ to, subject, text }); } }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  return { base: 'http://127.0.0.1:' + server.address().port, server, dir, mails };
+}
+const jpost = (base, p, body, cookie, extra) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}), ...(extra || {}) }, body: JSON.stringify(body || {}) });
+const cookieOf = r => (r.headers.get('set-cookie') || '').split(';')[0];
+
+test('accounts: sign up, save, read back, sign out; each account sees only its own data', async () => {
+  const { base, server, dir } = await bootAcct();
+  assert.equal((await jpost(base, '/api/account/signup', { email: 'bad', password: 'longenough' })).status, 400);
+  assert.equal((await jpost(base, '/api/account/signup', { email: 'a@b.co', password: 'short' })).status, 400);
+  const up = await jpost(base, '/api/account/signup', { email: 'A@B.co', password: 'longenough1' });
+  assert.equal(up.status, 200); const ca = cookieOf(up);
+  assert.match(up.headers.get('set-cookie'), /HttpOnly/); assert.match(up.headers.get('set-cookie'), /SameSite=Lax/);
+  assert.equal((await jpost(base, '/api/account/signup', { email: 'a@b.co', password: 'longenough1' })).status, 400, 'no second account for one email');
+  const put = await fetch(base + '/api/account/data', { method: 'PUT', headers: { 'content-type': 'application/json', cookie: ca }, body: JSON.stringify({ bids: [{ id: 'x1', name: 'Job' }], biz: { company: { name: 'Joe' } } }) });
+  assert.equal(put.status, 200);
+  const got = await (await fetch(base + '/api/account/data', { headers: { cookie: ca } })).json();
+  assert.equal(got.email, 'a@b.co'); assert.equal(got.data.bids[0].name, 'Job'); assert.equal(got.data.biz.company.name, 'Joe');
+  const cb = cookieOf(await jpost(base, '/api/account/signup', { email: 'other@b.co', password: 'longenough2' }));
+  const other = await (await fetch(base + '/api/account/data', { headers: { cookie: cb } })).json();
+  assert.equal(other.data, null, 'a second account starts empty');
+  assert.equal((await fetch(base + '/api/account/data')).status, 401);
+  assert.equal((await fetch(base + '/api/account/data', { headers: { cookie: 'bms_sid=' + 'x'.repeat(43) } })).status, 401, 'a made-up cookie gets nothing');
+  const raw = fs.readdirSync(path.join(dir, 'users')).map(f => fs.readFileSync(path.join(dir, 'users', f), 'utf8')).join('');
+  assert.ok(!raw.includes('longenough'), 'passwords are not stored');
+  await jpost(base, '/api/account/signout', {}, ca);
+  assert.equal((await fetch(base + '/api/account/data', { headers: { cookie: ca } })).status, 401, 'signed out for real');
+  const wrong = await jpost(base, '/api/account/signin', { email: 'a@b.co', password: 'nope-nope' });
+  assert.equal(wrong.status, 401);
+  const back = await jpost(base, '/api/account/signin', { email: 'a@b.co', password: 'longenough1' });
+  assert.equal(back.status, 200);
+  server.close();
+});
+
+test('accounts: a form on another site cannot use the sign-in, and guessing is limited', async () => {
+  const { base, server } = await bootAcct();
+  const r = await jpost(base, '/api/account/signup', { email: 'c@d.co', password: 'longenough1' }, null, { origin: 'https://evil.example' });
+  assert.equal(r.status, 403);
+  const form = await fetch(base + '/api/account/signin', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=c@d.co&password=x' });
+  assert.equal(form.status, 415);
+  await jpost(base, '/api/account/signup', { email: 'c@d.co', password: 'longenough1' });
+  let last;
+  for (let i = 0; i < 11; i++) last = await jpost(base, '/api/account/signin', { email: 'c@d.co', password: 'wrong-' + i });
+  assert.equal(last.status, 429);
+  server.close();
+});
+
+test('accounts: forgot password emails a one-time link that sets a new password', async () => {
+  const { base, server, mails } = await bootAcct();
+  await jpost(base, '/api/account/signup', { email: 'e@f.co', password: 'longenough1' });
+  const a = await (await jpost(base, '/api/account/forgot', { email: 'e@f.co' })).json();
+  const b = await (await jpost(base, '/api/account/forgot', { email: 'nobody@f.co' })).json();
+  assert.equal(a.message, b.message, 'same answer whether or not the email has an account');
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(mails.length, 1); assert.equal(mails[0].to, 'e@f.co');
+  const t = mails[0].text.match(/#reset=([A-Za-z0-9_-]+)/)[1];
+  const r = await jpost(base, '/api/account/reset', { token: t, password: 'brand-new-pass' });
+  assert.equal(r.status, 200);
+  assert.equal((await jpost(base, '/api/account/reset', { token: t, password: 'again-again' })).status, 400, 'the link works once');
+  assert.equal((await jpost(base, '/api/account/signin', { email: 'e@f.co', password: 'longenough1' })).status, 401);
+  assert.equal((await jpost(base, '/api/account/signin', { email: 'e@f.co', password: 'brand-new-pass' })).status, 200);
+  server.close();
+});
+
+test('accounts: delete my account needs the password and removes everything', async () => {
+  const { base, server, dir } = await bootAcct();
+  const c = cookieOf(await jpost(base, '/api/account/signup', { email: 'g@h.co', password: 'longenough1' }));
+  assert.equal((await jpost(base, '/api/account/delete', { password: 'wrong' }, c)).status, 401);
+  assert.equal((await jpost(base, '/api/account/delete', { password: 'longenough1' }, c)).status, 200);
+  assert.equal(fs.readdirSync(path.join(dir, 'users')).length, 0);
+  assert.equal((await jpost(base, '/api/account/signin', { email: 'g@h.co', password: 'longenough1' })).status, 401);
+  server.close();
+});
+
+test('accounts stay off in production until a disk is set up, so nothing is lost on a redeploy', async () => {
+  const server = createApp({ env: { NODE_ENV: 'production' } }).listen(0);
+  await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const s = await (await fetch(base + '/api/account')).json();
+  assert.equal(s.available, false);
+  assert.equal((await jpost(base, '/api/account/signup', { email: 'i@j.co', password: 'longenough1' })).status, 503);
+  server.close();
 });

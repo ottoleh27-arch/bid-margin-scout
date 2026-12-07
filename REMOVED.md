@@ -127,3 +127,11 @@ The version before this pass is git commit `d6771cc`.
 - The Bid maker's "New bid" button is now **Clear all**: it empties everything on the screen (job, costs, percent, drive time, customer) and starts over. A saved bid stays in Bids.
 - New **See an example** button at the top: fills in a sample job for the kind of work picked, so people can see how each box is used.
 - No grey hint text in any box (job name, terms, job description, percents, costs), so nothing looks pre-filled.
+
+## Added (Dec 7, 2026, afternoon): optional accounts
+- A fifth tab, **Sign in** (it says **Account** once signed in), with **Sign in** and **Create account**: email and password, "Show password", "Forgot your password?" (emails a 60-minute link through Resend).
+- Signed in, every save also goes to the person's own account on the server, and signing in on another phone or computer brings back their bids and business info. Work done before signing up is kept and added to the new account.
+- Sign out erases that person's data from the device, so the next person starts empty. "Delete my account" (password required) removes everything from the server.
+- Storage: small files on a Render disk (`DATA_DIR=/var/data`). Without the disk, accounts stay switched off in production rather than lose data on a redeploy.
+- Accounts are optional: anyone can still use the bid maker without one.
+- Privacy, Cookies, Terms and Delete-my-data pages and the home page FAQ were updated to match.

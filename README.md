@@ -1,7 +1,8 @@
 # Bid Margin Scout
 
 A free bid maker for small contractors and suppliers. Price a job, see the real profit, and send the
-customer a clean quote. No accounts, no payments, no database: every bid lives in the visitor's own browser.
+customer a clean quote. No payments. Accounts are optional: without one, bids live in the visitor's own browser;
+with one (email + password), bids and business info are also saved on the server and follow them to any device.
 
 ## The app
 
@@ -25,12 +26,14 @@ of what was removed and how to bring it back.
 
 - `server.js` / `app.js` is a small Express server. It serves the landing page and calculator pages
   from `public/`, the legal pages from `legal/`, and the bid maker (`private/app.html`) at `/app`.
-- No database and no sessions. Bids, business details and preferences are kept in the browser's
-  localStorage. The server never receives them.
+- Bids, business details and preferences are kept in the browser's localStorage. If the visitor signs in,
+  they are also saved to their account (`accounts.js`): small JSON files in `DATA_DIR` (a Render disk at
+  `/var/data`). Passwords are stored as salted scrypt hashes; the session cookie `bms_sid` is HttpOnly.
+- In production with no `DATA_DIR`, accounts stay off (the Sign in page says they are being set up).
 - `build-src/` holds the sources for the generated pages. `build.py` writes `public/index.html` and
   `private/app.html`, `seo_pages.py` writes the three calculator pages, `legal_pages.py` writes `legal/`.
   Run them from `build-src/` after editing, then commit the output.
 
 ## Optional settings
 
-See `.env.example`: `BASE_URL`, `CONTACT_EMAIL`, `BUSINESS_ADDRESS`. Nothing is required.
+See `.env.example`: `BASE_URL`, `CONTACT_EMAIL`, `DATA_DIR`, `RESEND_API_KEY`, `MAIL_FROM`, `BUSINESS_ADDRESS`.
