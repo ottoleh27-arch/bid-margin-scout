@@ -137,7 +137,9 @@ test('every element id a page script looks up exists on that page', () => {
     const wanted = new Set([...script.matchAll(/\$\('([A-Za-z0-9_-]+)'\)/g)].map(m => m[1]));
     const have = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     // Row inputs such as c0 are created by the page at run time, so skip those.
-    const missing = [...wanted].filter(id => !have.has(id) && !/^[a-z]\d+$/.test(id));
+    // setting inputs are built at run time from the FIELDS list, so count those as present
+    const built = new Set([...script.matchAll(/\{(?:h:1,)?id:'(\w+)'/g)].map(m => m[1]));
+    const missing = [...wanted].filter(id => !have.has(id) && !built.has(id) && !/^[a-z]\d+$/.test(id));
     assert.deepEqual(missing, [], file + ' script looks for missing ids: ' + missing.join(', '));
   }
 });
