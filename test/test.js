@@ -40,7 +40,7 @@ test('everything billing and screenshot-scan is gone from the server', async () 
     }
   }
   const src = read('app.js') + read('server.js') + read('package.json') + read('render.yaml');
-  assert.ok(!/stripe|anthropic|SESSION_SECRET/i.test(src), 'no billing or scan code or settings left');
+  assert.ok(!/anthropic|SESSION_SECRET|sk_live|sk_test/i.test(src), 'no scan code, old settings or Stripe keys left');
   assert.ok(!fs.existsSync(path.join(ROOT, 'extract.js')) && !fs.existsSync(path.join(ROOT, 'legal', 'refunds.html')));
   server.close();
 });
@@ -83,7 +83,7 @@ test('health says the site is up and exposes no settings', async () => {
   const { base, server } = await boot();
   const j = await (await fetch(base + '/api/health')).json();
   assert.equal(j.ok, true);
-  assert.deepEqual(Object.keys(j).sort(), ['accounts', 'baseUrl', 'ok', 'passwordResetEmail']);
+  assert.deepEqual(Object.keys(j).sort(), ['accounts', 'baseUrl', 'ok', 'onlinePayments', 'passwordResetEmail']);
   server.close();
 });
 
@@ -155,7 +155,7 @@ test('the app has six tabs: Home, Bid maker, Active quotes, Customers, My busine
   // pages and features that were taken out for now (see REMOVED.md)
   for (const id of ['viewReports', 'viewInvoices', 'viewCompare', 'billBtn', 'signOut', 'scanBtn', 'moreDlg', 'repKpis', 'repBars', 'repTable', 'repLost', 'homeRem', 'homeWelcome', 'bzCredAdd', 'bzClAdd', 'bigMargin'])
     assert.ok(!html.includes('id="' + id + '"'), id + ' should be gone');
-  assert.ok(!/stripe|checkout|billing/i.test(html), 'no billing in the app');
+  assert.ok(!/js\.stripe\.com|sk_live|pk_live/i.test(html), 'no Stripe code or keys in the app; payments happen on Stripe’s own page');
   assert.deepEqual([...new Set([...html.matchAll(/'(\/api\/[\w/-]*)/g)].map(m => m[1].replace(/\/$/, '')))].every(u => u.startsWith('/api/account') || u === '/api/quote-link'), true, 'the app only talks to the account and quote-link APIs');
 });
 

@@ -20,7 +20,7 @@ function cleanBase(v) {
 
 // A static, free site: the landing page, three calculator pages, the legal pages and the bid maker.
 // No accounts, no payments, no database. Bids live in each visitor's own browser.
-function createApp({ env, sendMail } = {}) {
+function createApp({ env, sendMail, stripeFetch } = {}) {
   env = env || {};
   const cfg = {
     baseUrl: cleanBase(env.BASE_URL) || cleanBase(env.RENDER_EXTERNAL_URL),
@@ -57,9 +57,45 @@ function createApp({ env, sendMail } = {}) {
     if (!r.ok) throw new Error('mail ' + r.status + ': ' + (await r.text()).slice(0, 200));
   } : null);
 
+  // ===== Online payments (Stripe Connect). Each business connects its own Stripe account; Stripe pays out to them,
+  // keeps its own fee from them, and sends us our small platform fee. We never touch card or bank numbers.
+  const stripeKey = String(env.STRIPE_SECRET_KEY || '').trim();
+  const FEES = {
+    bankPct: Number(env.FEE_BANK_PCT || 1), bankMin: Number(env.FEE_BANK_MIN || 1), bankMax: Number(env.FEE_BANK_MAX || 50),
+    cardPct: Number(env.FEE_CARD_PCT || 0.5), cardMin: Number(env.FEE_CARD_MIN || 1), cardMax: Number(env.FEE_CARD_MAX || 100)
+  };
+  function ourFeeCents(cents, method) {
+    const b = method === 'bank';
+    const pct = b ? FEES.bankPct : FEES.cardPct, min = (b ? FEES.bankMin : FEES.cardMin) * 100, max = (b ? FEES.bankMax : FEES.cardMax) * 100;
+    return Math.max(0, Math.min(Math.round(cents * pct / 100), max, Math.max(cents - 50, 0)), Math.min(min, Math.max(cents - 50, 0)));
+  }
+  function form(o, pre, out) {
+    out = out || [];
+    Object.keys(o).forEach(k => {
+      const v = o[k], key = pre ? pre + '[' + k + ']' : k;
+      if (v === undefined || v === null) return;
+      if (Array.isArray(v)) v.forEach((x, i) => (x && typeof x === 'object') ? form(x, key + '[' + i + ']', out) : out.push(encodeURIComponent(key + '[' + i + ']') + '=' + encodeURIComponent(x)));
+      else if (typeof v === 'object') form(v, key, out);
+      else out.push(encodeURIComponent(key) + '=' + encodeURIComponent(v));
+    });
+    return out.join('&');
+  }
+  const sfetch = stripeFetch || fetch;
+  async function stripe(method, p, params, acct) {
+    const headers = { Authorization: 'Bearer ' + stripeKey, 'Stripe-Version': '2024-06-20' };
+    if (acct) headers['Stripe-Account'] = acct;
+    let url = String(env.STRIPE_API_BASE || 'https://api.stripe.com') + '/v1' + p, body;
+    if (params && method === 'GET') url += '?' + form(params);
+    else if (params) { body = form(params); headers['Content-Type'] = 'application/x-www-form-urlencoded'; }
+    const r = await sfetch(url, { method, headers, body });
+    const d = await r.json();
+    if (!r.ok) { const e = new Error((d.error && d.error.message) || ('Stripe ' + r.status)); e.status = r.status; throw e; }
+    return d;
+  }
+
   // Safe to expose: says the site is up and nothing else.
   app.get('/api/health', (req, res) => {
-    res.json({ ok: true, baseUrl: cfg.baseUrl || 'not set (using the address visitors use)', accounts: Boolean(store), passwordResetEmail: Boolean(mailer) });
+    res.json({ ok: true, baseUrl: cfg.baseUrl || 'not set (using the address visitors use)', accounts: Boolean(store), passwordResetEmail: Boolean(mailer), onlinePayments: Boolean(stripeKey && store) });
   });
 
   const COOKIE = 'bms_sid';
@@ -148,6 +184,58 @@ function createApp({ env, sendMail } = {}) {
     if (!store.signIn(u.email, (req.body || {}).password)) return res.status(401).json({ error: 'That password is not right.' });
     store.deleteUser(u.id); clearCookie(res); res.json({ ok: true });
   });
+  // turn on online payments: make (once) the business's own Stripe account, then send them to Stripe to finish it
+  async function payStatus(uid) {
+    const pay = store.getPay(uid);
+    if (!pay || !pay.acct) return { connected: false, ready: false };
+    try {
+      const a = await stripe('GET', '/accounts/' + pay.acct);
+      const ready = Boolean(a.charges_enabled);
+      if (ready !== Boolean(pay.ready)) store.setPay(uid, { ready });
+      return { connected: true, ready, needsInfo: !a.details_submitted || (a.requirements && (a.requirements.currently_due || []).length > 0) };
+    } catch (e) { return { connected: true, ready: Boolean(pay.ready), error: true }; }
+  }
+  acct.get('/payments', async (req, res) => {
+    const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
+    if (!stripeKey) return res.json({ available: false });
+    res.json(Object.assign({ available: true, fees: FEES }, await payStatus(u.id)));
+  });
+  acct.post('/payments/connect', async (req, res) => {
+    const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
+    if (!stripeKey) return res.status(503).json({ error: 'Online payments are not turned on yet.' });
+    if (limited('pc:' + u.id, 10, 60)) return res.status(429).json({ error: 'Too many tries. Please wait a few minutes.' });
+    try {
+      let pay = store.getPay(u.id);
+      if (!pay || !pay.acct) {
+        const biz = ((store.getData(u.id) || {}).biz || {}).company || {};
+        // Stripe charges its own processing fee to the business and covers losses; Stripe collects the business details
+        const a = await stripe('POST', '/accounts', {
+          country: 'US', email: u.email,
+          controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, stripe_dashboard: { type: 'express' }, requirement_collection: 'stripe' },
+          capabilities: { card_payments: { requested: true }, us_bank_account_ach_payments: { requested: true }, transfers: { requested: true } },
+          business_profile: { name: String(biz.name || '').slice(0, 100) || undefined, product_description: 'Quotes and bills for jobs', url: undefined },
+          metadata: { bms_user: u.id }
+        });
+        store.setPay(u.id, { acct: a.id, ready: false, createdAt: Date.now() }); pay = store.getPay(u.id);
+      }
+      const link = await stripe('POST', '/account_links', { account: pay.acct, type: 'account_onboarding', refresh_url: baseFor(req) + '/app#payments', return_url: baseFor(req) + '/app#payments' });
+      res.json({ url: link.url });
+    } catch (e) { console.error('Stripe connect failed:', e.message); res.status(502).json({ error: 'Stripe could not start the setup just now. Please try again in a minute.' }); }
+  });
+  acct.post('/payments/dashboard', async (req, res) => {
+    const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
+    const pay = store.getPay(u.id); if (!stripeKey || !pay || !pay.acct) return res.status(400).json({ error: 'Online payments are not set up.' });
+    try { const l = await stripe('POST', '/accounts/' + pay.acct + '/login_links'); res.json({ url: l.url }); }
+    catch (e) { res.status(502).json({ error: 'Stripe could not open your payments page just now.' }); }
+  });
+  // the app asks which of its bills were paid online
+  acct.post('/pay-status', async (req, res) => {
+    const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
+    const ids = (Array.isArray((req.body || {}).ids) ? req.body.ids : []).filter(x => QID.test(String(x))).slice(0, 100);
+    const out = {};
+    for (const id of ids) { const m = quoteMeta(id); if (m && m.uid === u.id) out[id] = await refreshPaid(id, m); }
+    res.json(out);
+  });
   app.use('/api/account', acct);
 
   // ===== Quote links: a short web link to the quote, so a text works on every phone (iPhone and Android alike) =====
@@ -176,9 +264,16 @@ function createApp({ env, sendMail } = {}) {
     const meta = { company: t(b.company), job: t(b.job), total: t(b.total), until: t(b.until), pay: String(b.pay || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300),
       kind: ['quote', 'bill', 'paid'].includes(b.kind) ? b.kind : 'quote', lang: b.lang === 'es' ? 'es' : 'en', createdAt: Date.now() };
     const id = crypto.randomBytes(16).toString('base64url');
+    // a bill from someone with online payments gets a Pay now button
+    const u = store ? store.session(cookieToken(req)) : null, cents = Math.round(Number(b.cents) || 0);
+    if (meta.kind === 'bill' && u && stripeKey && cents >= 100 && cents <= 50000000) {
+      const pay = store.getPay(u.id);
+      if (pay && pay.acct && pay.ready) Object.assign(meta, { uid: u.id, acct: pay.acct, cents, payStatus: 'open' });
+    }
+    if (u) meta.uid = u.id;
     fs.writeFileSync(path.join(QDIR, id + '.pdf'), pdf);
     fs.writeFileSync(path.join(QDIR, id + '.json'), JSON.stringify(meta));
-    res.json({ url: baseFor(req) + '/q/' + id });
+    res.json({ url: baseFor(req) + '/q/' + id, payNow: Boolean(meta.acct) });
   });
   app.use('/api/quote-link', qrouter);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -186,6 +281,41 @@ function createApp({ env, sendMail } = {}) {
     if (!QDIR || !QID.test(id)) return null;
     try { return JSON.parse(fs.readFileSync(path.join(QDIR, id + '.json'), 'utf8')); } catch (e) { return null; }
   }
+  function saveMeta(id, m) { const p = path.join(QDIR, id + '.json'), t = p + '.' + process.pid + '.tmp'; fs.writeFileSync(t, JSON.stringify(m)); fs.renameSync(t, p); }
+  // asks Stripe how a started payment is going, and remembers the answer
+  async function refreshPaid(id, m) {
+    if (m.payStatus === 'paid' || !m.session || !m.acct || !stripeKey) return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '' };
+    try {
+      const sess = await stripe('GET', '/checkout/sessions/' + m.session, { expand: ['payment_intent'] }, m.acct);
+      const pi = sess.payment_intent || {};
+      let st = m.payStatus;
+      if (sess.payment_status === 'paid' || pi.status === 'succeeded') st = 'paid';
+      else if (pi.status === 'processing') st = 'processing';
+      else if (pi.status === 'requires_payment_method' && m.payStatus === 'processing') st = 'failed';
+      if (st !== m.payStatus) { m.payStatus = st; if (st === 'paid') m.paidAt = Date.now(); saveMeta(id, m); }
+    } catch (e) { /* ask again next time */ }
+    return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '' };
+  }
+  // the customer pressed Pay now: send them to Stripe's own secure payment page
+  app.get('/q/:id/pay', async (req, res) => {
+    const id = req.params.id, m = quoteMeta(id);
+    if (!m || !m.acct || !stripeKey) return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
+    if (m.payStatus === 'paid' || m.payStatus === 'processing') return res.redirect(303, '/q/' + id);
+    if (limited('py:' + ipOf(req), 30, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
+    const method = req.query.m === 'card' ? 'card' : 'bank';
+    try {
+      const sess = await stripe('POST', '/checkout/sessions', {
+        mode: 'payment',
+        payment_method_types: [method === 'bank' ? 'us_bank_account' : 'card'],
+        line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: (m.job || 'Bill').slice(0, 120) } } }],
+        payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, method), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id } },
+        success_url: baseFor(req) + '/q/' + id + '?paid=1', cancel_url: baseFor(req) + '/q/' + id,
+        metadata: { bms_link: id }
+      }, m.acct);
+      Object.assign(m, { session: sess.id, method }); saveMeta(id, m);
+      res.redirect(303, sess.url);
+    } catch (e) { console.error('Stripe checkout failed:', e.message); res.redirect(303, '/q/' + id + '?payerr=1'); }
+  });
   app.get('/q/:id.pdf', (req, res) => {
     const m = quoteMeta(req.params.id); if (!m) return res.status(404).type('text/plain').send('This quote link has expired or does not exist. Ask the business to send it again.');
     res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
@@ -195,23 +325,34 @@ function createApp({ env, sendMail } = {}) {
   });
   const QTXT = {
     en: { quote: ['Quote from', 'Total', 'Open the full quote'], bill: ['Bill from', 'Amount due', 'Open the full bill'], paid: ['Paid invoice from', 'Total paid', 'Open the paid invoice'],
-      until: 'Good until ', pay: 'How to pay', paid: 'Paid. Thank you!', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
+      until: 'Good until ', pay: 'How to pay', paid: 'Paid. Thank you!', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
     es: { quote: ['Cotización de', 'Total', 'Abrir la cotización completa'], bill: ['Factura de', 'Total a pagar', 'Abrir la factura completa'], paid: ['Factura pagada de', 'Total pagado', 'Abrir la factura pagada'],
-      until: 'Válida hasta el ', pay: 'Cómo pagar', paid: 'Pagada. ¡Gracias!', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
+      until: 'Válida hasta el ', pay: 'Cómo pagar', paid: 'Pagada. ¡Gracias!', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
   };
-  app.get('/q/:id', (req, res) => {
+  function payBlock(id, m, L, req) {
+    if (!m.acct || !stripeKey) return '';
+    const co = esc(m.company || L.who);
+    if (m.payStatus === 'paid') return '<p class="paid">' + esc(L.thanks) + '</p>';
+    if (m.payStatus === 'processing') return '<p class="paid" style="color:#1d4ed8;border-color:#1d4ed8">' + esc(L.processing) + '</p>';
+    return (req.query.payerr ? '<p style="color:#b91c1c">' + esc(L.err) + '</p>' : '') +
+      '<a class="btn" href="/q/' + id + '/pay?m=bank">' + esc(L.bank) + '</a>' +
+      '<a class="btn2" href="/q/' + id + '/pay?m=card">' + esc(L.card) + '</a>' +
+      '<p class="small" style="margin:10px 0 18px">' + esc(L.secure) + ' ' + esc(L.cash).replace('{co}', co) + '</p>';
+  }
+  app.get('/q/:id', async (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
+    if (m && m.acct && m.session && m.payStatus !== 'paid') await refreshPaid(id, m);
     res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
     if (!m) return res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote not found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Quote not found</h1><p>This quote link has expired or does not exist. Ask the business to send it again.</p><p lang="es">Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.</p></body>');
     const L = QTXT[m.lang === 'es' ? 'es' : 'en'], K = L[m.kind] ? m.kind : 'quote', W = L[K];
     res.type('html').send('<!doctype html><html lang="' + (m.lang === 'es' ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + esc(W[0] + ' ' + (m.company || L.who)) + '</title>' +
-      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.paid{display:inline-block;color:#15803d;border:2px solid #15803d;border-radius:8px;padding:2px 10px;font-weight:800;margin:8px 0 18px}.pay{background:#f4f4f5;border-radius:10px;padding:12px 14px;margin:0 0 20px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
+      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.paid{display:inline-block;color:#15803d;border:2px solid #15803d;border-radius:8px;padding:2px 10px;font-weight:800;margin:8px 0 18px}.pay{background:#f4f4f5;border-radius:10px;padding:12px 14px;margin:0 0 20px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}.btn2{display:block;text-align:center;background:#fff;color:#0b1220;border:2px solid #0b1220;font-weight:700;font-size:18px;text-decoration:none;padding:13px;border-radius:12px;margin-top:10px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
       '<p class="k">' + esc(W[0]) + '</p><h1>' + esc(m.company || L.who) + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
       (m.total ? '<p class="k">' + esc(W[1]) + '</p><p class="total">' + esc(m.total) + '</p>' : '') +
       (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') : '') +
       (K === 'paid' ? '<p class="paid">' + esc(L.paid) + '</p>' : '') +
-      (K === 'bill' ? '<p class="until"></p>' + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
-      '<a class="btn" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
+      (K === 'bill' ? '<p class="until"></p>' + payBlock(id, m, L, req) + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
+      '<a class="' + (K === 'bill' && m.acct && m.payStatus !== 'paid' ? 'btn2' : 'btn') + '" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
       '<p class="small">' + esc(L.foot) + '</p></main></body></html>');
   });
 

@@ -74,6 +74,9 @@ function createStore(dir) {
     },
     endSession(t) { if (t && sessions[sha(t)]) { delete sessions[sha(t)]; saveSessions(); } },
     endAllSessions(uid) { for (const k of Object.keys(sessions)) if (sessions[k].uid === uid) delete sessions[k]; saveSessions(); },
+    // online payments: the person's own Stripe account (Stripe keeps the bank details, not us)
+    getPay(uid) { const u = getUser(uid); return u ? (u.pay || null) : null; },
+    setPay(uid, pay) { const u = getUser(uid); if (!u) return false; u.pay = Object.assign({}, u.pay || {}, pay); putUser(u); return true; },
     getData(uid) { const u = getUser(uid); return u ? (u.data || null) : null; },
     putData(uid, data) {
       const u = getUser(uid); if (!u) return { error: 'Not signed in.' };
