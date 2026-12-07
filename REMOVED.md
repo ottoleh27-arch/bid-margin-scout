@@ -1,0 +1,85 @@
+# Removed on December 7, 2026
+
+Bid Margin Scout became a free, account-less app focused on one job: **make a quote**.
+Everything that did not help make a bid or send a quote was taken out for now, and is logged here.
+
+**To bring anything back:** the last version that had all of it is git commit `a0fb9bb`
+("Know which ad page earns trials; catch a missing sender; reply-to on sign-in email").
+For example: `git show a0fb9bb:private/app.html > old-app.html`, or `git show a0fb9bb:app.js`.
+
+## What the app is now
+
+Four tabs: **Home** (all reports), **Bid maker**, **Bids**, **My business**.
+No accounts, no payment, no sign-in. Everything is stored in the visitor's own browser.
+
+## Tabs and pages removed
+
+| Removed | Notes |
+|---|---|
+| Reports page | Merged into Home: four totals, pipeline by field, lost reasons, "needs your attention", recent bids. |
+| Calculator (renamed) | Now **Bid maker**. |
+| Saved bids (renamed) | Now **Bids**. Every bid shows up here. |
+| Customers page and saved customer records | Customer name, contact, address and job are typed fresh on every bid, in the quote dialog. |
+| Invoices page, invoice maker, part payments, "who owes you" | Quoting only for now. |
+| Compare bids | |
+| Price list / catalog | |
+| Global search, "+ New" menu, "More" sheet | |
+| "Finish setting up" dock and first-run checklist | Replaced by the three-step welcome card on Home. |
+
+## Billing and accounts removed (all of it)
+
+- Stripe: checkout, claim, customer portal ("Manage billing"), subscription checks, the `stripe` package.
+- 7-day trial, the $20/month price, all "Start free trial" / "Subscribe" buttons and the sticky mobile subscribe bar.
+- Email sign-in (Resend): sign-in links, "this device instead" flow, rate limits, the sign-in cookie `bms_session`.
+- Sign out button, "Pro active" badge, session handling.
+- Screenshot reader (Anthropic API, `extract.js`, `/api/scan`, monthly and daily scan limits). Removed so no open paid endpoint exists on a site with no accounts.
+- Trial attribution (which page or ad a trial came from).
+- `/api/health` details about Stripe, price, email and Anthropic keys. It now returns only `ok`.
+- Refund Policy page and every link to it. `/refunds` redirects to `/terms`.
+- Environment variables no longer used: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_API_VERSION`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SCANS_PER_MONTH`, `SCANS_PER_DAY_ALL`, `RESEND_API_KEY`, `MAIL_FROM`, `SESSION_SECRET`.
+
+## Bid maker: removed
+
+- Screenshot scan, paste-a-bid box, CSV import, sample bid.
+- "Leave out" column on each row.
+- Cash-flow note, rule checks (set-aside and subcontracting limits, bond thresholds, wage-determination flag) and the buyer / set-aside pickers. The jobs are treated as private work.
+- Hidden from the screen and set to neutral values: contract type, subcontract share, hauled share, wage-determination minimum, retainage % and days, change-order amounts, allowances, price override, contract months, supplier and government payment days, financing APR, bond premium.
+  The math in `src/core.js` still supports all of them. Only the inputs are hidden.
+- "Other costs for this job" now starts at $0 (it used to start at $150).
+- Bid notes box, "actual cost / actual price" tracking, save-as-copy, duplicate bid, "clear all bids".
+- Copy summary button, backup export and import.
+
+## Quote dialog: removed
+
+- Saved-customer picker and "save this customer".
+- Per-job terms and disclosures text fields (your standard terms still come from My business).
+- Copy quote and Print quote buttons. Kept: **Send quote as PDF**, **Text it**, **Email it**, **Download PDF only**.
+- Payment-instructions field ("how to pay").
+
+## Home / reports: removed
+
+- Reports sections taken out: **How close were your estimates** (actual vs quoted), **Money** (invoiced and collected), **Who owes you**, and **Download your data** (CSV downloads of bids and customers).
+- Reports kept on Home: pipeline by field and why bids were lost, plus totals, needs-your-attention and recent bids.
+- Also removed with them: the Actual results and My price list dialogs, and the New invoice dialog.
+
+## My business: removed
+
+- Billing and Sign out buttons, backup export and import.
+- Kept: company name, contact, address, website, licenses, legal terms library, and "Delete everything on this device".
+
+## Website: removed or rewritten
+
+- Landing page: pricing section, paid-app preview, "Start free trial" buttons, sign-in box, trial and cancellation fine print, billing FAQ. Rewritten as a free landing page with one button, "Open the bid maker", and a 10-question FAQ.
+- The three calculator pages (`/construction-bid-calculator`, `/markup-vs-margin-calculator`, `/government-bid-calculator`): checkout script, trial buttons, "$20 a month" text, refund link. Their buttons now link to `/app`.
+- Legal pages: Terms, Privacy, Cookies and Delete-my-data rewritten for a free, account-less app. Subscription, renewal, refund, Stripe, sign-in cookie, screenshot and attribution sections removed. A short note remains for anyone who subscribed earlier.
+- Structured data on the landing page no longer lists a price.
+
+## Tests and tooling removed
+
+- The 62 old tests about Stripe, sign-in, refunds, scan limits, attribution and the paid-app panels were replaced by 24 tests for the free static site and the quote math. The bid-math tests were kept.
+- End-to-end suites in `/home/claude/e2e` for sign-in, attribution, phone checkout and the old pages are no longer relevant. `four.js` and `site.js` cover the new app and site.
+
+## Data left on visitors' devices
+
+People who used the old version still have `bms.inv.v1`, `bms.ui.v1`, `bms.library.v1` and any saved-customer data in their browser. The new app ignores it. "Delete everything on this device" erases every `bms.*` key, old ones included.
+Old saved bids still open. Their hidden pricing fields are set to neutral values when loaded, and their notes and actuals are kept but no longer shown.

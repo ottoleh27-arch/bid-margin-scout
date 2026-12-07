@@ -92,21 +92,19 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 .qc-dl dt{font-size:12px;color:#94a3b8;font-weight:600}
 .qc-dl dd{margin:2px 0 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .qc-fine{margin:0;font-size:13px;color:#94a3b8;line-height:1.5}
-.qc-cta{font:inherit;font-weight:700;font-size:16px;background:#ea580c;color:#0b1220;border:0;border-radius:10px;padding:14px 16px;cursor:pointer;min-height:50px;text-align:center;line-height:1.25}
+.qc-cta{display:block;text-decoration:none;font:inherit;font-weight:700;font-size:16px;background:#ea580c;color:#0b1220;border:0;border-radius:10px;padding:14px 16px;cursor:pointer;min-height:50px;text-align:center;line-height:1.25}
 .qc-cta:hover{background:#f97316}
 .qc-cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.qc-fine2{margin:-6px 0 0;font-size:13px;color:#cbd5e1}
 @media (max-width:860px){.qc{grid-template-columns:minmax(0,1fr)}.qc-in,.qc-res{padding:18px 16px}}
 @media (max-width:420px){.qc-two{grid-template-columns:1fr 1fr;gap:10px}.qc-stamp{transform:none}}
 @media (prefers-reduced-motion:reduce){.qc-stamp{transform:none}}
 
-.qc-fine2 a{color:#e2e8f0;text-decoration:underline}
 @media (max-width:640px){.qc-link{min-height:44px;padding:0 4px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/markup-vs-margin-calculator">Markup vs margin</a><a href="/government-bid-calculator">Government bid check</a></nav><button type="button" class="btn nowrap" data-buy>Start free trial</button></div></header>
+<header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/markup-vs-margin-calculator">Markup vs margin</a><a href="/government-bid-calculator">Government bid check</a></nav><a class="btn nowrap" href="/app">Open the bid maker</a></div></header>
 <main id="main">
 <h1>Markup vs margin calculator for contractors</h1>
 <p class="lede">Markup and margin are not the same number. Mixing them up is one of the most common ways a bid ends up earning less than you planned. Enter your cost and one percentage to see the other.</p>
@@ -145,34 +143,20 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
 
 <h2>This is only the start of a real bid</h2>
 <div class="prose"><p>Labor burden, overhead, contingency, permits, waste and change orders all come out of your profit before it reaches you. Try the <a href="/construction-bid-calculator">construction bid calculator</a> to add them up, or let Bid Margin Scout do it and build a clean customer quote that leaves your costs and profit out.</p></div>
-<section class="cta"><div><h2>See your real profit before you bid</h2><p>Enter your costs, get a verdict, send a professional quote and invoice the job. 7 days free, then $20 a month.</p><p class="cf">Cancel before the trial ends and you pay nothing. Renews monthly until you cancel. Charges are non-refundable. <a href="/terms">Terms</a> &middot; <a href="/refunds">Refund Policy</a></p></div><button type="button" class="btn btn-lg" data-buy>Start 7-day free trial</button></section>
+<section class="cta"><div><h2>See your real profit before you bid</h2><p>Enter your costs, get a verdict and send your customer a professional quote. Free, no account.</p></div><a class="btn btn-lg" href="/app">Open the bid maker</a></section>
 <h2>Questions</h2>
 <div class="faq"><details><summary>What is the difference between markup and margin?</summary><p>Markup is the percentage you add on top of your cost. Margin is the percentage of the selling price that is profit. A 20% markup is a 16.7% margin.</p></details><details><summary>How do I turn a margin into a markup?</summary><p>Divide the margin by one minus the margin. A 25% margin is 0.25 &divide; 0.75, which is a 33.3% markup.</p></details><details><summary>How do I turn a markup into a margin?</summary><p>Divide the markup by one plus the markup. A 50% markup is 0.5 &divide; 1.5, which is a 33.3% margin.</p></details><details><summary>Should I price with markup or margin?</summary><p>Either works if you use it correctly. Many owners price with markup because it is quick, then check the margin, because margin is what shows up in your profit and loss statement.</p></details><details><summary>Is gross margin the same as net profit?</summary><p>No. The margin here is profit after the costs you include in the bid, including overhead. Net profit also takes out costs that were not in the bid, so it is usually lower.</p></details><details><summary>Does this calculator save what I type?</summary><p>No. It runs in your browser and nothing is sent or stored.</p></details></div>
 <h2>More free tools</h2>
-<div class="rel"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/government-bid-calculator">Government bid check</a><a href="/">The full tool: bid, quote and invoice</a></div>
+<div class="rel"><a href="/construction-bid-calculator">Construction bid calculator</a><a href="/government-bid-calculator">Government bid check</a><a href="/app">The free bid maker</a></div>
 </main>
 <footer>
 <p>These are estimates to help you decide, not legal, tax or accounting advice. Questions or a problem? @@CONTACT@@.</p>
-<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/refunds">Refunds</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/delete-my-data">Delete my data</a> &middot; <a href="/">Bid Margin Scout</a></p>
+<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/delete-my-data">Delete my data</a> &middot; <a href="/">Bid Margin Scout</a></p>
 <p>&copy; 2026 Bid Margin Scout &middot; @@ADDRESS@@</p>
 </footer>
-<div class="sticky"><button type="button" class="btn" data-buy>Start 7-day free trial</button><span>Then $20 a month</span></div>
-<div class="toast" id="buyMsg" role="status"></div>
+<div class="sticky"><a class="btn" href="/app">Open the bid maker</a><span>Free</span></div>
 <script src="/qc.js" defer></script>
 <script>
-function attrib(){var o={from:location.pathname},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){var v=q.get(k);if(v)o[k]=v.slice(0,60)});return o}
-document.querySelectorAll('[data-buy]').forEach(function(b){
-  b.addEventListener('click',async function(){
-    var t=document.getElementById('buyMsg');function say(m){t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},6000)}
-    say('Opening secure checkout…');
-    try{
-      var r=await fetch('/api/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(attrib())});
-      var d={};try{d=await r.json()}catch(e){}
-      if(r.ok&&d.url) window.location.href=d.url; else say(d.error||'Checkout is not available right now.');
-    }catch(e){say('Checkout is not available right now. Please try again.')}
-  });
-});
-
 (function(){
   var c=document.getElementById('cost'),m=document.getElementById('mode'),p=document.getElementById('pct');
   function n(s){var t=String(s||'').replace(/[^0-9.]/g,'');var d=t.indexOf('.');if(d>=0)t=t.slice(0,d+1)+t.slice(d+1).replace(/\./g,'');var v=parseFloat(t);return isFinite(v)&&v>0?Math.min(v,1e9):0}

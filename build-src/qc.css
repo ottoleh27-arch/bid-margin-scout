@@ -31,13 +31,11 @@
 .qc-dl dt{font-size:12px;color:#94a3b8;font-weight:600}
 .qc-dl dd{margin:2px 0 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .qc-fine{margin:0;font-size:13px;color:#94a3b8;line-height:1.5}
-.qc-cta{font:inherit;font-weight:700;font-size:16px;background:#ea580c;color:#0b1220;border:0;border-radius:10px;padding:14px 16px;cursor:pointer;min-height:50px;text-align:center;line-height:1.25}
+.qc-cta{display:block;text-decoration:none;font:inherit;font-weight:700;font-size:16px;background:#ea580c;color:#0b1220;border:0;border-radius:10px;padding:14px 16px;cursor:pointer;min-height:50px;text-align:center;line-height:1.25}
 .qc-cta:hover{background:#f97316}
 .qc-cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.qc-fine2{margin:-6px 0 0;font-size:13px;color:#cbd5e1}
 @media (max-width:860px){.qc{grid-template-columns:minmax(0,1fr)}.qc-in,.qc-res{padding:18px 16px}}
 @media (max-width:420px){.qc-two{grid-template-columns:1fr 1fr;gap:10px}.qc-stamp{transform:none}}
 @media (prefers-reduced-motion:reduce){.qc-stamp{transform:none}}
 
-.qc-fine2 a{color:#e2e8f0;text-decoration:underline}
 @media (max-width:640px){.qc-link{min-height:44px;padding:0 4px}}

@@ -48,20 +48,7 @@ footer{max-width:1040px;margin:0 auto;padding:10px 20px 90px;color:var(--muted);
  .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line2);padding:10px 14px;gap:10px;align-items:center}.sticky .btn{flex:1;text-align:center}.sticky span{font-size:13px;color:var(--muted);max-width:90px;line-height:1.2}}
 '''
 
-BUY_JS = '''
-function attrib(){var o={from:location.pathname},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){var v=q.get(k);if(v)o[k]=v.slice(0,60)});return o}
-document.querySelectorAll('[data-buy]').forEach(function(b){
-  b.addEventListener('click',async function(){
-    var t=document.getElementById('buyMsg');function say(m){t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},6000)}
-    say('Opening secure checkout…');
-    try{
-      var r=await fetch('/api/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(attrib())});
-      var d={};try{d=await r.json()}catch(e){}
-      if(r.ok&&d.url) window.location.href=d.url; else say(d.error||'Checkout is not available right now.');
-    }catch(e){say('Checkout is not available right now. Please try again.')}
-  });
-});
-'''
+BUY_JS = ''
 
 def e(s):
     return html.escape(s, quote=True)
@@ -79,10 +66,10 @@ TOOLS = [
 ]
 
 def related(current):
-    return '<div class="rel">' + ''.join('<a href="%s">%s</a>' % (u, t) for u, t in TOOLS if u != current) + '<a href="/">The full tool: bid, quote and invoice</a></div>'
+    return '<div class="rel">' + ''.join('<a href="%s">%s</a>' % (u, t) for u, t in TOOLS if u != current) + '<a href="/app">The free bid maker</a></div>'
 
 def cta(h, p):
-    return '<section class="cta"><div><h2>%s</h2><p>%s</p><p class="cf">Cancel before the trial ends and you pay nothing. Renews monthly until you cancel. Charges are non-refundable. <a href="/terms">Terms</a> &middot; <a href="/refunds">Refund Policy</a></p></div><button type="button" class="btn btn-lg" data-buy>Start 7-day free trial</button></section>' % (h, p)
+    return '<section class="cta"><div><h2>%s</h2><p>%s</p></div><a class="btn btn-lg" href="/app">Open the bid maker</a></section>' % (h, p)
 
 def page(slug, title, desc, h1, lede, body, faq, widget_name, extra_css='', extra_js=''):
     url = SITE + '/' + slug
@@ -122,7 +109,7 @@ def page(slug, title, desc, h1, lede, body, faq, widget_name, extra_css='', extr
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools">%(nav)s</nav><button type="button" class="btn nowrap" data-buy>Start free trial</button></div></header>
+<header class="top"><div class="topin"><a class="brand" href="/">Bid Margin Scout</a><nav class="nav" aria-label="Free tools">%(nav)s</nav><a class="btn nowrap" href="/app">Open the bid maker</a></div></header>
 <main id="main">
 <h1>%(h1)s</h1>
 <p class="lede">%(lede)s</p>
@@ -134,11 +121,10 @@ def page(slug, title, desc, h1, lede, body, faq, widget_name, extra_css='', extr
 </main>
 <footer>
 <p>These are estimates to help you decide, not legal, tax or accounting advice. Questions or a problem? @@CONTACT@@.</p>
-<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/refunds">Refunds</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/delete-my-data">Delete my data</a> &middot; <a href="/">Bid Margin Scout</a></p>
+<p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/delete-my-data">Delete my data</a> &middot; <a href="/">Bid Margin Scout</a></p>
 <p>&copy; 2026 Bid Margin Scout &middot; @@ADDRESS@@</p>
 </footer>
-<div class="sticky"><button type="button" class="btn" data-buy>Start 7-day free trial</button><span>Then $20 a month</span></div>
-<div class="toast" id="buyMsg" role="status"></div>
+<div class="sticky"><a class="btn" href="/app">Open the bid maker</a><span>Free</span></div>
 <script src="/qc.js" defer></script>
 <script>%(buy)s%(js)s</script>
 </body>
@@ -183,14 +169,14 @@ body1 = BADGES + QC_HTML + '''
 
 <h2>How much margin is enough?</h2>
 <div class="prose"><p>There is no single right number. Many contractors aim for roughly 10% to 20% after overhead, and charge more for small, rushed or risky jobs. Under 10% leaves little room for a surprise, because one change order nobody agreed to in writing can erase it. The verdict above uses 10% and up as worth bidding, 5% to 10% as thin and under 5% as reprice or skip. It is a rule of thumb, so use your own judgment.</p></div>
-''' + cta('Ready to save the bid and send the quote?', 'Bid Margin Scout adds sales tax, change orders, bonds and financing, then builds a customer quote that leaves your costs out, and invoices the job when you win it. 7 days free, then $20 a month.')
+''' + cta('Ready to save the bid and send the quote?', 'The free Bid Margin Scout bid maker adds your line items and other costs, then builds a customer quote that leaves your costs out. No account needed.')
 
 faq1 = [
     ('How do I calculate a construction bid?', 'Add your direct costs: materials, labor, subcontractors and other costs. Add overhead as a percentage of those costs. Then divide the total by one minus the margin you want. A $15,378 total cost at a 20% margin gives a price of about $19,223.'),
     ('What markup should a contractor use?', 'It depends on the job and your overhead. To keep a given margin, the markup has to be higher than the margin: a 20% margin needs a 25% markup, and a 25% margin needs a 33.3% markup. The markup vs margin calculator shows the conversion for any number.'),
     ('How do I estimate my overhead percentage?', 'Add up a year of costs that are not tied to one job, such as insurance, office, vehicles, tools, software and your own admin time. Divide that by a year of direct job costs. The 10% in the calculator is a placeholder, so replace it with your real number.'),
     ('Should I add contingency to a bid?', 'On jobs with unknowns, yes. In this quick check, add it to Other costs. The full Bid Margin Scout tool has a separate contingency line so the quote shows the scope and price only.'),
-    ('Does this include sales tax, change orders, bonds or financing?', 'No. This is a quick check of price, profit and margin. Taxes, change orders, bond premiums and the cost of waiting to be paid come out of your profit too. The full tool adds them.'),
+    ('Does this include sales tax, change orders, bonds or financing?', 'No. This is a quick check of price, profit and margin. Taxes, change orders, bond premiums and the cost of waiting to be paid come out of your profit too, so allow for them in your costs.'),
     ('Is my data saved or sent anywhere?', 'No. The calculator runs in your browser. What you type is not sent to us or stored.'),
     ('Does it work for plumbing, electrical, roofing and remodeling?', 'Yes. Any trade can use it. The inputs are costs every job has: materials, labor, subs and overhead.'),
     ('What does the verdict mean?', 'It compares your margin with simple bands: 10% and above is worth bidding, 5% to 10% is thin, under 5% is reprice or skip. It is a rule of thumb, not advice.'),
@@ -251,7 +237,7 @@ body2 = BADGES + '''
 
 <h2>This is only the start of a real bid</h2>
 <div class="prose"><p>Labor burden, overhead, contingency, permits, waste and change orders all come out of your profit before it reaches you. Try the <a href="/construction-bid-calculator">construction bid calculator</a> to add them up, or let Bid Margin Scout do it and build a clean customer quote that leaves your costs and profit out.</p></div>
-''' + cta('See your real profit before you bid', 'Enter your costs, get a verdict, send a professional quote and invoice the job. 7 days free, then $20 a month.')
+''' + cta('See your real profit before you bid', 'Enter your costs, get a verdict and send your customer a professional quote. Free, no account.')
 
 faq2 = [
     ('What is the difference between markup and margin?', 'Markup is the percentage you add on top of your cost. Margin is the percentage of the selling price that is profit. A 20% markup is a 16.7% margin.'),
@@ -311,13 +297,13 @@ body3 = BADGES + QC_HTML + '''
 
 <h2>Price to win, but know your floor</h2>
 <div class="prose"><p>Government awards often go to the lowest compliant price, so the pull is to cut your number. Work out the lowest price that still leaves you a margin you can live with before you see anyone else's bid. The quick check above gives you that floor. If the lowest price you could win with is under it, the job is probably not worth bidding.</p></div>
-''' + cta('Check the rules and the profit in one place', 'Bid Margin Scout checks subcontracting limits and bond thresholds for set-asides as you price, and shows your profit after overhead, bond premium and financing. 7 days free, then $20 a month.')
+''' + cta('Know your profit before you bid', 'Enter your costs in the free Bid Margin Scout bid maker and see your real profit, then send a clean quote. The rules on this page are general information, so read the solicitation.')
 
 faq3 = [
     ('What is a limitation on subcontracting?', 'On small business set-aside contracts, the prime must keep a minimum share of the work in-house, or equivalently may pay only a maximum share to firms that are not similarly situated. The share depends on the type of work.'),
     ('Do the limits apply to every government contract?', 'No. They apply to small business set-asides above the simplified acquisition threshold, and to other set-aside or sole-source contracts under programs such as 8(a), HUBZone, service-disabled veteran-owned and women-owned small business. Check the solicitation.'),
     ('What counts as a similarly situated subcontractor?', 'A subcontractor with the same small business program status as the prime. Payments to similarly situated subcontractors do not count against the limit.'),
-    ('Does Bid Margin Scout submit government bids for me?', 'No. It tells you whether a bid is worth pursuing, flags rule issues and shows your profit. You submit through the buyer\'s own process.'),
+    ('Does Bid Margin Scout submit government bids for me?', 'No. It shows your profit and builds a quote. You submit through the buyer\'s own process.'),
     ('Do state and local jobs follow the same rules?', 'Not necessarily. State, county and city rules vary, and many have their own bond and wage rules. Read the solicitation.'),
     ('Is this legal advice?', 'No. These are estimates and general information to help you decide. Read the actual solicitation and ask a procurement advisor or attorney if you are unsure.'),
 ]

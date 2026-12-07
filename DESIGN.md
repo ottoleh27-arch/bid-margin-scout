@@ -38,8 +38,8 @@ one grotesk, mono figures, sharp corners, one blue, and a single loud moment (th
 
 ## Copy rules
 - Plain and category first: the h1 names what it is and who it is for. One hard fact on the first
-  screen ($20 a month). Buttons are a verb plus what you get. One main action, same wording everywhere:
-  "Subscribe for $20/month".
+  screen (it is free, no account). Buttons are a verb plus what you get. One main action, same wording everywhere:
+  "Open the bid maker".
 
 ## Avoid
 - Decorative gradients, glow, tilted cards, carousels, stock photos of people shaking hands,
@@ -48,4 +48,4 @@ one grotesk, mono figures, sharp corners, one blue, and a single loud moment (th
 ## Update: black and white
 - Palette is neutral: ink #09090b, ground #fafafa, white surfaces, hairlines #e4e4e7. Primary buttons are solid black.
   Color is used only for meaning: verdict stamp and rule-check pills (green, amber, red).
-- Tool views: Calculator, Saved bids, Compare. Bids are saved in the browser (localStorage), with JSON export and import.
+- Tool views (four tabs): Home, Bid maker, Bids, My business. Bids are saved in the browser (localStorage), with JSON export and import.
