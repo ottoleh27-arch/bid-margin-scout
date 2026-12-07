@@ -44,7 +44,10 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
   rev=rev+coAmt+allow;
   // allIn: the price also covers the one-off "other costs" for the job, with the same percent added on top
   if(p.allIn&&priced){ const fx=gv(p,'fixed',0); if(fx>0) rev+=upOf(fx,p); }
-  items=items.concat([{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
+  // fuel and drive time to the job (freight already counts fuel per trip)
+  const drive=(priced&&model!=='freight')?gv(p,'drive',0):0;
+  if(p.allIn&&drive>0) rev+=upOf(drive,p);
+  items=items.concat([{label:'Fuel and drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;

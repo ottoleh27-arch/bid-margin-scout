@@ -624,6 +624,8 @@ dialog .dlg-head{border-bottom:2px solid var(--accent);padding-bottom:10px}
 .bzsimple em{font-style:normal;color:var(--muted);font-weight:400}
 .hrow .hfig{white-space:nowrap}
 .danger-zone{margin-top:18px;max-width:640px}
+.drivebox .field{max-width:340px;margin-top:14px}
+.drivebox input{font-size:17px}
 .danger-zone summary{cursor:pointer;color:var(--muted);font-size:14px}
 body[data-view="calc"] .setupdock{display:none !important}
 @media (max-width:720px){
@@ -694,6 +696,7 @@ body[data-view="calc"] .setupdock{display:none !important}
           </table>
         </div>
         <div class="btnrow"><button id="addRow" type="button">Add a row</button></div>
+        <div id="driveBox" class="drivebox"></div>
       </section>
 
       <section class="card" aria-labelledby="h2s">
@@ -874,7 +877,10 @@ function finish(model,p,rev,items,cashCosts,priced,pricedCount,missing,lines,ext
   rev=rev+coAmt+allow;
   // allIn: the price also covers the one-off "other costs" for the job, with the same percent added on top
   if(p.allIn&&priced){ const fx=gv(p,'fixed',0); if(fx>0) rev+=upOf(fx,p); }
-  items=items.concat([{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
+  // fuel and drive time to the job (freight already counts fuel per trip)
+  const drive=(priced&&model!=='freight')?gv(p,'drive',0):0;
+  if(p.allIn&&drive>0) rev+=upOf(drive,p);
+  items=items.concat([{label:'Fuel and drive time',amt:drive},{label:'Change order costs',amt:coCost},{label:'Allowance items (at cost)',amt:allow}]);
   const live=items.filter(function(i){ return i.amt>0.004; });
   const cost=items.reduce(function(s,i){ return s+i.amt; },0);
   const profit=rev-cost;
@@ -1166,6 +1172,7 @@ const FIELDS=[
   {h:1,id:'govDays',m:MODEL_KEYS,l:'Buyer pays you after (days)',d:45,step:1},
   {h:1,id:'apr',m:MODEL_KEYS,l:'Cost of borrowing (% a year)',s:'Charged on cash you front while waiting.',d:0,step:0.5},
   {h:1,id:'bond',m:MODEL_KEYS,l:'Bond premium (% of bid)',s:'Ask a surety for a quote on construction.',d:0,step:0.1},
+  {id:'drive',m:['supplies','labor','construction'],l:'Fuel and drive time ($)',s:'Gas, and what you charge for the time spent driving to the job.',d:0,step:5,isNew:true},
   {id:'fixed',m:MODEL_KEYS,l:'Other costs for this job ($)',s:'Permits, insurance, your own time, anything not in the rows above.',d:0,step:10}
 ];
 function pick(v,m){ if(v===undefined||v===null) return ''; if(typeof v==='object') return v[m]!==undefined?v[m]:(v.def!==undefined?v.def:''); return v; }
@@ -1180,6 +1187,7 @@ function buildFields(){
   };
   $('assume').innerHTML=FIELDS.map(mk).join('');
   FIELDS.forEach(function(f){ inputs[f.id]=$(f.id); });
+  $('driveBox').appendChild($('drive').closest('.field'));   // shown right under the costs, not tucked away
 }
 // Fields marked h are not shown. They always use their neutral default, so they never change a price.
 function applyFieldLabels(){
@@ -1319,6 +1327,7 @@ $('rows').addEventListener('click',function(e){
   R().splice(+b.dataset.del,1); renderTable(); update(); touch();
 });
 $('assume').addEventListener('input',function(){ update(); touch(); });
+$('driveBox').addEventListener('input',function(){ update(); touch(); });
 $('assume').addEventListener('change',function(){ update(); touch(); });
 $('pm').addEventListener('change',function(){ update(); touch(); });
 $('margin').addEventListener('input',function(){ update(); touch(); });

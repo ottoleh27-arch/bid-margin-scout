@@ -344,3 +344,12 @@ test('My business is one short form and setup has exactly two steps', () => {
   assert.equal((steps.match(/\{k:'/g) || []).length, 2);
   assert.ok(/Add your business info/.test(steps) && /Make your first bid/.test(steps));
 });
+
+test('fuel and drive time is added to the cost and priced in, but not twice for freight', () => {
+  const C = loadCore();
+  const p = { margin: 20, pm: 'markup', allIn: true, fixed: 0, drive: 100, contPct: 0, ohPct: 0, burden: 0, govDays: 0, supDays: 0, apr: 0 };
+  const N = C.computeBid('construction', [{ desc: 'm', cat: 'Materials', qty: 1, cost: 1000 }], p);
+  assert.equal(N.cost, 1100); assert.ok(Math.abs(N.rev - 1320) < 0.01);
+  const F = C.computeBid('freight', [{ desc: 'r', trips: 1, miles: 10 }], { ...p, fuel: 4, mpg: 6.5, driver: 0.65, maint: 0.2, dead: 10 });
+  assert.ok(!F.items.some(i => /drive time/.test(i.label)));
+});
