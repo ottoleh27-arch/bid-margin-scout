@@ -801,8 +801,8 @@ body[data-view="calc"] .setupdock{display:none !important}
       <details class="qsecd"><summary>More options</summary>
         <div class="field"><label for="qValid">Quote good for (days)</label><input type="number" id="qValid" min="1" max="365" value="30" inputmode="numeric"></div>
         <div class="field"><label for="qDep">Deposit to start the work (% of total)</label><input type="number" id="qDep" min="0" max="100" step="1" value="0" inputmode="decimal"></div>
-        <div class="field check"><input type="checkbox" id="qShow" checked><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
-        <div class="field check"><input type="checkbox" id="qSign" checked><label for="qSign">Add signature lines</label></div>
+        <div class="field check"><input type="checkbox" id="qShow"><label for="qShow">Show a price on each line (otherwise only the total)</label></div>
+        <div class="field check"><input type="checkbox" id="qSign"><label for="qSign">Add signature lines</label></div>
       </details>
       <div hidden>
         <input type="text" id="qSite" tabindex="-1"><button type="button" id="qSameAddr" tabindex="-1"></button><input type="text" id="qJob" tabindex="-1">
@@ -1182,7 +1182,7 @@ function cleanQuote(o){
   const ind=IND_KEYS.indexOf(o.ind)>=0?o.ind:(IND_KEYS.indexOf(o.trade)>=0?o.trade:'');
   return {ind:ind,cust:t('cust',80),email:email,phone:phone,addr:t('addr',160),site:t('site',200),job:t('job',100),
     scope:t('scope',5000),terms:t('terms',5000),excl:t('excl',5000),disc:t('disc',5000),
-    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show!==false,sign:o.sign!==false,
+    valid:clamp(v===null?30:Math.round(v),1,365),dep:clamp(d===null?0:d,0,100),show:o.show===true,sign:o.sign===true,
     off:(Array.isArray(o.off)?o.off:[]).slice(0,300).map(function(x){ return String(x).replace(/[^\w-]/g,'').slice(0,40); }).filter(Boolean)};
 }
 const QJOB_IDS={cust:'qCust',email:'qCEmail',phone:'qCPhone',addr:'qCAddr',site:'qSite',job:'qJob',scope:'qScope',excl:'qExclJob'};

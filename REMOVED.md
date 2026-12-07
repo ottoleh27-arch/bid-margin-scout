@@ -119,3 +119,4 @@ The version before this pass is git commit `d6771cc`.
 
 ## Added (Dec 7, 2026, later): Drive time
 - One box under the costs in step 2 of the Bid maker: **Drive time ($)**, for supplies, labor and construction (freight already counts fuel per trip). Whatever the owner types is added to the price exactly as typed (no percent on top) and shows as its own "Drive time" line on the customer's quote.
+- Quote options now start **off**: "Show a price on each line" (the quote shows only the total unless ticked) and "Add signature lines".
