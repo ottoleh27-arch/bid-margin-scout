@@ -302,16 +302,19 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     if (!m || !m.acct || !stripeKey) return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
     if (m.payStatus === 'paid' || m.payStatus === 'processing') return res.redirect(303, '/q/' + id);
     if (limited('py:' + ipOf(req), 30, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
-    const method = req.query.m === 'card' ? 'card' : 'bank';
-    try {
-      const sess = await stripe('POST', '/checkout/sessions', {
+    let method = req.query.m === 'card' ? 'card' : 'bank';
+    const start = how => stripe('POST', '/checkout/sessions', {
         mode: 'payment',
-        payment_method_types: [method === 'bank' ? 'us_bank_account' : 'card'],
+        payment_method_types: [how === 'bank' ? 'us_bank_account' : 'card'],
         line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: (m.job || 'Bill').slice(0, 120) } } }],
-        payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, method), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id } },
+        payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, how), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id } },
         success_url: baseFor(req) + '/q/' + id + '?paid=1', cancel_url: baseFor(req) + '/q/' + id,
         metadata: { bms_link: id }
       }, m.acct);
+    try {
+      let sess;
+      // if this business can't take bank payments yet, fall back to a card so the customer can still pay
+      try { sess = await start(method); } catch (e) { if (method !== 'bank') throw e; console.error('Bank checkout failed, trying card:', e.message); method = 'card'; sess = await start('card'); }
       Object.assign(m, { session: sess.id, method }); saveMeta(id, m);
       res.redirect(303, sess.url);
     } catch (e) { console.error('Stripe checkout failed:', e.message); res.redirect(303, '/q/' + id + '?payerr=1'); }
