@@ -211,7 +211,7 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
         // Stripe charges its own processing fee to the business and covers losses; Stripe collects the business details
         const a = await stripe('POST', '/accounts', {
           country: 'US', email: u.email,
-          controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, stripe_dashboard: { type: 'express' }, requirement_collection: 'stripe' },
+          controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, stripe_dashboard: { type: 'full' }, requirement_collection: 'stripe' },
           capabilities: { card_payments: { requested: true }, us_bank_account_ach_payments: { requested: true }, transfers: { requested: true } },
           business_profile: { name: String(biz.name || '').slice(0, 100) || undefined, product_description: 'Quotes and bills for jobs', url: undefined },
           metadata: { bms_user: u.id }
@@ -225,8 +225,8 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   acct.post('/payments/dashboard', async (req, res) => {
     const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
     const pay = store.getPay(u.id); if (!stripeKey || !pay || !pay.acct) return res.status(400).json({ error: 'Online payments are not set up.' });
-    try { const l = await stripe('POST', '/accounts/' + pay.acct + '/login_links'); res.json({ url: l.url }); }
-    catch (e) { res.status(502).json({ error: 'Stripe could not open your payments page just now.' }); }
+    // each business has its own full Stripe login (matches the platform setup in our Stripe account)
+    res.json({ url: 'https://dashboard.stripe.com/' });
   });
   // the app asks which of its bills were paid online
   acct.post('/pay-status', async (req, res) => {
