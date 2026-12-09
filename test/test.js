@@ -507,3 +507,78 @@ test('quote links: paid invoices and bills show their own headings, in English a
   assert.ok(bill.includes('Bill from') && bill.includes('Amount due') && !bill.includes('Pay from my bank account'), 'bill without online payments has no Pay now');
   server.close();
 });
+
+// ---- deposits, reminders, closing bills (with a stand-in for Stripe)
+async function bootPay() {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'bms-'));
+  const mails = [], calls = [];
+  const stripeFetch = async (url, o) => {
+    const body = new URLSearchParams(o.body || ''); calls.push({ url, body, acct: o.headers['Stripe-Account'] });
+    const j = x => ({ ok: true, json: async () => x });
+    if (/\/v1\/accounts$/.test(url)) return j({ id: 'acct_t' });
+    if (/account_links/.test(url)) return j({ url: 'https://stripe.test/onboard' });
+    if (/\/v1\/accounts\/acct_t/.test(url)) return j({ id: 'acct_t', charges_enabled: true, details_submitted: true, requirements: { currently_due: [] } });
+    if (/checkout\/sessions$/.test(url)) return j({ id: 'cs_t', url: 'https://stripe.test/pay' });
+    if (/checkout\/sessions\/cs_t/.test(url)) return j({ id: 'cs_t', payment_status: 'unpaid', payment_intent: { status: 'requires_payment_method' } });
+    return { ok: false, status: 404, json: async () => ({ error: { message: 'nf' } }) };
+  };
+  const app = createApp({ env: { DATA_DIR: dir, STRIPE_SECRET_KEY: 'sk_test_x', BASE_URL: 'https://bidmarginscout.com' }, sendMail: async (to, subject, text, opt) => { mails.push({ to, subject, text, opt }); }, stripeFetch });
+  const server = app.listen(0); await new Promise(r => server.once('listening', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const up = await jpost(base, '/api/account/signup', { email: 'joe@plumb.co', password: 'longenough1' }); const ck = cookieOf(up);
+  await jpost(base, '/api/account/payments/connect', {}, ck); await fetch(base + '/api/account/payments', { headers: { cookie: ck } });
+  return { base, server, dir, mails, calls, ck, app };
+}
+const PDF64 = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 32)]).toString('base64');
+const LOGO = 'data:image/png;base64,' + 'A'.repeat(200);
+
+test('deposits: a quote with a deposit gets Accept-and-pay buttons; Stripe charges the deposit with our fee', async () => {
+  const { base, server, calls, ck } = await bootPay();
+  const r = await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Heater', total: '$1,200.00', kind: 'quote', depCents: 30000, dep: '$300.00', logo: LOGO }, ck);
+  const d = await r.json(); assert.equal(d.payNow, true);
+  const id = d.url.split('/q/')[1], html = await (await fetch(base + '/q/' + id)).text();
+  assert.ok(html.includes('Accept and pay the deposit from my bank') && html.includes('$300.00') && html.includes('data:image/png;base64'), 'deposit buttons and logo');
+  const go = await fetch(base + '/q/' + id + '/pay?m=bank', { redirect: 'manual' }); assert.equal(go.status, 303);
+  const cs = calls.find(c => /checkout\/sessions$/.test(c.url));
+  assert.equal(cs.body.get('line_items[0][price_data][unit_amount]'), '30000'); assert.equal(cs.body.get('payment_intent_data[application_fee_amount]'), '300');
+  assert.match(cs.body.get('line_items[0][price_data][product_data][name]'), /^Deposit: Heater/);
+  // signed out, a deposit shows as text only
+  const r2 = await (await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Heater', kind: 'quote', depCents: 30000, dep: '$300.00' })).json();
+  const h2 = await (await fetch(r2.url.replace(/^https?:\/\/[^/]+/, base))).text();
+  assert.ok(h2.includes('Deposit to start the work') && !h2.includes('Accept and pay'), 'no Pay now when the business has no online payments');
+  server.close();
+});
+
+test('bills: marking paid another way closes the link; a newer bill replaces the old one; only the owner can close', async () => {
+  const { base, server, ck } = await bootPay();
+  const mk = async () => (await (await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Sink', total: '$100.00', kind: 'bill', cents: 10000 }, ck)).json()).url.split('/q/')[1];
+  const a = await mk(), b = await mk();
+  const other = cookieOf(await jpost(base, '/api/account/signup', { email: 'x@y.co', password: 'longenough1' }));
+  assert.equal((await (await jpost(base, '/api/account/bills-closed', { ids: [a] }, other)).json()).closed, 0, 'someone else cannot close it');
+  await jpost(base, '/api/account/bills-closed', { ids: [a], why: 'paid' }, ck);
+  await jpost(base, '/api/account/bills-closed', { ids: [b], why: 'replaced' }, ck);
+  const ha = await (await fetch(base + '/q/' + a)).text(), hb = await (await fetch(base + '/q/' + b)).text();
+  assert.ok(ha.includes('Payment received') && !ha.includes('Pay from my bank'), 'paid bill shows thanks, no Pay now');
+  assert.ok(hb.includes('This bill was updated') && !hb.includes('Pay from my bank'), 'replaced bill points to the new one');
+  assert.equal((await fetch(base + '/q/' + a + '/pay?m=card', { redirect: 'manual' })).headers.get('location'), '/q/' + a);
+  server.close();
+});
+
+test('reminders: emails at 3, 7 and 14 days, reply goes to the business, stop button works, closed bills get none', async () => {
+  const { base, server, dir, mails, ck, app } = await bootPay();
+  const mk = async (remind) => (await (await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Sink', total: '$100.00', kind: 'bill', cents: 10000, remind }, ck)).json()).url.split('/q/')[1];
+  const id = await mk('maria@example.com'), id2 = await mk('bob@example.com'), none = await mk('');
+  const age = (x, days) => { const p = path.join(dir, 'quotes', x + '.json'), m = JSON.parse(fs.readFileSync(p)); m.createdAt = Date.now() - days * 864e5; fs.writeFileSync(p, JSON.stringify(m)); };
+  await app.locals.sendReminders(); assert.equal(mails.length, 0, 'nothing on day 0');
+  age(id, 3.1); age(id2, 3.1); age(none, 30);
+  await jpost(base, '/api/account/bills-closed', { ids: [id2], why: 'paid' }, ck);
+  await app.locals.sendReminders();
+  assert.equal(mails.length, 1); assert.equal(mails[0].to, 'maria@example.com'); assert.equal(mails[0].opt.replyTo, 'joe@plumb.co');
+  assert.match(mails[0].subject, /Friendly reminder: your bill from Joe/); assert.ok(mails[0].text.includes('https://bidmarginscout.com/q/' + id) && mails[0].text.includes('/stop'));
+  await app.locals.sendReminders(); assert.equal(mails.length, 1, 'not twice for the same step');
+  age(id, 7.1); await app.locals.sendReminders(); assert.equal(mails.length, 2);
+  const stopGet = await (await fetch(base + '/q/' + id + '/stop')).text(); assert.ok(stopGet.includes('Yes, stop the reminders'), 'opening the link alone does not stop them');
+  await fetch(base + '/q/' + id + '/stop', { method: 'POST' });
+  age(id, 14.1); await app.locals.sendReminders(); assert.equal(mails.length, 2, 'stopped');
+  server.close();
+});

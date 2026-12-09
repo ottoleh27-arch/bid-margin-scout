@@ -51,9 +51,9 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   // Production keeps the files on a Render disk (DATA_DIR). With no disk set up, accounts stay off rather than lose data.
   const dataDir = env.DATA_DIR || (cfg.secure ? '' : path.join(__dirname, 'data'));
   const store = dataDir ? createStore(dataDir) : null;
-  const mailer = sendMail || ((env.RESEND_API_KEY && env.MAIL_FROM) ? async (to, subject, text) => {
+  const mailer = sendMail || ((env.RESEND_API_KEY && env.MAIL_FROM) ? async (to, subject, text, opt) => {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, reply_to: env.CONTACT_EMAIL || undefined }) });
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, reply_to: (opt && opt.replyTo) || env.CONTACT_EMAIL || undefined }) });
     if (!r.ok) throw new Error('mail ' + r.status + ': ' + (await r.text()).slice(0, 200));
   } : null);
 
@@ -236,6 +236,14 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     for (const id of ids) { const m = quoteMeta(id); if (m && m.uid === u.id) out[id] = await refreshPaid(id, m); }
     res.json(out);
   });
+  acct.post('/bills-closed', (req, res) => {
+    const u = who(req); if (!u) return res.status(401).json({ error: 'Please sign in.' });
+    const why = (req.body || {}).why === 'replaced' ? 'replaced' : 'paid';
+    const ids = (Array.isArray((req.body || {}).ids) ? req.body.ids : []).filter(x => QID.test(String(x))).slice(0, 100);
+    let n = 0;
+    for (const id of ids) { const m = quoteMeta(id); if (m && m.uid === u.id && m.payStatus !== 'paid' && m.payStatus !== 'processing') { m.closed = why; saveMeta(id, m); n++; } }
+    res.json({ ok: true, closed: n });
+  });
   app.use('/api/account', acct);
 
   // ===== Quote links: a short web link to the quote, so a text works on every phone (iPhone and Android alike) =====
@@ -263,19 +271,26 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     const t = v => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
     const meta = { company: t(b.company), job: t(b.job), total: t(b.total), until: t(b.until), pay: String(b.pay || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300),
       kind: ['quote', 'bill', 'paid'].includes(b.kind) ? b.kind : 'quote', lang: b.lang === 'es' ? 'es' : 'en', createdAt: Date.now() };
+    if (LOGO_RX.test(String(b.logo || ''))) meta.logo = b.logo;
+    if (meta.kind === 'quote' && b.dep) meta.dep = t(b.dep);
     const id = crypto.randomBytes(16).toString('base64url');
     // a bill from someone with online payments gets a Pay now button
     const u = store ? store.session(cookieToken(req)) : null, cents = Math.round(Number(b.cents) || 0);
-    if (meta.kind === 'bill' && u && stripeKey && cents >= 100 && cents <= 50000000) {
+    const depCents = Math.round(Number(b.depCents) || 0), want = meta.kind === 'bill' ? cents : (meta.kind === 'quote' ? depCents : 0);
+    if (u && stripeKey && want >= 100 && want <= 50000000) {
       const pay = store.getPay(u.id);
-      if (pay && pay.acct && pay.ready) Object.assign(meta, { uid: u.id, acct: pay.acct, cents, payStatus: 'open' });
+      if (pay && pay.acct && pay.ready) Object.assign(meta, { uid: u.id, acct: pay.acct, cents: want, payStatus: 'open' }, meta.kind === 'quote' ? { deposit: true } : {});
     }
     if (u) meta.uid = u.id;
+    // friendly reminder emails for an unpaid bill (only from signed-in businesses, so they can be stopped when it is paid)
+    const rto = String(b.remind || '').trim().slice(0, 120);
+    if (meta.kind === 'bill' && u && mailer && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(rto)) meta.remind = { to: rto, sent: 0, replyTo: u.email };
     fs.writeFileSync(path.join(QDIR, id + '.pdf'), pdf);
     fs.writeFileSync(path.join(QDIR, id + '.json'), JSON.stringify(meta));
     res.json({ url: baseFor(req) + '/q/' + id, payNow: Boolean(meta.acct) });
   });
   app.use('/api/quote-link', qrouter);
+  const LOGO_RX = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]{100,220000}$/;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function quoteMeta(id) {
     if (!QDIR || !QID.test(id)) return null;
@@ -300,13 +315,13 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   app.get('/q/:id/pay', async (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
     if (!m || !m.acct || !stripeKey) return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
-    if (m.payStatus === 'paid' || m.payStatus === 'processing') return res.redirect(303, '/q/' + id);
+    if (m.payStatus === 'paid' || m.payStatus === 'processing' || m.closed) return res.redirect(303, '/q/' + id);
     if (limited('py:' + ipOf(req), 30, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
     let method = req.query.m === 'card' ? 'card' : 'bank';
     const start = how => stripe('POST', '/checkout/sessions', {
         mode: 'payment',
         payment_method_types: [how === 'bank' ? 'us_bank_account' : 'card'],
-        line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: (m.job || 'Bill').slice(0, 120) } } }],
+        line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: ((m.deposit ? (m.lang === 'es' ? 'Depósito: ' : 'Deposit: ') : '') + (m.job || 'Bill')).slice(0, 120) } } }],
         payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, how), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id } },
         success_url: baseFor(req) + '/q/' + id + '?paid=1', cancel_url: baseFor(req) + '/q/' + id,
         metadata: { bms_link: id }
@@ -319,6 +334,48 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
       res.redirect(303, sess.url);
     } catch (e) { console.error('Stripe checkout failed:', e.message); res.redirect(303, '/q/' + id + '?payerr=1'); }
   });
+  // ===== Friendly reminder emails for unpaid bills: 3, 7 and 14 days after it was sent. Stops when paid, closed or the customer says stop.
+  const REMIND_DAYS = (String(env.REMIND_DAYS || '3,7,14').split(',').map(Number).filter(n => n > 0)).slice(0, 5);
+  const RTXT = {
+    en: { subj: 'Friendly reminder: your bill from {co}', hi: 'Hello,', body: 'This is a friendly reminder that your bill from {co} for {job} ({total}) is still open.', see: 'You can see it and pay it here:', paid: 'If you already paid, thank you, and please ignore this email. Questions? Just reply to this email.', stop: 'Do not want these reminders? Stop them here:' },
+    es: { subj: 'Recordatorio: su factura de {co}', hi: 'Hola,', body: 'Le recordamos amablemente que su factura de {co} por {job} ({total}) sigue pendiente.', see: 'Puede verla y pagarla aquí:', paid: 'Si ya pagó, muchas gracias, ignore este correo. ¿Preguntas? Solo responda a este correo.', stop: '¿No quiere estos recordatorios? Deténgalos aquí:' }
+  };
+  async function sendReminders() {
+    if (!QDIR || !mailer) return;
+    const base = cfg.baseUrl && !PLACEHOLDER_HOST.test(cfg.baseUrl) ? cfg.baseUrl : '';
+    if (!base) return;
+    let files = []; try { files = fs.readdirSync(QDIR).filter(f => f.endsWith('.json')); } catch (e) { return; }
+    for (const f of files) {
+      const id = f.slice(0, -5), m = quoteMeta(id);
+      if (!m || m.kind !== 'bill' || !m.remind || m.remind.off || m.closed) continue;
+      const due = REMIND_DAYS[m.remind.sent || 0];
+      if (!due || Date.now() - (m.createdAt || 0) < due * 864e5) continue;
+      if (m.session) await refreshPaid(id, m);
+      if (m.payStatus === 'paid' || m.payStatus === 'processing') continue;
+      const T = RTXT[m.lang === 'es' ? 'es' : 'en'], fill = x => x.replace('{co}', m.company || 'your contractor').replace('{job}', m.job || 'your job').replace('{total}', m.total || '');
+      const text = [T.hi, '', fill(T.body), '', T.see, base + '/q/' + id, '', T.paid, '', m.company || '', '', '—', T.stop, base + '/q/' + id + '/stop'].join('\n');
+      try {
+        await mailer(m.remind.to, fill(T.subj), text, { replyTo: m.remind.replyTo });
+        m.remind.sent = (m.remind.sent || 0) + 1; m.remind.lastAt = Date.now(); saveMeta(id, m);
+      } catch (e) { console.error('Reminder email failed:', e.message); }
+    }
+  }
+  const reminderTimer = setInterval(() => { sendReminders().catch(() => {}); }, 3600e3); if (reminderTimer.unref) reminderTimer.unref();
+  const firstRun = setTimeout(() => { sendReminders().catch(() => {}); }, 60e3); if (firstRun.unref) firstRun.unref();
+  app.locals.sendReminders = sendReminders;
+  // the customer can stop the reminders (a button, so email scanners opening the link do not stop them by accident)
+  const stopPage = (L, body) => '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bid Margin Scout</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px">' + body + '</body>';
+  app.get('/q/:id/stop', (req, res) => {
+    const m = quoteMeta(req.params.id); if (!m || !m.remind) return res.status(404).type('text/plain').send('Not found.');
+    const L = QTXT[m.lang === 'es' ? 'es' : 'en'];
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.type('html').send(stopPage(L, m.remind.off ? '<p>' + esc(L.stopped) + '</p>' : '<h1 style="font-size:24px">' + esc(L.stopQ) + '</h1><form method="post"><button style="font:inherit;font-weight:700;padding:14px 20px;border-radius:12px;border:0;background:#ea580c;color:#0b1220">' + esc(L.stopBtn) + '</button></form>'));
+  });
+  app.post('/q/:id/stop', (req, res) => {
+    const id = req.params.id, m = quoteMeta(id); if (!m || !m.remind) return res.status(404).type('text/plain').send('Not found.');
+    m.remind.off = true; saveMeta(id, m);
+    res.type('html').send(stopPage(QTXT[m.lang === 'es' ? 'es' : 'en'], '<p>' + esc(QTXT[m.lang === 'es' ? 'es' : 'en'].stopped) + '</p>'));
+  });
   app.get('/q/:id.pdf', (req, res) => {
     const m = quoteMeta(req.params.id); if (!m) return res.status(404).type('text/plain').send('This quote link has expired or does not exist. Ask the business to send it again.');
     res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
@@ -328,19 +385,22 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   });
   const QTXT = {
     en: { quote: ['Quote from', 'Total', 'Open the full quote'], bill: ['Bill from', 'Amount due', 'Open the full bill'], paid: ['Paid invoice from', 'Total paid', 'Open the paid invoice'],
-      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
+      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', depAsk: 'Deposit to start the work', depBank: 'Accept and pay the deposit from my bank', depCard: 'Accept and pay the deposit with a card', depCash: 'Paying the deposit by cash or check? Give it to {co} directly.', depThanks: 'Deposit received. Thank you! {co} will be in touch to schedule the work.', replaced: 'This bill was updated. Please use the newest link {co} sent you.', stopQ: 'Stop the reminder emails for this bill?', stopBtn: 'Yes, stop the reminders', stopped: 'Done. You will not get any more reminder emails for this bill.', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
     es: { quote: ['Cotización de', 'Total', 'Abrir la cotización completa'], bill: ['Factura de', 'Total a pagar', 'Abrir la factura completa'], paid: ['Factura pagada de', 'Total pagado', 'Abrir la factura pagada'],
-      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
+      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', depAsk: 'Depósito para empezar el trabajo', depBank: 'Aceptar y pagar el depósito desde mi banco', depCard: 'Aceptar y pagar el depósito con tarjeta', depCash: '¿Va a pagar el depósito en efectivo o con cheque? Entrégueselo directamente a {co}.', depThanks: 'Depósito recibido. ¡Gracias! {co} se comunicará con usted para programar el trabajo.', replaced: 'Esta factura se actualizó. Use el enlace más reciente que le envió {co}.', stopQ: '¿Dejar de recibir recordatorios por correo de esta factura?', stopBtn: 'Sí, ya no enviar recordatorios', stopped: 'Listo. Ya no recibirá más recordatorios de esta factura.', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
   };
   function payBlock(id, m, L, req) {
+    if (m.closed === 'replaced') return '<p class="pay">' + esc(L.replaced).replace('{co}', esc(m.company || L.who)) + '</p>';
+    if (m.closed === 'paid') return '<p class="paid">' + esc(m.deposit ? L.depThanks : L.thanks).replace('{co}', esc(m.company || L.who)) + '</p>';
     if (!m.acct || !stripeKey) return '';
     const co = esc(m.company || L.who);
-    if (m.payStatus === 'paid') return '<p class="paid">' + esc(L.thanks) + '</p>';
+    if (m.payStatus === 'paid') return '<p class="paid">' + esc(m.deposit ? L.depThanks : L.thanks).replace('{co}', co) + '</p>';
     if (m.payStatus === 'processing') return '<p class="paid" style="color:#1d4ed8;border-color:#1d4ed8">' + esc(L.processing) + '</p>';
     return (req.query.payerr ? '<p style="color:#b91c1c">' + esc(L.err) + '</p>' : '') +
-      '<a class="btn" href="/q/' + id + '/pay?m=bank">' + esc(L.bank) + '</a>' +
-      '<a class="btn2" href="/q/' + id + '/pay?m=card">' + esc(L.card) + '</a>' +
-      '<p class="small" style="margin:10px 0 18px">' + esc(L.secure) + ' ' + esc(L.cash).replace('{co}', co) + '</p>';
+      (m.deposit ? '<p class="k">' + esc(L.depAsk) + '</p><p class="total" style="font-size:26px;margin-bottom:12px">' + esc(m.dep || '') + '</p>' : '') +
+      '<a class="btn" href="/q/' + id + '/pay?m=bank">' + esc(m.deposit ? L.depBank : L.bank) + '</a>' +
+      '<a class="btn2" href="/q/' + id + '/pay?m=card">' + esc(m.deposit ? L.depCard : L.card) + '</a>' +
+      '<p class="small" style="margin:10px 0 18px">' + esc(L.secure) + ' ' + esc(m.deposit ? L.depCash : L.cash).replace('{co}', co) + '</p>';
   }
   app.get('/q/:id', async (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
@@ -350,12 +410,13 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     const L = QTXT[m.lang === 'es' ? 'es' : 'en'], K = L[m.kind] ? m.kind : 'quote', W = L[K];
     res.type('html').send('<!doctype html><html lang="' + (m.lang === 'es' ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + esc(W[0] + ' ' + (m.company || L.who)) + '</title>' +
       '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:28px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 6px}.job{color:#52525b;margin:0 0 18px}.total{font-size:34px;font-weight:700;margin:0}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:0}.until{color:#52525b;margin:6px 0 22px}.paid{display:inline-block;color:#15803d;border:2px solid #15803d;border-radius:8px;padding:2px 10px;font-weight:800;margin:8px 0 18px}.pay{background:#f4f4f5;border-radius:10px;padding:12px 14px;margin:0 0 20px}.btn{display:block;text-align:center;background:#ea580c;color:#0b1220;font-weight:700;font-size:20px;text-decoration:none;padding:16px;border-radius:12px}.btn:focus-visible{outline:3px solid #0b1220;outline-offset:3px}.btn2{display:block;text-align:center;background:#fff;color:#0b1220;border:2px solid #0b1220;font-weight:700;font-size:18px;text-decoration:none;padding:13px;border-radius:12px;margin-top:10px}p.small{font-size:14px;color:#71717a;margin-top:22px}</style></head><body><main><div class="card">' +
+      (m.logo && LOGO_RX.test(m.logo) ? '<img src="' + esc(m.logo) + '" alt="" style="display:block;max-height:64px;max-width:220px;margin:0 0 14px">' : '') +
       '<p class="k">' + esc(W[0]) + '</p><h1>' + esc(m.company || L.who) + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
       (m.total ? '<p class="k">' + esc(W[1]) + '</p><p class="total">' + esc(m.total) + '</p>' : '') +
-      (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') : '') +
+      (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') + (m.acct || m.closed ? payBlock(id, m, L, req) : (m.dep ? '<div class="pay"><p class="k">' + esc(L.depAsk) + '</p>' + esc(m.dep) + '</div>' : '')) : '') +
       (K === 'paid' ? '<p class="paid">' + esc(L.stamp) + '</p>' : '') +
-      (K === 'bill' ? '<p class="until"></p>' + payBlock(id, m, L, req) + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
-      '<a class="' + (K === 'bill' && m.acct && m.payStatus !== 'paid' ? 'btn2' : 'btn') + '" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
+      (K === 'bill' ? '<p class="until"></p>' + (m.acct || m.closed ? payBlock(id, m, L, req) : '') + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
+      '<a class="' + ((K === 'bill' || K === 'quote') && m.acct && m.payStatus !== 'paid' && !m.closed ? 'btn2' : 'btn') + '" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
       '<p class="small">' + esc(L.foot) + '</p></main></body></html>');
   });
 
