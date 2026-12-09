@@ -168,7 +168,7 @@ test('saved customers: a Customers page, a picker in the send dialog, saved when
 test('quote, bill and paid invoice: the papers and the texts follow the kind and the language', () => {
   const src = read('private/app.html');
   const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const textMessage = new Function('usd2', 'round2', 'var docLang;' + appFn(src, 'textMessage') + '; return textMessage;')(usd2, n => Math.round(n * 100) / 100);
+  const textMessage = new Function('usd2', 'round2', 'var docLang;' + appFn(src, 'dueOf') + appFn(src, 'textMessage') + '; return textMessage;')(usd2, n => Math.round(n * 100) / 100);
   const q = { company: { name: 'Joe Plumbing', contact: '(714) 555-0000' }, customer: { name: 'Maria' }, job: 'Water heater', total: 1320, dep: 0, depAmt: 0, until: 'Jan 6, 2027', pay: 'Zelle 714-555-0000' };
   const bill = textMessage({ ...q, kind: 'bill' }, { link: 'https://x/q/1' });
   assert.ok(bill.includes('Here is your bill for Water heater.') && bill.includes('Amount due: $1,320.00') && bill.includes('How to pay: Zelle 714-555-0000') && bill.includes('https://x/q/1'));

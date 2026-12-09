@@ -1941,6 +1941,7 @@ const DOC_ES={'QUOTE':'COTIZACIÓN','BILL':'FACTURA','INVOICE':'FACTURA','PAID':
   'How to pay':'Cómo pagar','Please pay on receipt. Thank you for your business!':'Favor de pagar al recibir. ¡Gracias por su preferencia!',
   'Paid in full on {d}. Thank you for your business!':'Pagado por completo el {d}. ¡Gracias por su preferencia!','Paid on {d}':'Pagada el {d}',
   '(subtotal {v})':'(subtotal {v})','Deposit due to schedule the work':'Depósito para programar el trabajo','Deposit to schedule the work':'Depósito para programar el trabajo','Deposit received':'Depósito recibido'};
+function dueOf(q){ return (typeof q.due==='number'&&isFinite(q.due))?q.due:q.total; }
 function depLabel(q,base){ return q.dep>0?D(base+' ({p}%)',{p:q.dep}):D(base); }
 function D(s,v){ let t=(docLang==='es'&&DOC_ES[s])||s; if(v) Object.keys(v).forEach(function(k){ t=t.split('{'+k+'}').join(v[k]); }); return t; }
 function docDate(d){ return d.toLocaleDateString(docLang==='es'?'es-MX':'en-US',{month:'long',day:'numeric',year:'numeric'}); }
@@ -1992,7 +1993,7 @@ function quoteHTML(q){
   });
   if(q.co>0) h+=row(D('Approved change orders'),'',q.co);
   if(q.allow>0) h+=row(D('Allowance for items you choose'),'',q.allow);
-  h+='</tbody></table>'+(K==='bill'&&q.depPaid>0?'<div class="qdep"><span>'+D('Total')+'</span><span>'+usd2.format(q.total)+'</span></div><div class="qdep"><span>'+D('Deposit received')+'</span><span>−'+usd2.format(q.depPaid)+'</span></div>':'')+'<div class="qtotal"><span>'+D(K==='quote'?'Total':(K==='bill'?'Amount due':'Total paid'))+'</span><span>'+usd2.format(K==='bill'?q.due:q.total)+'</span></div>';
+  h+='</tbody></table>'+(K==='bill'&&q.depPaid>0?'<div class="qdep"><span>'+D('Total')+'</span><span>'+usd2.format(q.total)+'</span></div><div class="qdep"><span>'+D('Deposit received')+'</span><span>−'+usd2.format(q.depPaid)+'</span></div>':'')+'<div class="qtotal"><span>'+D(K==='quote'?'Total':(K==='bill'?'Amount due':'Total paid'))+'</span><span>'+usd2.format(K==='bill'?dueOf(q):q.total)+'</span></div>';
   if(K==='quote'&&q.depAmt>0) h+='<div class="qdep"><span>'+depLabel(q,'Deposit due to schedule the work')+'</span><span>'+usd2.format(q.depAmt)+'</span></div><div class="qdep"><span>'+D('Balance due on completion')+'</span><span>'+usd2.format(round2(q.total-q.depAmt))+'</span></div>';
   h+=sec('Exclusions',q.excl.length?'<ul>'+q.excl.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'');
   h+=sec('Qualifications',q.qual.map(paras).join(''));
@@ -2196,7 +2197,7 @@ function buildQuotePdf(J,q){
     P.font(10,false,P.MUTE); doc.text(pdfSafe(D('Total')),M+CW-300,P.y+10); P.font(10,true,P.INK); doc.text(usd2.format(q.total),tx,P.y+10,{align:'right'}); P.y+=17;
     P.font(10,false,P.MUTE); doc.text(pdfSafe(D('Deposit received')),M+CW-300,P.y+10); P.font(10,true,P.INK); doc.text('-'+usd2.format(q.depPaid),tx,P.y+10,{align:'right'}); P.y+=22;
   }
-  P.font(15,true,P.INK); doc.text(pdfSafe(D(K==='quote'?'Total':(K==='bill'?'Amount due':'Total paid'))),M+CW-300,P.y+15); doc.text(usd2.format(K==='bill'?q.due:q.total),tx,P.y+15,{align:'right'});
+  P.font(15,true,P.INK); doc.text(pdfSafe(D(K==='quote'?'Total':(K==='bill'?'Amount due':'Total paid'))),M+CW-300,P.y+15); doc.text(usd2.format(K==='bill'?dueOf(q):q.total),tx,P.y+15,{align:'right'});
   doc.setDrawColor(P.INK); doc.setLineWidth(1.2); doc.line(M+CW-320,P.y-2,M+CW,P.y-2);
   P.y+=26;
   if(K==='quote'&&q.depAmt>0){
@@ -2246,7 +2247,7 @@ function quoteMessage(q,o){
   } else if(K==='bill'){
     L.push(es?('Aquí está su factura'+(co.name?' de '+co.name:'')+' por '+q.job+'.'):('Here is your bill'+(co.name?' from '+co.name:'')+' for '+q.job+'.'));
     if(q.depPaid>0) L.push('Total: '+usd(q.total),(es?'Depósito recibido: -':'Deposit received: -')+usd(q.depPaid));
-    L.push((es?'Total a pagar: ':'Amount due: ')+usd(q.due));
+    L.push((es?'Total a pagar: ':'Amount due: ')+usd(dueOf(q)));
     if(q.pay) L.push((es?'Cómo pagar: ':'How to pay: ')+q.pay);
     if(o.link) L.push('',o.payNow?(es?'Vea su factura y pague en línea aquí:':'See your bill and pay online here:'):(es?'Vea su factura aquí:':'See your bill here:'),o.link);
     L.push('',es?'Si tiene preguntas, solo responda a este mensaje.':'If you have any questions, just reply to this message.');
@@ -2272,7 +2273,7 @@ function textMessage(q,o){
   } else if(K==='bill'){
     L.push((es?'Aquí está su factura por: ':'Here is your bill for ')+q.job+(es?'':'.'));
     if(q.depPaid>0) L.push((es?'Depósito recibido: -':'Deposit received: -')+usd(q.depPaid));
-    L.push((es?'Total a pagar: ':'Amount due: ')+usd(q.due),'');
+    L.push((es?'Total a pagar: ':'Amount due: ')+usd(dueOf(q)),'');
     if(o.link) L.push(o.payNow?(es?'Vea su factura y pague en línea aquí:':'See your bill and pay online here:'):(es?'Vea su factura aquí:':'See your bill here:'),o.link,'');
     if(q.pay) L.push((es?'Cómo pagar: ':'How to pay: ')+q.pay,'');
     L.push(es?'¡Gracias!':'Thank you!');
@@ -2502,7 +2503,7 @@ function fileB64(f){ return new Promise(function(ok,no){ const r=new FileReader(
 async function quoteLink(q,f){
   const key=qPdfKey(q); if(qLink.key===key&&qLink.url) return qLink.url;
   const r=await fetch('/api/quote-link',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({pdf:await fileB64(f),company:q.company.name||'',job:q.job||'',total:usd2.format(q.kind==='bill'?q.due:q.total),until:q.kind==='quote'?(q.until||''):'',kind:q.kind||'quote',lang:q.lang||'en',pay:q.kind==='bill'?(q.pay||''):'',cents:q.kind==='bill'?Math.round(q.due*100):0,
+    body:JSON.stringify({pdf:await fileB64(f),company:q.company.name||'',job:q.job||'',total:usd2.format(q.kind==='bill'?dueOf(q):q.total),until:q.kind==='quote'?(q.until||''):'',kind:q.kind||'quote',lang:q.lang||'en',pay:q.kind==='bill'?(q.pay||''):'',cents:q.kind==='bill'?Math.round(dueOf(q)*100):0,
       depCents:q.kind==='quote'?Math.round((q.depAmt||0)*100):0,dep:q.kind==='quote'&&q.depAmt>0?usd2.format(q.depAmt):'',logo:LOGO_RX.test(q.company.logo||'')?q.company.logo:'',remind:q.remind?q.customer.email:''})});
   const d=await r.json().catch(function(){ return {}; });
   if(!r.ok||!d.url) throw new Error(d.error||'no link');
