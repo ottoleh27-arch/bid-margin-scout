@@ -204,7 +204,9 @@ test('PDF quote: the PDF maker is self-hosted (works under the strict script pol
   assert.ok(!/(^|[^\w.])eval\(|new Function\(/.test(body), 'needs no unsafe-eval');
   const lic = await fetch(base + '/vendor/jspdf-LICENSE.txt'); assert.equal(lic.status, 200); assert.match(await lic.text(), /Permission is hereby granted/);
   const csp = (await fetch(base + '/')).headers.get('content-security-policy') || '';
-  assert.ok(/script-src 'self'/.test(csp) && !/unsafe-eval/.test(csp) && !/https?:\/\/(?!127)/.test(csp), 'csp keeps scripts on our own site: ' + csp);
+  const scriptSrc = (csp.match(/script-src [^;]+/) || [''])[0], others = csp.replace(/form-action [^;]+/, '');
+  assert.ok(/script-src 'self'/.test(csp) && !/unsafe-eval/.test(csp) && !/https?:\/\//.test(scriptSrc) && !/https?:\/\/(?!127)/.test(others), 'csp keeps scripts on our own site (only forms may continue to Stripe checkout): ' + csp);
+  assert.match(csp, /form-action 'self' https:\/\/checkout\.stripe\.com(;|$)/);
   const app = await (await fetch(base + '/app')).text();
   for (const id of ['qSend', 'qPdf', 'qText', 'qEmail', 'bnav']) assert.ok(app.includes('id="' + id + '"'), id + ' is in the app');
   assert.ok(app.includes('/vendor/jspdf-4.2.1.min.js'));
@@ -552,6 +554,9 @@ test('deposits: a quote with a deposit gets Accept-and-pay buttons; Stripe charg
   const st = await (await jpost(base, '/api/account/pay-status', { ids: [id] }, ck)).json();
   assert.equal(st[id].signed.name, 'Maria Lopez'); assert.equal(st[id].signed.sig, SIG); assert.equal(st[id].signed.ip, undefined, 'IP stays on the server');
   const go = await fetch(base + '/q/' + id + '/pay?m=bank', { redirect: 'manual' }); assert.equal(go.status, 303); assert.equal(go.headers.get('location'), 'https://stripe.test/pay');
+  // the signing form ends on Stripe's checkout page, so the browser must be allowed to follow the form there
+  const csp = (await fetch(base + '/q/' + id + '/sign')).headers.get('content-security-policy') || '';
+  assert.match(csp, /form-action 'self' https:\/\/checkout\.stripe\.com/);
   const cs = calls.find(c => /checkout\/sessions$/.test(c.url));
   assert.equal(cs.body.get('line_items[0][price_data][unit_amount]'), '30000'); assert.equal(cs.body.get('payment_intent_data[application_fee_amount]'), '300');
   assert.match(cs.body.get('line_items[0][price_data][product_data][name]'), /^Deposit: Heater/);
