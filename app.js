@@ -299,7 +299,8 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   function saveMeta(id, m) { const p = path.join(QDIR, id + '.json'), t = p + '.' + process.pid + '.tmp'; fs.writeFileSync(t, JSON.stringify(m)); fs.renameSync(t, p); }
   // asks Stripe how a started payment is going, and remembers the answer
   async function refreshPaid(id, m) {
-    if (m.payStatus === 'paid' || !m.session || !m.acct || !stripeKey) return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '' };
+    const signed = m.signed ? { name: m.signed.name, at: m.signed.at, sig: m.signed.sig } : null;
+    if (m.payStatus === 'paid' || !m.session || !m.acct || !stripeKey) return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '', signed };
     try {
       const sess = await stripe('GET', '/checkout/sessions/' + m.session, { expand: ['payment_intent'] }, m.acct);
       const pi = sess.payment_intent || {};
@@ -309,13 +310,14 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
       else if (pi.status === 'requires_payment_method' && m.payStatus === 'processing') st = 'failed';
       if (st !== m.payStatus) { m.payStatus = st; if (st === 'paid') m.paidAt = Date.now(); saveMeta(id, m); }
     } catch (e) { /* ask again next time */ }
-    return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '' };
+    return { status: m.payStatus || 'none', paidAt: m.paidAt || 0, method: m.method || '', signed };
   }
   // the customer pressed Pay now: send them to Stripe's own secure payment page
   app.get('/q/:id/pay', async (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
     if (!m || !m.acct || !stripeKey) return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
     if (m.payStatus === 'paid' || m.payStatus === 'processing' || m.closed) return res.redirect(303, '/q/' + id);
+    if (!m.signed) return res.redirect(303, '/q/' + id + '/sign?m=' + (req.query.m === 'card' ? 'card' : 'bank'));
     if (limited('py:' + ipOf(req), 30, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
     let method = req.query.m === 'card' ? 'card' : 'bank';
     const start = how => stripe('POST', '/checkout/sessions', {
@@ -334,6 +336,47 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
       res.redirect(303, sess.url);
     } catch (e) { console.error('Stripe checkout failed:', e.message); res.redirect(303, '/q/' + id + '?payerr=1'); }
   });
+  // ===== Electronic signature: the customer approves the bill (or the quote and its deposit) before paying
+  const SIG_RX = /^data:image\/png;base64,[A-Za-z0-9+/=]{100,90000}$/;
+  app.get('/q/:id/sign', (req, res) => {
+    const id = req.params.id, m = quoteMeta(id);
+    if (!m || m.kind === 'paid' || m.closed || m.payStatus === 'paid') return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
+    const L = QTXT[m.lang === 'es' ? 'es' : 'en'], method = req.query.m === 'card' ? 'card' : (req.query.m === 'bank' ? 'bank' : '');
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
+    res.type('html').send('<!doctype html><html lang="' + (m.lang === 'es' ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + esc(L.signTitle) + '</title>' +
+      '<style>body{margin:0;background:#f4f4f5;color:#09090b;font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:24px 18px 40px}.card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:22px}h1{font-size:24px;line-height:1.2;margin:0 0 6px}.k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;margin:14px 0 4px}label{display:block;font-weight:700;margin:16px 0 6px}input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:2px solid #a1a1aa;border-radius:10px}canvas{display:block;width:100%;height:170px;border:2px dashed #a1a1aa;border-radius:10px;background:#fff;touch-action:none}.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:15px;color:#52525b}.clr{font:inherit;font-size:15px;background:none;border:0;color:#0b1220;text-decoration:underline;padding:6px}.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:16px}.agree input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}button.go{display:block;width:100%;font:inherit;font-weight:700;font-size:20px;padding:16px;border:0;border-radius:12px;background:#ea580c;color:#0b1220}button.go:disabled{opacity:.45}.err{color:#b91c1c;font-weight:600}</style></head><body><main><div class="card">' +
+      '<p class="k">' + esc(m.company || L.who) + '</p><h1>' + esc(m.deposit ? L.signQuoteH : L.signBillH) + '</h1>' +
+      '<p style="margin:0">' + esc(m.job || '') + (m.total ? ' · <b>' + esc(m.deposit ? (m.dep || m.total) : m.total) + '</b>' : '') + '</p>' +
+      '<p style="margin:10px 0 0"><a href="/q/' + id + '.pdf">' + esc(L.signRead) + '</a></p>' +
+      (req.query.err ? '<p class="err">' + esc(L.signErr) + '</p>' : '') +
+      '<form method="post" id="f"><input type="hidden" name="m" value="' + method + '"><input type="hidden" name="sig" id="sig">' +
+      '<label for="nm">' + esc(L.signName) + '</label><input type="text" id="nm" name="name" maxlength="80" autocomplete="name" required>' +
+      '<label for="pad">' + esc(L.signHere) + '</label><canvas id="pad" aria-label="' + esc(L.signHere) + '"></canvas><div class="row"><span>' + esc(L.signFinger) + '</span><button type="button" class="clr" id="clr">' + esc(L.signClear) + '</button></div>' +
+      '<label class="agree"><input type="checkbox" id="ok" name="agree" value="1" required><span>' + esc((m.deposit ? L.signAgreeQ : L.signAgreeB).replace('{co}', m.company || L.who)) + '</span></label>' +
+      '<button class="go" id="go" disabled>' + esc(method ? L.signPay : L.signOnlyBtn) + '</button></form></div></main>' +
+      '<script>(function(){var c=document.getElementById("pad"),x=c.getContext("2d"),drawn=false,down=false,r=window.devicePixelRatio||1;' +
+      'function fit(){var b=c.getBoundingClientRect();c.width=b.width*r;c.height=b.height*r;x.setTransform(r,0,0,r,0,0);x.lineWidth=2.5;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#0b1220";drawn=false;chk();}' +
+      'function p(e){var b=c.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top};}' +
+      'c.addEventListener("pointerdown",function(e){down=true;c.setPointerCapture(e.pointerId);var q=p(e);x.beginPath();x.moveTo(q.x,q.y);x.lineTo(q.x+.1,q.y+.1);x.stroke();});' +
+      'c.addEventListener("pointermove",function(e){if(!down)return;var q=p(e);x.lineTo(q.x,q.y);x.stroke();drawn=true;chk();});' +
+      'c.addEventListener("pointerup",function(){down=false;});c.addEventListener("pointercancel",function(){down=false;});' +
+      'document.getElementById("clr").onclick=function(){x.clearRect(0,0,c.width,c.height);drawn=false;chk();};' +
+      'var nm=document.getElementById("nm"),ok=document.getElementById("ok"),go=document.getElementById("go");' +
+      'function chk(){go.disabled=!(drawn&&nm.value.trim().length>1&&ok.checked);}nm.oninput=chk;ok.onchange=chk;' +
+      'document.getElementById("f").onsubmit=function(){var t=document.createElement("canvas"),k=Math.min(1,600/c.width);t.width=c.width*k;t.height=c.height*k;t.getContext("2d").drawImage(c,0,0,t.width,t.height);document.getElementById("sig").value=t.toDataURL("image/png");go.disabled=true;};' +
+      'fit();window.addEventListener("resize",function(){if(!drawn)fit();});})();</script></body></html>');
+  });
+  app.post('/q/:id/sign', express.urlencoded({ extended: false, limit: '200kb' }), (req, res) => {
+    const id = req.params.id, m = quoteMeta(id);
+    if (!m || m.kind === 'paid' || m.closed || m.payStatus === 'paid') return res.redirect(303, '/q/' + (QID.test(id) ? id : ''));
+    const o = req.get('origin'); if (o && o.replace(/^https?:\/\//, '') !== req.get('host')) return res.status(403).type('text/plain').send('Not allowed.');
+    if (limited('sg:' + ipOf(req), 20, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
+    const b = req.body || {}, name = String(b.name || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80), sig = String(b.sig || ''), method = b.m === 'card' ? 'card' : (b.m === 'bank' ? 'bank' : '');
+    if (name.length < 2 || !SIG_RX.test(sig) || b.agree !== '1') return res.redirect(303, '/q/' + id + '/sign?err=1' + (method ? '&m=' + method : ''));
+    if (!m.signed) { m.signed = { name, sig, at: Date.now(), ip: ipOf(req).slice(0, 64), ua: String(req.get('user-agent') || '').slice(0, 200) }; saveMeta(id, m); }
+    res.redirect(303, method && m.acct && stripeKey ? '/q/' + id + '/pay?m=' + method : '/q/' + id + '?signed=1');
+  });
+
   // ===== Friendly reminder emails for unpaid bills: 3, 7 and 14 days after it was sent. Stops when paid, closed or the customer says stop.
   const REMIND_DAYS = (String(env.REMIND_DAYS || '3,7,14').split(',').map(Number).filter(n => n > 0)).slice(0, 5);
   const RTXT = {
@@ -385,10 +428,16 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   });
   const QTXT = {
     en: { quote: ['Quote from', 'Total', 'Open the full quote'], bill: ['Bill from', 'Amount due', 'Open the full bill'], paid: ['Paid invoice from', 'Total paid', 'Open the paid invoice'],
-      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', depAsk: 'Deposit to start the work', depBank: 'Accept and pay the deposit from my bank', depCard: 'Accept and pay the deposit with a card', depCash: 'Paying the deposit by cash or check? Give it to {co} directly.', depThanks: 'Deposit received. Thank you! {co} will be in touch to schedule the work.', replaced: 'This bill was updated. Please use the newest link {co} sent you.', stopQ: 'Stop the reminder emails for this bill?', stopBtn: 'Yes, stop the reminders', stopped: 'Done. You will not get any more reminder emails for this bill.', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
+      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', signedBill: 'Approved and signed by', signedQuote: 'Quote accepted and signed by', signOnly: 'Sign to approve this bill', signTitle: 'Sign to approve', signBillH: 'Sign to approve your bill', signQuoteH: 'Sign to accept the quote', signRead: 'Read the full paper first', signName: 'Your full name', signHere: 'Sign here', signFinger: 'Use your finger or mouse', signClear: 'Clear', signAgreeB: 'I approve this bill from {co} and agree to pay it. I agree to sign electronically, and my signature here counts the same as signing on paper.', signAgreeQ: 'I accept this quote from {co}, including its terms. I agree to sign electronically, and my signature here counts the same as signing on paper.', signPay: 'Sign and go to payment', signOnlyBtn: 'Sign', signErr: 'Please type your name, sign in the box and check the box.', depAsk: 'Deposit to start the work', depBank: 'Accept and pay the deposit from my bank', depCard: 'Accept and pay the deposit with a card', depCash: 'Paying the deposit by cash or check? Give it to {co} directly.', depThanks: 'Deposit received. Thank you! {co} will be in touch to schedule the work.', replaced: 'This bill was updated. Please use the newest link {co} sent you.', stopQ: 'Stop the reminder emails for this bill?', stopBtn: 'Yes, stop the reminders', stopped: 'Done. You will not get any more reminder emails for this bill.', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
     es: { quote: ['Cotización de', 'Total', 'Abrir la cotización completa'], bill: ['Factura de', 'Total a pagar', 'Abrir la factura completa'], paid: ['Factura pagada de', 'Total pagado', 'Abrir la factura pagada'],
-      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', depAsk: 'Depósito para empezar el trabajo', depBank: 'Aceptar y pagar el depósito desde mi banco', depCard: 'Aceptar y pagar el depósito con tarjeta', depCash: '¿Va a pagar el depósito en efectivo o con cheque? Entrégueselo directamente a {co}.', depThanks: 'Depósito recibido. ¡Gracias! {co} se comunicará con usted para programar el trabajo.', replaced: 'Esta factura se actualizó. Use el enlace más reciente que le envió {co}.', stopQ: '¿Dejar de recibir recordatorios por correo de esta factura?', stopBtn: 'Sí, ya no enviar recordatorios', stopped: 'Listo. Ya no recibirá más recordatorios de esta factura.', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
+      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', signedBill: 'Aprobada y firmada por', signedQuote: 'Cotización aceptada y firmada por', signOnly: 'Firmar para aprobar esta factura', signTitle: 'Firmar para aprobar', signBillH: 'Firme para aprobar su factura', signQuoteH: 'Firme para aceptar la cotización', signRead: 'Lea primero el documento completo', signName: 'Su nombre completo', signHere: 'Firme aquí', signFinger: 'Use su dedo o el ratón', signClear: 'Borrar', signAgreeB: 'Apruebo esta factura de {co} y acepto pagarla. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signAgreeQ: 'Acepto esta cotización de {co}, incluidos sus términos. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signPay: 'Firmar e ir al pago', signOnlyBtn: 'Firmar', signErr: 'Escriba su nombre, firme en el cuadro y marque la casilla.', depAsk: 'Depósito para empezar el trabajo', depBank: 'Aceptar y pagar el depósito desde mi banco', depCard: 'Aceptar y pagar el depósito con tarjeta', depCash: '¿Va a pagar el depósito en efectivo o con cheque? Entrégueselo directamente a {co}.', depThanks: 'Depósito recibido. ¡Gracias! {co} se comunicará con usted para programar el trabajo.', replaced: 'Esta factura se actualizó. Use el enlace más reciente que le envió {co}.', stopQ: '¿Dejar de recibir recordatorios por correo de esta factura?', stopBtn: 'Sí, ya no enviar recordatorios', stopped: 'Listo. Ya no recibirá más recordatorios de esta factura.', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
   };
+  // the customer's signature, shown on the page once they have signed
+  function signBlock(id, m, L) {
+    if (m.signed) return '<div class="pay"><p class="k">' + esc(m.deposit ? L.signedQuote : L.signedBill) + '</p>' + (SIG_RX.test(m.signed.sig || '') ? '<img src="' + esc(m.signed.sig) + '" alt="" style="display:block;max-width:100%;height:70px;object-fit:contain;object-position:left;margin:6px 0">' : '') + '<b>' + esc(m.signed.name) + '</b><br><span style="color:#52525b;font-size:15px">' + esc(new Date(m.signed.at).toLocaleString(m.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' })) + '</span></div>';
+    if (m.kind === 'bill' && !m.closed && m.payStatus !== 'paid' && !(m.acct && stripeKey)) return '<a class="btn2" href="/q/' + id + '/sign">' + esc(L.signOnly) + '</a>';
+    return '';
+  }
   function payBlock(id, m, L, req) {
     if (m.closed === 'replaced') return '<p class="pay">' + esc(L.replaced).replace('{co}', esc(m.company || L.who)) + '</p>';
     if (m.closed === 'paid') return '<p class="paid">' + esc(m.deposit ? L.depThanks : L.thanks).replace('{co}', esc(m.company || L.who)) + '</p>';
@@ -398,14 +447,14 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     if (m.payStatus === 'processing') return '<p class="paid" style="color:#1d4ed8;border-color:#1d4ed8">' + esc(L.processing) + '</p>';
     return (req.query.payerr ? '<p style="color:#b91c1c">' + esc(L.err) + '</p>' : '') +
       (m.deposit ? '<p class="k">' + esc(L.depAsk) + '</p><p class="total" style="font-size:26px;margin-bottom:12px">' + esc(m.dep || '') + '</p>' : '') +
-      '<a class="btn" href="/q/' + id + '/pay?m=bank">' + esc(m.deposit ? L.depBank : L.bank) + '</a>' +
-      '<a class="btn2" href="/q/' + id + '/pay?m=card">' + esc(m.deposit ? L.depCard : L.card) + '</a>' +
+      '<a class="btn" href="/q/' + id + (m.signed ? '/pay' : '/sign') + '?m=bank">' + esc(m.deposit ? L.depBank : L.bank) + '</a>' +
+      '<a class="btn2" href="/q/' + id + (m.signed ? '/pay' : '/sign') + '?m=card">' + esc(m.deposit ? L.depCard : L.card) + '</a>' +
       '<p class="small" style="margin:10px 0 18px">' + esc(L.secure) + ' ' + esc(m.deposit ? L.depCash : L.cash).replace('{co}', co) + '</p>';
   }
   app.get('/q/:id', async (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
     if (m && m.acct && m.session && m.payStatus !== 'paid') await refreshPaid(id, m);
-    res.setHeader('Cache-Control', 'private, max-age=300'); res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
     if (!m) return res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote not found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Quote not found</h1><p>This quote link has expired or does not exist. Ask the business to send it again.</p><p lang="es">Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.</p></body>');
     const L = QTXT[m.lang === 'es' ? 'es' : 'en'], K = L[m.kind] ? m.kind : 'quote', W = L[K];
     res.type('html').send('<!doctype html><html lang="' + (m.lang === 'es' ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + esc(W[0] + ' ' + (m.company || L.who)) + '</title>' +
@@ -413,9 +462,9 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
       (m.logo && LOGO_RX.test(m.logo) ? '<img src="' + esc(m.logo) + '" alt="" style="display:block;max-height:64px;max-width:220px;margin:0 0 14px">' : '') +
       '<p class="k">' + esc(W[0]) + '</p><h1>' + esc(m.company || L.who) + '</h1>' + (m.job ? '<p class="job">' + esc(m.job) + '</p>' : '') +
       (m.total ? '<p class="k">' + esc(W[1]) + '</p><p class="total">' + esc(m.total) + '</p>' : '') +
-      (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') + (m.acct || m.closed ? payBlock(id, m, L, req) : (m.dep ? '<div class="pay"><p class="k">' + esc(L.depAsk) + '</p>' + esc(m.dep) + '</div>' : '')) : '') +
+      (K === 'quote' ? (m.until ? '<p class="until">' + esc(L.until + m.until) + '</p>' : '<p class="until"></p>') + signBlock(id, m, L) + (m.acct || m.closed ? payBlock(id, m, L, req) : (m.dep ? '<div class="pay"><p class="k">' + esc(L.depAsk) + '</p>' + esc(m.dep) + '</div>' : '')) : '') +
       (K === 'paid' ? '<p class="paid">' + esc(L.stamp) + '</p>' : '') +
-      (K === 'bill' ? '<p class="until"></p>' + (m.acct || m.closed ? payBlock(id, m, L, req) : '') + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
+      (K === 'bill' ? '<p class="until"></p>' + signBlock(id, m, L) + (m.acct || m.closed ? payBlock(id, m, L, req) : '') + (m.pay ? '<div class="pay"><p class="k">' + esc(L.pay) + '</p>' + esc(m.pay) + '</div>' : '') : '') +
       '<a class="' + ((K === 'bill' || K === 'quote') && m.acct && m.payStatus !== 'paid' && !m.closed ? 'btn2' : 'btn') + '" href="/q/' + id + '.pdf">' + esc(W[2]) + '</a></div>' +
       '<p class="small">' + esc(L.foot) + '</p></main></body></html>');
   });
