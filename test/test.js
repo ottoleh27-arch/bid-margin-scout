@@ -494,3 +494,16 @@ test('quote links: a real PDF gets a short link that opens on any phone; anythin
   const robots = await (await fetch(base + '/robots.txt')).text(); assert.match(robots, /Disallow: \/q\//);
   server.close();
 });
+
+test('quote links: paid invoices and bills show their own headings, in English and Spanish', async () => {
+  const { base, server } = await bootAcct();
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 32)]).toString('base64');
+  const page = async (kind, lang) => { const r = await jpost(base, '/api/quote-link', { pdf, company: 'Joe', job: 'Heater', total: '$1,200.00', kind, lang }); return (await fetch((await r.json()).url.replace(/^https?:\/\/[^/]+/, base))).text(); };
+  const en = await page('paid', 'en');
+  assert.ok(en.includes('Paid invoice from') && en.includes('Total paid') && en.includes('Paid. Thank you!') && en.includes('Open the paid invoice'), 'paid invoice page');
+  const es = await page('paid', 'es');
+  assert.ok(es.includes('Factura pagada de') && es.includes('Pagada. ¡Gracias!'), 'Spanish paid invoice page');
+  const bill = await page('bill', 'en');
+  assert.ok(bill.includes('Bill from') && bill.includes('Amount due') && !bill.includes('Pay from my bank account'), 'bill without online payments has no Pay now');
+  server.close();
+});
