@@ -559,6 +559,8 @@ test('deposits: a quote with a deposit gets Accept-and-pay buttons; Stripe charg
   assert.match(csp, /form-action 'self' https:\/\/checkout\.stripe\.com/);
   const cs = calls.find(c => /checkout\/sessions$/.test(c.url));
   assert.equal(cs.body.get('line_items[0][price_data][unit_amount]'), '30000'); assert.equal(cs.body.get('payment_intent_data[application_fee_amount]'), '300');
+  assert.equal(cs.body.get('line_items[1][price_data][unit_amount]'), '300', 'bank: the customer pays our fee as its own line');
+  assert.match(cs.body.get('line_items[1][price_data][product_data][name]'), /Online payment fee/);
   assert.match(cs.body.get('line_items[0][price_data][product_data][name]'), /^Deposit: Heater/);
   // signed out, a deposit shows as text only
   const r2 = await (await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Heater', kind: 'quote', depCents: 30000, dep: '$300.00' })).json();
@@ -598,5 +600,29 @@ test('reminders: emails at 3, 7 and 14 days, reply goes to the business, stop bu
   const stopGet = await (await fetch(base + '/q/' + id + '/stop')).text(); assert.ok(stopGet.includes('Yes, stop the reminders'), 'opening the link alone does not stop them');
   await fetch(base + '/q/' + id + '/stop', { method: 'POST' });
   age(id, 14.1); await app.locals.sendReminders(); assert.equal(mails.length, 2, 'stopped');
+  server.close();
+});
+
+
+test('fees: bank payments add our fee for the customer to pay; card payments take it from the business; amounts are right', async () => {
+  const { base, server, calls, ck } = await bootPay();
+  const SIG = 'data:image/png;base64,' + 'C'.repeat(300);
+  const mk = async cents => { const d = await (await jpost(base, '/api/quote-link', { pdf: PDF64, company: 'Joe', job: 'Sink', total: '$' + (cents / 100), kind: 'bill', cents }, ck)).json(); return d.url.split('/q/')[1]; };
+  const signPay = async (id, m) => { await fetch(base + '/q/' + id + '/sign', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ name: 'Maria Lopez', sig: SIG, agree: '1', m }) }); calls.length = 0; await fetch(base + '/q/' + id + '/pay?m=' + m, { redirect: 'manual' }); return calls.find(c => /checkout\/sessions$/.test(c.url)).body; };
+  const a = await mk(120000);
+  const page = await (await fetch(base + '/q/' + a)).text();
+  assert.ok(page.includes('$1,212.00 total, includes a $12.00 online payment fee'), 'bill page shows the bank total and fee before paying');
+  assert.ok((await (await fetch(base + '/q/' + a + '/sign?m=bank')).text()).includes('adds a $12.00 online payment fee. Total: $1,212.00'), 'signing page repeats it');
+  let b = await signPay(a, 'bank');
+  assert.equal(b.get('line_items[0][price_data][unit_amount]'), '120000'); assert.equal(b.get('line_items[1][price_data][unit_amount]'), '1200'); assert.equal(b.get('payment_intent_data[application_fee_amount]'), '1200');
+  const c = await mk(120000); b = await signPay(c, 'card');
+  assert.equal(b.get('line_items[0][price_data][unit_amount]'), '120000'); assert.equal(b.get('line_items[1][price_data][unit_amount]'), null, 'card: nothing added for the customer');
+  assert.equal(b.get('payment_intent_data[application_fee_amount]'), '600', 'card: 0.5% from the business');
+  const small = await mk(2000); b = await signPay(small, 'bank');
+  assert.equal(b.get('line_items[1][price_data][unit_amount]'), '100', '$1 minimum on a $20 bill');
+  const big = await mk(10000000); b = await signPay(big, 'bank');
+  assert.equal(b.get('line_items[1][price_data][unit_amount]'), '5000', '$50 most on a $100,000 bill');
+  const fees = await (await fetch(base + '/api/account/payments', { headers: { cookie: ck } })).json();
+  assert.equal(fees.fees.bankPayer, 'customer'); assert.equal(fees.fees.cardPayer, 'business');
   server.close();
 });

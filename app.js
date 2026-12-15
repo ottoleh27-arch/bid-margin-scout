@@ -64,11 +64,19 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     bankPct: Number(env.FEE_BANK_PCT || 1), bankMin: Number(env.FEE_BANK_MIN || 1), bankMax: Number(env.FEE_BANK_MAX || 50),
     cardPct: Number(env.FEE_CARD_PCT || 0.5), cardMin: Number(env.FEE_CARD_MIN || 1), cardMax: Number(env.FEE_CARD_MAX || 100)
   };
+  // Who pays our fee. Bank payments: the customer, as a separate "online payment fee" line shown before paying.
+  // Cards: the business (taken from the payment), because a percentage fee added on top of a card payment is a
+  // card "surcharge" (not allowed on debit cards, banned in some states, and Visa must be told first).
+  FEES.bankPayer = 'customer'; FEES.cardPayer = 'business';
   function ourFeeCents(cents, method) {
     const b = method === 'bank';
     const pct = b ? FEES.bankPct : FEES.cardPct, min = (b ? FEES.bankMin : FEES.cardMin) * 100, max = (b ? FEES.bankMax : FEES.cardMax) * 100;
-    return Math.max(0, Math.min(Math.round(cents * pct / 100), max, Math.max(cents - 50, 0)), Math.min(min, Math.max(cents - 50, 0)));
+    const fee = Math.max(Math.min(Math.round(cents * pct / 100), max), min);
+    if ((b ? FEES.bankPayer : FEES.cardPayer) === 'customer') return Math.max(0, fee);
+    return Math.max(0, Math.min(fee, Math.max(cents - 50, 0)));
   }
+  const customerFeeCents = (cents, method) => ((method === 'bank' ? FEES.bankPayer : FEES.cardPayer) === 'customer' ? ourFeeCents(cents, method) : 0);
+  const money = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function form(o, pre, out) {
     out = out || [];
     Object.keys(o).forEach(k => {
@@ -320,14 +328,18 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     if (!m.signed) return res.redirect(303, '/q/' + id + '/sign?m=' + (req.query.m === 'card' ? 'card' : 'bank'));
     if (limited('py:' + ipOf(req), 30, 60)) return res.status(429).type('text/plain').send('Too many tries. Please wait a few minutes.');
     let method = req.query.m === 'card' ? 'card' : 'bank';
-    const start = how => stripe('POST', '/checkout/sessions', {
+    const start = how => {
+      const extra = customerFeeCents(m.cents, how), items = [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: ((m.deposit ? (m.lang === 'es' ? 'Depósito: ' : 'Deposit: ') : '') + (m.job || 'Bill')).slice(0, 120) } } }];
+      if (extra > 0) items.push({ quantity: 1, price_data: { currency: 'usd', unit_amount: extra, product_data: { name: m.lang === 'es' ? 'Cargo por pago en línea (Bid Margin Scout)' : 'Online payment fee (Bid Margin Scout)' } } });
+      return stripe('POST', '/checkout/sessions', {
         mode: 'payment',
         payment_method_types: [how === 'bank' ? 'us_bank_account' : 'card'],
-        line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: m.cents, product_data: { name: ((m.deposit ? (m.lang === 'es' ? 'Depósito: ' : 'Deposit: ') : '') + (m.job || 'Bill')).slice(0, 120) } } }],
-        payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, how), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id } },
+        line_items: items,
+        payment_intent_data: { application_fee_amount: ourFeeCents(m.cents, how), description: ('Bill: ' + (m.job || '')).slice(0, 200), metadata: { bms_link: id, bms_fee_paid_by: extra > 0 ? 'customer' : 'business' } },
         success_url: baseFor(req) + '/q/' + id + '?paid=1', cancel_url: baseFor(req) + '/q/' + id,
         metadata: { bms_link: id }
       }, m.acct);
+    };
     try {
       let sess;
       // if this business can't take bank payments yet, fall back to a card so the customer can still pay
@@ -348,23 +360,24 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
       '<p class="k">' + esc(m.company || L.who) + '</p><h1>' + esc(m.deposit ? L.signQuoteH : L.signBillH) + '</h1>' +
       '<p style="margin:0">' + esc(m.job || '') + (m.total ? ' · <b>' + esc(m.deposit ? (m.dep || m.total) : m.total) + '</b>' : '') + '</p>' +
       '<p style="margin:10px 0 0"><a href="/q/' + id + '.pdf">' + esc(L.signRead) + '</a></p>' +
+      (method === 'bank' && m.acct && customerFeeCents(m.cents || 0, 'bank') > 0 ? '<p style="margin:10px 0 0;background:#f4f4f5;border-radius:10px;padding:10px 12px;font-size:16px">' + esc(L.feeSign.replace('{t}', money(m.cents + customerFeeCents(m.cents, 'bank'))).replace('{f}', money(customerFeeCents(m.cents, 'bank')))) + '</p>' : '') +
       (req.query.err ? '<p class="err">' + esc(L.signErr) + '</p>' : '') +
-      '<form method="post" id="f"><input type="hidden" name="m" value="' + method + '"><input type="hidden" name="sig" id="sig">' +
+      '<form method="post" id="f" novalidate><input type="hidden" name="m" value="' + method + '"><input type="hidden" name="sig" id="sig">' +
       '<label for="nm">' + esc(L.signName) + '</label><input type="text" id="nm" name="name" maxlength="80" autocomplete="name" required>' +
       '<label for="pad">' + esc(L.signHere) + '</label><canvas id="pad" aria-label="' + esc(L.signHere) + '"></canvas><div class="row"><span>' + esc(L.signFinger) + '</span><button type="button" class="clr" id="clr">' + esc(L.signClear) + '</button></div>' +
       '<label class="agree"><input type="checkbox" id="ok" name="agree" value="1" required><span>' + esc((m.deposit ? L.signAgreeQ : L.signAgreeB).replace('{co}', m.company || L.who)) + '</span></label>' +
-      '<button class="go" id="go" disabled>' + esc(method ? L.signPay : L.signOnlyBtn) + '</button></form></div></main>' +
+      '<p class="err" id="msg" role="alert" aria-live="assertive"></p><button class="go" id="go" aria-disabled="true" style="opacity:.55">' + esc(method ? L.signPay : L.signOnlyBtn) + '</button></form></div></main>' +
       '<script>(function(){var c=document.getElementById("pad"),x=c.getContext("2d"),drawn=false,down=false,r=window.devicePixelRatio||1;' +
       'function fit(){var b=c.getBoundingClientRect();c.width=b.width*r;c.height=b.height*r;x.setTransform(r,0,0,r,0,0);x.lineWidth=2.5;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#0b1220";drawn=false;chk();}' +
       'function p(e){var b=c.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top};}' +
-      'c.addEventListener("pointerdown",function(e){down=true;c.setPointerCapture(e.pointerId);var q=p(e);x.beginPath();x.moveTo(q.x,q.y);x.lineTo(q.x+.1,q.y+.1);x.stroke();});' +
+      'c.addEventListener("pointerdown",function(e){down=true;var q=p(e);x.beginPath();x.moveTo(q.x,q.y);x.lineTo(q.x+.1,q.y+.1);x.stroke();});' +
       'c.addEventListener("pointermove",function(e){if(!down)return;var q=p(e);x.lineTo(q.x,q.y);x.stroke();drawn=true;chk();});' +
-      'c.addEventListener("pointerup",function(){down=false;});c.addEventListener("pointercancel",function(){down=false;});' +
+      '["pointerup","pointercancel","pointerleave"].forEach(function(t){c.addEventListener(t,function(){down=false;});});' +
       'document.getElementById("clr").onclick=function(){x.clearRect(0,0,c.width,c.height);drawn=false;chk();};' +
       'var nm=document.getElementById("nm"),ok=document.getElementById("ok"),go=document.getElementById("go");' +
-      'function chk(){go.disabled=!(drawn&&nm.value.trim().length>1&&ok.checked);}nm.oninput=chk;ok.onchange=chk;' +
-      'document.getElementById("f").onsubmit=function(){var t=document.createElement("canvas"),k=Math.min(1,600/c.width);t.width=c.width*k;t.height=c.height*k;t.getContext("2d").drawImage(c,0,0,t.width,t.height);document.getElementById("sig").value=t.toDataURL("image/png");go.disabled=true;};' +
-      'fit();window.addEventListener("resize",function(){if(!drawn)fit();});})();</script></body></html>');
+      'var msg=document.getElementById("msg");function chk(){var r=drawn&&nm.value.trim().length>1&&ok.checked;go.setAttribute("aria-disabled",r?"false":"true");go.style.opacity=r?"1":".55";if(r)msg.textContent="";return r;}nm.oninput=chk;ok.onchange=chk;' +
+      'document.getElementById("f").onsubmit=function(ev){if(!chk()){ev.preventDefault();msg.textContent=nm.value.trim().length<2?' + JSON.stringify(L.needName) + ':(!drawn?' + JSON.stringify(L.needSig) + ':' + JSON.stringify(L.needBox) + ');(nm.value.trim().length<2?nm:(!drawn?c:ok)).scrollIntoView({block:"center"});return false;}var t=document.createElement("canvas"),k=Math.min(1,600/c.width);t.width=c.width*k;t.height=c.height*k;t.getContext("2d").drawImage(c,0,0,t.width,t.height);document.getElementById("sig").value=t.toDataURL("image/png");go.disabled=true;};' +
+      'fit();chk();window.addEventListener("resize",function(){if(!drawn)fit();});})();</script></body></html>');
   });
   app.post('/q/:id/sign', express.urlencoded({ extended: false, limit: '200kb' }), (req, res) => {
     const id = req.params.id, m = quoteMeta(id);
@@ -428,15 +441,19 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   });
   const QTXT = {
     en: { quote: ['Quote from', 'Total', 'Open the full quote'], bill: ['Bill from', 'Amount due', 'Open the full bill'], paid: ['Paid invoice from', 'Total paid', 'Open the paid invoice'],
-      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', signedBill: 'Approved and signed by', signedQuote: 'Quote accepted and signed by', signOnly: 'Sign to approve this bill', signTitle: 'Sign to approve', signBillH: 'Sign to approve your bill', signQuoteH: 'Sign to accept the quote', signRead: 'Read the full paper first', signName: 'Your full name', signHere: 'Sign here', signFinger: 'Use your finger or mouse', signClear: 'Clear', signAgreeB: 'I approve this bill from {co} and agree to pay it. I agree to sign electronically, and my signature here counts the same as signing on paper.', signAgreeQ: 'I accept this quote from {co}, including its terms. I agree to sign electronically, and my signature here counts the same as signing on paper.', signPay: 'Sign and go to payment', signOnlyBtn: 'Sign', signErr: 'Please type your name, sign in the box and check the box.', depAsk: 'Deposit to start the work', depBank: 'Accept and pay the deposit from my bank', depCard: 'Accept and pay the deposit with a card', depCash: 'Paying the deposit by cash or check? Give it to {co} directly.', depThanks: 'Deposit received. Thank you! {co} will be in touch to schedule the work.', replaced: 'This bill was updated. Please use the newest link {co} sent you.', stopQ: 'Stop the reminder emails for this bill?', stopBtn: 'Yes, stop the reminders', stopped: 'Done. You will not get any more reminder emails for this bill.', payNow: 'Pay now', bank: 'Pay from my bank account', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
+      until: 'Good until ', pay: 'How to pay', stamp: 'Paid. Thank you!', signedBill: 'Approved and signed by', signedQuote: 'Quote accepted and signed by', signOnly: 'Sign to approve this bill', signTitle: 'Sign to approve', signBillH: 'Sign to approve your bill', signQuoteH: 'Sign to accept the quote', signRead: 'Read the full paper first', signName: 'Your full name', signHere: 'Sign here', signFinger: 'Use your finger or mouse', signClear: 'Clear', signAgreeB: 'I approve this bill from {co} and agree to pay it. I agree to sign electronically, and my signature here counts the same as signing on paper.', signAgreeQ: 'I accept this quote from {co}, including its terms. I agree to sign electronically, and my signature here counts the same as signing on paper.', signPay: 'Sign and go to payment', signOnlyBtn: 'Sign', signErr: 'Please type your name, sign in the box and check the box.', needName: 'Please type your full name first.', needSig: 'Please sign in the box with your finger or mouse.', needBox: 'Please check the box to approve.', depAsk: 'Deposit to start the work', depBank: 'Accept and pay the deposit from my bank', depCard: 'Accept and pay the deposit with a card', depCash: 'Paying the deposit by cash or check? Give it to {co} directly.', depThanks: 'Deposit received. Thank you! {co} will be in touch to schedule the work.', replaced: 'This bill was updated. Please use the newest link {co} sent you.', stopQ: 'Stop the reminder emails for this bill?', stopBtn: 'Yes, stop the reminders', stopped: 'Done. You will not get any more reminder emails for this bill.', payNow: 'Pay now', bank: 'Pay from my bank account', feeNote: '{t} total, includes a {f} online payment fee', feeSign: 'Paying from your bank adds a {f} online payment fee. Total: {t}. Paying by card, cash or check has no added fee.', card: 'Pay with a card', cash: 'Paying by cash or check? Give it to {co} directly.', processing: 'Your bank payment has started. It takes a few business days to clear. Thank you!', thanks: 'Payment received. Thank you!', err: 'The payment could not start. Please try again.', secure: 'Payments are handled securely by Stripe.', foot: 'To accept or ask a question, reply to the text or email this came in. Made with Bid Margin Scout.', who: 'Your contractor', nf: ['Quote not found', 'This link has expired or does not exist. Ask the business to send it again.'] },
     es: { quote: ['Cotización de', 'Total', 'Abrir la cotización completa'], bill: ['Factura de', 'Total a pagar', 'Abrir la factura completa'], paid: ['Factura pagada de', 'Total pagado', 'Abrir la factura pagada'],
-      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', signedBill: 'Aprobada y firmada por', signedQuote: 'Cotización aceptada y firmada por', signOnly: 'Firmar para aprobar esta factura', signTitle: 'Firmar para aprobar', signBillH: 'Firme para aprobar su factura', signQuoteH: 'Firme para aceptar la cotización', signRead: 'Lea primero el documento completo', signName: 'Su nombre completo', signHere: 'Firme aquí', signFinger: 'Use su dedo o el ratón', signClear: 'Borrar', signAgreeB: 'Apruebo esta factura de {co} y acepto pagarla. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signAgreeQ: 'Acepto esta cotización de {co}, incluidos sus términos. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signPay: 'Firmar e ir al pago', signOnlyBtn: 'Firmar', signErr: 'Escriba su nombre, firme en el cuadro y marque la casilla.', depAsk: 'Depósito para empezar el trabajo', depBank: 'Aceptar y pagar el depósito desde mi banco', depCard: 'Aceptar y pagar el depósito con tarjeta', depCash: '¿Va a pagar el depósito en efectivo o con cheque? Entrégueselo directamente a {co}.', depThanks: 'Depósito recibido. ¡Gracias! {co} se comunicará con usted para programar el trabajo.', replaced: 'Esta factura se actualizó. Use el enlace más reciente que le envió {co}.', stopQ: '¿Dejar de recibir recordatorios por correo de esta factura?', stopBtn: 'Sí, ya no enviar recordatorios', stopped: 'Listo. Ya no recibirá más recordatorios de esta factura.', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
+      until: 'Válida hasta el ', pay: 'Cómo pagar', stamp: 'Pagada. ¡Gracias!', signedBill: 'Aprobada y firmada por', signedQuote: 'Cotización aceptada y firmada por', signOnly: 'Firmar para aprobar esta factura', signTitle: 'Firmar para aprobar', signBillH: 'Firme para aprobar su factura', signQuoteH: 'Firme para aceptar la cotización', signRead: 'Lea primero el documento completo', signName: 'Su nombre completo', signHere: 'Firme aquí', signFinger: 'Use su dedo o el ratón', signClear: 'Borrar', signAgreeB: 'Apruebo esta factura de {co} y acepto pagarla. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signAgreeQ: 'Acepto esta cotización de {co}, incluidos sus términos. Acepto firmar electrónicamente, y mi firma aquí vale igual que una firma en papel.', signPay: 'Firmar e ir al pago', signOnlyBtn: 'Firmar', signErr: 'Escriba su nombre, firme en el cuadro y marque la casilla.', needName: 'Primero escriba su nombre completo.', needSig: 'Firme en el cuadro con su dedo o el ratón.', needBox: 'Marque la casilla para aprobar.', depAsk: 'Depósito para empezar el trabajo', depBank: 'Aceptar y pagar el depósito desde mi banco', depCard: 'Aceptar y pagar el depósito con tarjeta', depCash: '¿Va a pagar el depósito en efectivo o con cheque? Entrégueselo directamente a {co}.', depThanks: 'Depósito recibido. ¡Gracias! {co} se comunicará con usted para programar el trabajo.', replaced: 'Esta factura se actualizó. Use el enlace más reciente que le envió {co}.', stopQ: '¿Dejar de recibir recordatorios por correo de esta factura?', stopBtn: 'Sí, ya no enviar recordatorios', stopped: 'Listo. Ya no recibirá más recordatorios de esta factura.', payNow: 'Pagar ahora', bank: 'Pagar desde mi cuenta de banco', feeNote: 'Total {t}, incluye un cargo por pago en línea de {f}', feeSign: 'Pagar desde su banco agrega un cargo por pago en línea de {f}. Total: {t}. Pagar con tarjeta, efectivo o cheque no tiene cargo adicional.', card: 'Pagar con tarjeta', cash: '¿Va a pagar en efectivo o con cheque? Entrégueselo directamente a {co}.', processing: 'Su pago bancario ya empezó. Tarda unos días hábiles en completarse. ¡Gracias!', thanks: 'Pago recibido. ¡Gracias!', err: 'No se pudo empezar el pago. Intente otra vez.', secure: 'Los pagos los maneja Stripe de forma segura.', foot: 'Para aceptar o hacer una pregunta, responda al mensaje de texto o correo en el que llegó esto. Hecho con Bid Margin Scout.', who: 'Su contratista', nf: ['No se encontró', 'Este enlace ya venció o no existe. Pida al negocio que se lo envíe de nuevo.'] }
   };
   // the customer's signature, shown on the page once they have signed
   function signBlock(id, m, L) {
     if (m.signed) return '<div class="pay"><p class="k">' + esc(m.deposit ? L.signedQuote : L.signedBill) + '</p>' + (SIG_RX.test(m.signed.sig || '') ? '<img src="' + esc(m.signed.sig) + '" alt="" style="display:block;max-width:100%;height:70px;object-fit:contain;object-position:left;margin:6px 0">' : '') + '<b>' + esc(m.signed.name) + '</b><br><span style="color:#52525b;font-size:15px">' + esc(new Date(m.signed.at).toLocaleString(m.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' })) + '</span></div>';
     if (m.kind === 'bill' && !m.closed && m.payStatus !== 'paid' && !(m.acct && stripeKey)) return '<a class="btn2" href="/q/' + id + '/sign">' + esc(L.signOnly) + '</a>';
     return '';
+  }
+  function feeNote(m, L, how) {
+    const f = customerFeeCents(m.cents || 0, how);
+    return f > 0 ? '<span style="display:block;font-size:15px;font-weight:600;margin-top:4px">' + esc(L.feeNote.replace('{t}', money(m.cents + f)).replace('{f}', money(f))) + '</span>' : '';
   }
   function payBlock(id, m, L, req) {
     if (m.closed === 'replaced') return '<p class="pay">' + esc(L.replaced).replace('{co}', esc(m.company || L.who)) + '</p>';
@@ -447,7 +464,7 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
     if (m.payStatus === 'processing') return '<p class="paid" style="color:#1d4ed8;border-color:#1d4ed8">' + esc(L.processing) + '</p>';
     return (req.query.payerr ? '<p style="color:#b91c1c">' + esc(L.err) + '</p>' : '') +
       (m.deposit ? '<p class="k">' + esc(L.depAsk) + '</p><p class="total" style="font-size:26px;margin-bottom:12px">' + esc(m.dep || '') + '</p>' : '') +
-      '<a class="btn" href="/q/' + id + (m.signed ? '/pay' : '/sign') + '?m=bank">' + esc(m.deposit ? L.depBank : L.bank) + '</a>' +
+      '<a class="btn" href="/q/' + id + (m.signed ? '/pay' : '/sign') + '?m=bank">' + esc(m.deposit ? L.depBank : L.bank) + feeNote(m, L, 'bank') + '</a>' +
       '<a class="btn2" href="/q/' + id + (m.signed ? '/pay' : '/sign') + '?m=card">' + esc(m.deposit ? L.depCard : L.card) + '</a>' +
       '<p class="small" style="margin:10px 0 18px">' + esc(L.secure) + ' ' + esc(m.deposit ? L.depCash : L.cash).replace('{co}', co) + '</p>';
   }
