@@ -521,13 +521,15 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /app\nDisallow: /api/\nDisallow: /q/\nSitemap: ' + baseFor(req) + '/sitemap.xml\n'));
 
   const LEGAL = [{ slug: 'terms', file: 'terms.html' }, { slug: 'privacy', file: 'privacy.html' }, { slug: 'cookies', file: 'cookies.html' }, { slug: 'delete-my-data', file: 'delete-my-data.html' }];
-  const PAGES = ['/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator'];
+  // the government page still loads for old links, but is no longer listed: the site now speaks to owner-operators and small businesses
+  const PAGES = ['/construction-bid-calculator', '/markup-vs-margin-calculator'];
   app.get('/sitemap.xml', (req, res) => {
     const b = baseFor(req);
     const day = new Date().toISOString().slice(0, 10);
     res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/'].concat(PAGES, LEGAL.map(l => '/' + l.slug)).map(p => '<url><loc>' + b + p + '</loc><lastmod>' + day + '</lastmod></url>').join('') + '</urlset>');
   });
   PAGES.forEach(p => app.get(p, (req, res) => res.type('html').send(publicPage(p.slice(1) + '.html'))));
+  app.get('/government-bid-calculator', (req, res) => res.redirect(301, '/'));
   app.get('/contractor-bid-calculator', (req, res) => res.redirect(301, '/construction-bid-calculator'));
   // The refund page is gone because the service is free. Old links go to the Terms.
   app.get('/refunds', (req, res) => res.redirect(301, '/terms'));

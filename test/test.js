@@ -22,7 +22,8 @@ test('the landing page and the bid maker are open to everyone, with no account',
   assert.equal(home.status, 200);
   const html = await home.text();
   assert.ok(html.includes('href="/app"') && /free/i.test(html));
-  assert.ok(!/stripe|checkout|subscribe|\$20|free trial/i.test(html.replace(/no card and no trial/g, '')), 'landing has no billing wording');
+  assert.ok(!/checkout|subscribe|\$20|free trial|per month|\/mo\b/i.test(html), 'landing has no subscription or trial wording');
+  assert.ok(html.includes('1% online payment fee') && html.includes('0.5%') && /Cash, check/i.test(html), 'landing states the online payment fees up front');
   const app = await fetch(base + '/app', { redirect: 'manual' });
   assert.equal(app.status, 200);
   assert.match(app.headers.get('cache-control') || '', /no-cache/);
@@ -100,8 +101,11 @@ test('robots and sitemap list the real pages, not the app or the removed refund 
   const robots = await (await fetch(base + '/robots.txt')).text();
   assert.match(robots, /Disallow: \/app/); assert.match(robots, /Sitemap: https:\/\/bidmarginscout\.com\/sitemap\.xml/);
   const map = await (await fetch(base + '/sitemap.xml')).text();
-  for (const p of ['/', '/construction-bid-calculator', '/markup-vs-margin-calculator', '/government-bid-calculator', '/terms', '/privacy', '/cookies', '/delete-my-data'])
+  for (const p of ['/', '/construction-bid-calculator', '/markup-vs-margin-calculator', '/terms', '/privacy', '/cookies', '/delete-my-data'])
     assert.ok(map.includes('<loc>https://bidmarginscout.com' + p + '</loc>'), p);
+  assert.ok(!map.includes('government'), 'the government page is no longer listed');
+  const gov = await fetch(base + '/government-bid-calculator', { redirect: 'manual' });
+  assert.equal(gov.status, 301); assert.equal(gov.headers.get('location'), '/', 'old government links land on the home page');
   assert.ok(!map.includes('/refunds') && !map.includes('/app<'));
   server.close();
 });
@@ -115,7 +119,7 @@ test('a placeholder BASE_URL is ignored in favour of the real request address', 
 
 test('calculator pages: own title, canonical link, free open-the-bid-maker buttons and no billing', async () => {
   const { base, server } = await boot();
-  for (const slug of ['construction-bid-calculator', 'markup-vs-margin-calculator', 'government-bid-calculator']) {
+  for (const slug of ['construction-bid-calculator', 'markup-vs-margin-calculator']) {
     const r = await fetch(base + '/' + slug);
     assert.equal(r.status, 200, slug);
     const h = await r.text();
@@ -180,7 +184,7 @@ test('quote, bill and paid invoice: the papers and the texts follow the kind and
 });
 
 test('public pages show no stray backslash text (a build bug once printed \\n at the top of the page)', () => {
-  ['index.html', 'markup-vs-margin-calculator.html', 'construction-bid-calculator.html', 'government-bid-calculator.html'].forEach((f) => {
+  ['index.html', 'markup-vs-margin-calculator.html', 'construction-bid-calculator.html'].forEach((f) => {
     const html = read('public/' + f);
     const outsideScripts = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
     assert.ok(!/\\n/.test(outsideScripts), f + ' has a literal backslash-n in the page text');
@@ -190,7 +194,7 @@ test('public pages show no stray backslash text (a build bug once printed \\n at
 
 test('home page: free, one clear button to the bid maker, FAQ schema and SEO basics', () => {
   const html = read('public/index.html');
-  for (const s of ['Open the bid maker', 'Is it really free?', 'Where are my bids kept?', '<link rel="canonical"', 'application/ld+json'])
+  for (const s of ['Start free', 'Is it really free?', 'Where is my information kept?', 'owner-operators', 'Do I need a contractor’s license to use it?', '<link rel="canonical"', 'application/ld+json'])
     assert.ok(html.includes(s), s);
   assert.ok((html.match(/"@type": ?"Question"/g) || []).length >= 10, 'FAQ schema should list every question');
   assert.ok(!/"offers"|"price"|priceCurrency/i.test(html) || /"price": ?"0"/.test(html), 'structured data shows no paid price');

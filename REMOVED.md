@@ -154,3 +154,9 @@ The version before this pass is git commit `d6771cc`.
 - My business: new **How customers pay you** (printed on bills) and **Quotes and bills are written in** (English or Español).
 - **Español** button at the top of the app switches every word on screen to Spanish (and back with **English**).
 - Home page FAQ and Terms updated for bills and Spanish.
+
+## Changed (Dec 15, 2026): owner-operators, customer-paid bank fee
+- **Target customers:** the site now speaks to owner-operators and small service businesses (handyman, cleaning, yard and pool, painting, moving and hauling, mobile detailing and pressure washing, mobile mechanics, delivery drivers) instead of contractors and government bidders. New home page, titles, descriptions and FAQ.
+- **Removed:** the government bid calculator from the site's links and sitemap. Its address now sends people to the home page (301), so old links and ads still work.
+- **Fees:** on bank payments the customer now pays our online payment fee (1%, at least $1, at most $50) as its own line, shown before they pay. Card payments are unchanged (0.5% from the business), because a percentage fee added to a card payment is a card surcharge.
+- **Signing page:** the button is always pressable and says what is missing; the browser's own form check is off so the message always shows.
