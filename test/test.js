@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 async function boot(env) {
-  const server = createApp({ env: env || { BASE_URL: 'http://localhost', CONTACT_EMAIL: 'help@example.com' } }).listen(0);
+  const server = createApp({ env: env || { BASE_URL: 'http://localhost', SITE_EMAIL: 'help@example.com' } }).listen(0);
   await new Promise(r => server.once('listening', r));
   return { base: 'http://127.0.0.1:' + server.address().port, server };
 }
@@ -78,10 +78,14 @@ test('the old refund page redirects to the terms and the contact line falls back
   const r = await fetch(base + '/refunds', { redirect: 'manual' });
   assert.equal(r.status, 301); assert.equal(r.headers.get('location'), '/terms');
   server.close();
-  const b = await boot({});
+  const b = await boot({ SITE_EMAIL: '' });
   const t = await (await fetch(b.base + '/terms')).text();
   assert.ok(/mailing address on this page/.test(t) && !/Stripe receipt/i.test(t));
   b.server.close();
+  const c = await boot({ CONTACT_EMAIL: 'someone.personal@gmail.com' });
+  const pages = (await Promise.all(['/terms', '/privacy', '/cookies', '/delete-my-data'].map(async p => (await fetch(c.base + p)).text()))).join('');
+  assert.ok(pages.includes('bidmarginscout@gmail.com') && !pages.includes('someone.personal'), 'public pages show only the business inbox, never an old personal address');
+  c.server.close();
 });
 
 test('health says the site is up and exposes no settings', async () => {

@@ -36,4 +36,4 @@ of what was removed and how to bring it back.
 
 ## Optional settings
 
-See `.env.example`: `BASE_URL`, `CONTACT_EMAIL`, `DATA_DIR`, `RESEND_API_KEY`, `MAIL_FROM`, `BUSINESS_ADDRESS`.
+See `.env.example`: `BASE_URL`, `DATA_DIR`, `RESEND_API_KEY`, `MAIL_FROM`, `BUSINESS_ADDRESS`. The public contact email is bidmarginscout@gmail.com (set in app.js as `BUSINESS_EMAIL`; `SITE_EMAIL` overrides it, mainly for tests).

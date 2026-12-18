@@ -15,8 +15,6 @@ services:
         value: /var/data
       - key: BASE_URL
         sync: false
-      - key: CONTACT_EMAIL
-        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: STRIPE_SECRET_KEY

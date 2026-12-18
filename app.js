@@ -6,6 +6,8 @@ const crypto = require('crypto');
 const { createStore, SESSION_DAYS } = require('./accounts');
 
 const DEFAULT_ADDRESS = 'P.O. Box 19036, Anaheim, California 92817';
+// the business inbox shown on every public page and used as the reply-to address (never a personal address)
+const BUSINESS_EMAIL = 'bidmarginscout@gmail.com';
 
 // Turns whatever was typed into BASE_URL into a clean https address, or ''.
 // Handles a pasted sentence, quotes, spaces, a missing https:// and trailing slashes.
@@ -53,7 +55,7 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   const store = dataDir ? createStore(dataDir) : null;
   const mailer = sendMail || ((env.RESEND_API_KEY && env.MAIL_FROM) ? async (to, subject, text, opt) => {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, reply_to: (opt && opt.replyTo) || env.CONTACT_EMAIL || undefined }) });
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, reply_to: (opt && opt.replyTo) || contactEmail() || undefined }) });
     if (!r.ok) throw new Error('mail ' + r.status + ': ' + (await r.text()).slice(0, 200));
   } : null);
 
@@ -490,7 +492,7 @@ function createApp({ env, sendMail, stripeFetch } = {}) {
   const PUB = path.join(__dirname, 'public');
   const APP_DIR = path.join(__dirname, 'private');
 
-  function contactEmail() { return String(env.CONTACT_EMAIL || '').trim().replace(/[^A-Za-z0-9@._+-]/g, ''); }
+  function contactEmail() { return String(env.SITE_EMAIL !== undefined ? env.SITE_EMAIL : BUSINESS_EMAIL).trim().replace(/[^A-Za-z0-9@._+-]/g, ''); }
   function contactHtml() {
     const contact = contactEmail();
     return contact ? 'email us at <a href="mailto:' + contact + '">' + contact + '</a>' : 'write to us at the mailing address on this page';
