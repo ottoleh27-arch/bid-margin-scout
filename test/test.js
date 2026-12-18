@@ -69,6 +69,7 @@ test('security headers are set and the legal pages are served with business deta
   const del = await (await fetch(base + '/delete-my-data')).text();
   assert.ok(del.includes('mailto:help@example.com'));
   assert.equal((await fetch(base + '/terms.html')).status, 404, 'raw template files are not served');
+  const fl = await fetch(base + '/flyer.pdf'); assert.equal(fl.status, 200, 'the flyer PDF is served'); assert.match(fl.headers.get('content-type') || '', /pdf/);
   server.close();
 });
 
