@@ -160,3 +160,10 @@ The version before this pass is git commit `d6771cc`.
 - **Removed:** the government bid calculator from the site's links and sitemap. Its address now sends people to the home page (301), so old links and ads still work.
 - **Fees:** on bank payments the customer now pays our online payment fee (1%, at least $1, at most $50) as its own line, shown before they pay. Card payments are unchanged (0.5% from the business), because a percentage fee added to a card payment is a card surcharge.
 - **Signing page:** the button is always pressable and says what is missing; the browser's own form check is off so the message always shows.
+
+## Changed (Dec 18, 2026): one 1% fee, legal pages rewritten
+- **Card fee:** raised from 0.5% (max $100) to 1% (min $1, max $50), the same as bank payments, so Bid Margin Scout earns 1% however the customer pays. Bank payments are unchanged: the customer pays the 1% as its own line. Cards: it comes out of the payment (no card surcharge on customers).
+- **Not refundable:** the customer is now told on the signing page that the online payment fee is not refundable; the home page FAQ explains refunds.
+- **Legal pages rewritten** to match the current site (Terms, Privacy, Cookies, Delete my data). Removed old wording about the "bid maker", solicitations and quotes never reaching our servers. Added: fee table, Stripe, deposits, links, e-signatures, reminder emails, a section for customers who receive a bill, acceptable use, disputes (Orange County, CA), retention table, California rights and Global Privacy Control.
+- **Consent lines:** "By creating an account, you agree to our Terms of Service and Privacy Policy" under Create my account, and "By turning on online payments, you agree to these fees and to our Terms of Service" under Turn on online payments.
+- **Customer pages:** signing page says what is saved (name, signature, time, internet address) and links Privacy and Terms; bill pages link Terms and Privacy; reminder emails end with "Sent for [business] by Bid Margin Scout" and the P.O. Box.

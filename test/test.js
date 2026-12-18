@@ -23,7 +23,7 @@ test('the landing page and the bid maker are open to everyone, with no account',
   const html = await home.text();
   assert.ok(html.includes('href="/app"') && /free/i.test(html));
   assert.ok(!/checkout|subscribe|\$20|free trial|per month|\/mo\b/i.test(html), 'landing has no subscription or trial wording');
-  assert.ok(html.includes('1% online payment fee') && html.includes('0.5%') && /Cash, check/i.test(html), 'landing states the online payment fees up front');
+  assert.ok(html.includes('1% online payment fee') && html.includes('1% for Bid Margin Scout (at least $1, at most $50)') && !html.includes('0.5%') && /Cash, check/i.test(html), 'landing states the online payment fees up front');
   const app = await fetch(base + '/app', { redirect: 'manual' });
   assert.equal(app.status, 200);
   assert.match(app.headers.get('cache-control') || '', /no-cache/);
@@ -61,8 +61,11 @@ test('security headers are set and the legal pages are served with business deta
     const t = await p.text();
     assert.ok(!/@@[A-Z]+@@/.test(t), slug + ' has an unfilled placeholder');
     assert.ok(t.includes('P.O. Box 19036') && t.includes('help@example.com'), slug + ' shows the business details');
-    assert.ok(!/non-refundable|renews automatically|7-day|\$20/i.test(t), slug + ' has no old billing terms');
+    assert.ok(!/non-refundable|renews automatically|7-day|\$20|0\.5%|bid maker/i.test(t), slug + ' has no old billing terms or old fees');
   }
+  const terms = await (await fetch(base + '/terms')).text(), priv = await (await fetch(base + '/privacy')).text();
+  assert.ok(terms.includes('1% of the payment, at least $1 and at most $50') && terms.includes('Stripe Services Agreement') && /Electronic signatures and records/.test(terms) && /Reminder emails/.test(terms) && /If you received a quote or bill/.test(terms), 'terms match the site: fees, Stripe, signatures, reminders, customers');
+  assert.ok(/Signatures/.test(priv) && priv.includes('Resend') && priv.includes('180 days') && /Global Privacy Control/.test(priv), 'privacy policy covers signatures, email provider, retention and GPC');
   const del = await (await fetch(base + '/delete-my-data')).text();
   assert.ok(del.includes('mailto:help@example.com'));
   assert.equal((await fetch(base + '/terms.html')).status, 404, 'raw template files are not served');
@@ -616,12 +619,19 @@ test('fees: bank payments add our fee for the customer to pay; card payments tak
   const a = await mk(120000);
   const page = await (await fetch(base + '/q/' + a)).text();
   assert.ok(page.includes('$1,212.00 total, includes a $12.00 online payment fee'), 'bill page shows the bank total and fee before paying');
-  assert.ok((await (await fetch(base + '/q/' + a + '/sign?m=bank')).text()).includes('adds a $12.00 online payment fee. Total: $1,212.00'), 'signing page repeats it');
+  assert.ok((await (await fetch(base + '/q/' + a + '/sign?m=bank')).text()).includes('adds a $12.00 online payment fee (not refundable). Total: $1,212.00'), 'signing page repeats it, and says it is not refundable');
+  const sp = await (await fetch(base + '/q/' + a + '/sign?m=card')).text();
+  assert.ok(sp.includes('saved with this paper as the record of your approval') && sp.includes('href="/privacy"') && sp.includes('href="/terms"'), 'signing page says what is saved and links the policies');
+  assert.ok(page.includes('href="/terms"') && page.includes('href="/privacy"'), 'bill page links the policies');
   let b = await signPay(a, 'bank');
   assert.equal(b.get('line_items[0][price_data][unit_amount]'), '120000'); assert.equal(b.get('line_items[1][price_data][unit_amount]'), '1200'); assert.equal(b.get('payment_intent_data[application_fee_amount]'), '1200');
   const c = await mk(120000); b = await signPay(c, 'card');
   assert.equal(b.get('line_items[0][price_data][unit_amount]'), '120000'); assert.equal(b.get('line_items[1][price_data][unit_amount]'), null, 'card: nothing added for the customer');
-  assert.equal(b.get('payment_intent_data[application_fee_amount]'), '600', 'card: 0.5% from the business');
+  assert.equal(b.get('payment_intent_data[application_fee_amount]'), '1200', 'card: 1% from the business');
+  const bigCard = await mk(10000000); b = await signPay(bigCard, 'card');
+  assert.equal(b.get('payment_intent_data[application_fee_amount]'), '5000', 'card: $50 most');
+  const smallCard = await mk(2000); b = await signPay(smallCard, 'card');
+  assert.equal(b.get('payment_intent_data[application_fee_amount]'), '100', 'card: $1 minimum');
   const small = await mk(2000); b = await signPay(small, 'bank');
   assert.equal(b.get('line_items[1][price_data][unit_amount]'), '100', '$1 minimum on a $20 bill');
   const big = await mk(10000000); b = await signPay(big, 'bank');
